@@ -1,10 +1,10 @@
 // A small starter list of popular city/airport codes so the v1 create-watch
 // form can offer a clean dropdown without a live autocomplete service.
 //
-// The `iata` values are city codes (Tequila accepts city codes and expands them
-// to all airports serving the city, which is what we want for "Manchester ->
-// Tokyo" style searches). For a fuller list later, swap this for Tequila's
-// /locations query endpoint — see src/lib/tequila.js (resolveCity).
+// The `iata` values are city codes (Duffel accepts IATA city codes and expands
+// them to the airports serving the city, which is what we want for "Manchester
+// -> Tokyo" style searches). For a fuller list later, swap this for Duffel's
+// Places Suggestions endpoint — see src/lib/duffel.js (resolveCity).
 
 export const CITIES = [
   { city: "London", iata: "LON", country: "United Kingdom" },

@@ -1,13 +1,14 @@
-// Standalone smoke test for the Tequila client — run this before wiring flight
+// Standalone smoke test for the Duffel client — run this before wiring flight
 // search into the cron job.
 //
-//   node --env-file=.env scripts/test-tequila.js
+//   node --env-file=.env scripts/test-duffel.js
 //
 // It runs the brief's canonical example: Manchester -> Tokyo, next month,
-// ±3 days flexible, and prints the cheapest fare found. Requires TEQUILA_API_KEY
-// in your .env.
+// ±3 days flexible, and prints the cheapest fare found by looping Duffel offer
+// requests across the window. Requires DUFFEL_API_TOKEN in your .env — or set
+// MOCK_FLIGHTS=1 to try it with deterministic fake fares (no token needed).
 
-import { searchCheapestFlight, searchWindow } from "../src/lib/tequila.js";
+import { searchCheapestFlight, searchWindow } from "../src/lib/duffel.js";
 import { formatMoney } from "../src/lib/format.js";
 
 async function main() {
@@ -23,7 +24,7 @@ async function main() {
   });
 
   console.log(
-    `Searching MAN -> TYO between ${from.toDateString()} and ${to.toDateString()} ...\n`
+    `Searching MAN -> TYO between ${from.toDateString()} and ${to.toDateString()} (looping per date) ...\n`
   );
 
   const result = await searchCheapestFlight({
@@ -44,7 +45,6 @@ async function main() {
   console.log(`  Price:   ${formatMoney(result.price * 100, result.currency)}`);
   console.log(`  Departs: ${result.departDate}`);
   console.log(`  Airlines:${result.airlines.join(", ")}`);
-  console.log(`  Link:    ${result.deepLink}`);
 }
 
 main().catch((err) => {

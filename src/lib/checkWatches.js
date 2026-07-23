@@ -3,17 +3,17 @@ import {
   searchCheapestFlight,
   searchWindow,
   returnWindow,
-} from "@/lib/tequila";
+} from "@/lib/duffel";
 import { sendAlertEmail } from "@/lib/email";
 
 // How many watches to check at once. Tiny at v1 scale; bump this (or swap for a
 // proper queue) as the number of active watches grows.
 const CONCURRENCY = 5;
 
-// Tequila prices come back in whole currency units (e.g. 512 GBP). Everything in
-// our DB is pence, so normalise once here.
-function toPence(tequilaPrice) {
-  return Math.round(tequilaPrice * 100);
+// Duffel prices come back in whole currency units (e.g. 512.30 GBP). Everything
+// in our DB is pence, so normalise once here.
+function toPence(majorUnits) {
+  return Math.round(majorUnits * 100);
 }
 
 // Check a single active watch: search the range, always record lastChecked /

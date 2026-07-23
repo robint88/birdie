@@ -14,7 +14,7 @@ This is **v1**: search + alerting + auth. No payments, no in-app booking (both v
 | Database    | Postgres (Neon)                         |
 | ORM         | Prisma                                  |
 | Auth        | Clerk                                   |
-| Flight data | Kiwi.com **Tequila** API (date-range)   |
+| Flight data | **Duffel** Offer Requests (looped/date) |
 | Email       | Resend                                  |
 | Scheduling  | Vercel Cron → `/api/cron/check-watches` |
 | Hosting     | Vercel                                  |
@@ -31,7 +31,7 @@ This is **v1**: search + alerting + auth. No payments, no in-app booking (both v
    ```
 
 2. **Configure env** — copy `.env.example` to `.env` and fill in the values
-   (Neon, Clerk, Tequila, Resend, a random `CRON_SECRET`).
+   (Neon, Clerk, Duffel, Resend, a random `CRON_SECRET`).
 
    ```bash
    cp .env.example .env
@@ -62,30 +62,46 @@ src/
   lib/
     prisma.js                        Prisma client singleton
     auth.js                          Clerk user -> DB user
-    tequila.js                       Kiwi Tequila client (standalone)
+    duffel.js                        Duffel flight client (standalone)
     checkWatches.js                  The daily job logic
     email.js                         Resend alert email
     format.js  validation.js  airports.js
 prisma/schema.prisma
-scripts/test-tequila.js              Manchester -> Tokyo smoke test
+scripts/test-duffel.js               Manchester -> Tokyo smoke test
 vercel.json                          Cron schedule
 ```
+
+## Flight search: why Duffel, and how the window is covered
+
+Kiwi.com Tequila is invitation-only for new developers, so Birdie uses
+**Duffel** instead. Duffel's Offer Requests API takes **one fixed departure
+date per call** (and one fixed return date for round trips) — it has no
+single-call date-range search. So [`src/lib/duffel.js`](src/lib/duffel.js)
+**loops**: it enumerates the candidate dates across the outbound window
+`(earliestDate − flexDays) … (latestDate + flexDays)` (and the return window
+`returnDate ± returnFlexDays`, if set), fires one Offer Request per date pair
+(concurrency-limited), and keeps the cheapest offer across all of them. Wide
+windows are evenly stride-sampled under a call budget (see the `MAX_*` constants)
+so we cover the whole range without an unbounded number of API calls.
+
+`duffel.js` keeps the same interface the app already used, so nothing else
+changed: `searchCheapestFlight`, `searchWindow`, `returnWindow`, `isMockEnabled`.
 
 ## Testing the pieces
 
 **Flight search (before wiring anything else):**
 
 ```bash
-node --env-file=.env scripts/test-tequila.js
+node --env-file=.env scripts/test-duffel.js
 ```
 
 Runs the brief's canonical Manchester → Tokyo, ±3 days example and prints the
 cheapest fare.
 
-**No Tequila access yet? Use mock mode.** Set `MOCK_FLIGHTS=1` in `.env` and the
-flight client returns deterministic fake fares instead of calling Kiwi — so you
-can exercise the full create → cron → alert → email loop today. The smoke test
-above works in mock mode too.
+**No Duffel access yet? Use mock mode.** Set `MOCK_FLIGHTS=1` in `.env` and the
+flight client returns deterministic fake fares instead of calling Duffel — so
+you can exercise the full create → cron → alert → email loop today. The smoke
+test above works in mock mode too.
 
 **The cron sweep, manually:**
 
@@ -99,8 +115,9 @@ has at least one active watch.
 
 ## How the daily job works
 
-For each **active** watch: search Tequila across
-`(earliestDate − flexDays) … (latestDate + flexDays)`, record `lastCheckedAt` +
+For each **active** watch: search Duffel across
+`(earliestDate − flexDays) … (latestDate + flexDays)` (looping per date, see
+above), record `lastCheckedAt` +
 `lastResult` regardless of outcome, and when the cheapest fare ≤ `maxPrice`:
 create an `Alert`, email the user via Resend, and flip the watch to `alerted`
 so it won't email again tomorrow. The user can hit **"Keep watching for

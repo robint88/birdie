@@ -1,0 +1,382 @@
+// Duffel flight search client.
+//
+// Duffel replaces Kiwi.com Tequila (which is invitation-only for new devs).
+// Unlike Tequila, Duffel's Offer Requests API does NOT support a single-call
+// date-range search — one request = one fixed departure date (and one fixed
+// return date for round trips). So to honour a Birdie watch's flexible window
+// ("October, ±3 days") we *loop*: enumerate the candidate dates across the
+// outbound window (and the return window, if set), fire an Offer Request per
+// date pair, and keep the cheapest offer across all of them.
+//
+// This module exposes the exact same interface the rest of the app already
+// consumed from tequila.js — searchCheapestFlight / searchWindow /
+// returnWindow / isMockEnabled — so nothing downstream had to change beyond the
+// import path.
+//
+// Docs: https://duffel.com/docs/api/offer-requests/create-offer-request
+
+const DUFFEL_BASE = "https://api.duffel.com";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Looping guardrails. Each Offer Request is a real (slow) supplier call, so we
+// bound how many we make. eachDate() strides evenly across a window when it is
+// larger than the cap, so we still sample the whole range rather than only its
+// first few days. Tune these as scale/latency needs change.
+const MAX_OUTBOUND_DATES = 15;
+const MAX_RETURN_DATES = 8;
+const MAX_DATE_PAIRS = 60;
+const CONCURRENCY = 4;
+
+function apiToken() {
+  const token = process.env.DUFFEL_API_TOKEN;
+  if (!token) {
+    throw new Error(
+      "DUFFEL_API_TOKEN is not set. Add it to your environment before searching flights."
+    );
+  }
+  return token;
+}
+
+function duffelHeaders() {
+  return {
+    Authorization: `Bearer ${apiToken()}`,
+    "Duffel-Version": process.env.DUFFEL_API_VERSION || "v2",
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+}
+
+// Duffel expects departure_date as YYYY-MM-DD.
+export function toDuffelDate(date) {
+  const d = new Date(date);
+  const yyyy = d.getUTCFullYear();
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+// ---- Mock mode ------------------------------------------------------------
+// Set MOCK_FLIGHTS=1 to skip the live Duffel API entirely and return a
+// deterministic, plausible fake fare. Handy for testing the full create ->
+// cron -> alert -> email loop locally before Duffel access is live. Behaviour
+// matches the old tequila.js mock so existing local flows are unchanged.
+
+export function isMockEnabled() {
+  const v = process.env.MOCK_FLIGHTS;
+  return v === "1" || v === "true";
+}
+
+// Cheap stable string hash so the same route+dates always yield the same price
+// (no Math.random — keeps tests reproducible).
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound }) {
+  const seed = hashCode(`${flyFrom}-${flyTo}-${toDuffelDate(dateFrom)}`);
+  // One-way fares between ~£70 and ~£690; round trips a bit under 2x.
+  const oneWay = 70 + (seed % 620);
+  const price = isRound ? Math.round(oneWay * 1.85) : oneWay;
+  const departISO = new Date(dateFrom).toISOString();
+  const returnISO = isRound ? new Date(returnFrom).toISOString() : null;
+
+  return {
+    price,
+    currency,
+    departDate: departISO,
+    returnDate: returnISO,
+    flyFrom,
+    flyTo,
+    cityFrom: flyFrom,
+    cityTo: flyTo,
+    airlines: ["ZZ"],
+    deepLink: null,
+    tripType: isRound ? "return" : "oneway",
+    raw: { mock: true, price, departDate: departISO, returnDate: returnISO },
+  };
+}
+
+// ---- Date windows ---------------------------------------------------------
+
+function notInPast(date) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return date < today ? today : date;
+}
+
+// Apply a watch's flexDays to its earliest/latest window, and never search into
+// the past (Duffel rejects past departure dates).
+export function searchWindow({ earliestDate, latestDate, flexDays = 0 }) {
+  const from = new Date(new Date(earliestDate).getTime() - flexDays * DAY_MS);
+  const to = new Date(new Date(latestDate).getTime() + flexDays * DAY_MS);
+  return { from: notInPast(from), to };
+}
+
+// For round trips: the return window is a single returnDate ± returnFlexDays.
+// Returns null when the watch is one-way (no returnDate).
+export function returnWindow({ returnDate, returnFlexDays = 0 }) {
+  if (!returnDate) return null;
+  const mid = new Date(returnDate).getTime();
+  const from = new Date(mid - returnFlexDays * DAY_MS);
+  const to = new Date(mid + returnFlexDays * DAY_MS);
+  return { from: notInPast(from), to };
+}
+
+// Inclusive list of YYYY-MM-DD dates from `from` to `to`. If the span has more
+// than `maxCount` days, stride evenly so we cover the whole window (rather than
+// truncating to the first N days) while staying under the call budget.
+function eachDate(from, to, maxCount) {
+  const start = new Date(from);
+  start.setUTCHours(0, 0, 0, 0);
+  const end = new Date(to);
+  end.setUTCHours(0, 0, 0, 0);
+  if (end < start) return [];
+
+  const totalDays = Math.floor((end.getTime() - start.getTime()) / DAY_MS) + 1;
+  const stride = Math.max(1, Math.ceil(totalDays / maxCount));
+
+  const dates = [];
+  for (let t = start.getTime(); t <= end.getTime(); t += stride * DAY_MS) {
+    dates.push(toDuffelDate(new Date(t)));
+  }
+  return dates;
+}
+
+// Run `fn` over `items` with a fixed concurrency ceiling. Each settled result
+// is { ok, value } or { ok:false, error } so one failing call can't reject all.
+async function mapWithConcurrency(items, limit, fn) {
+  const results = [];
+  for (let i = 0; i < items.length; i += limit) {
+    const batch = items.slice(i, i + limit);
+    const settled = await Promise.all(
+      batch.map((item) =>
+        fn(item).then(
+          (value) => ({ ok: true, value }),
+          (error) => ({ ok: false, error })
+        )
+      )
+    );
+    results.push(...settled);
+  }
+  return results;
+}
+
+// ---- Offer search ---------------------------------------------------------
+
+// One Duffel Offer Request for a single, fully-fixed itinerary. Returns the
+// cheapest offer object from that request, or null if it returned no offers.
+async function requestCheapestOffer({ flyFrom, flyTo, departDate, returnDate, currency, signal }) {
+  const slices = [
+    { origin: flyFrom, destination: flyTo, departure_date: departDate },
+  ];
+  if (returnDate) {
+    slices.push({
+      origin: flyTo,
+      destination: flyFrom,
+      departure_date: returnDate,
+    });
+  }
+
+  const res = await fetch(
+    `${DUFFEL_BASE}/air/offer_requests?return_offers=true&supplier_timeout=15000`,
+    {
+      method: "POST",
+      headers: duffelHeaders(),
+      signal,
+      body: JSON.stringify({
+        data: {
+          slices,
+          passengers: [{ type: "adult" }],
+          cabin_class: "economy",
+        },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(
+      `Duffel offer request failed (${res.status} ${res.statusText}) for ${flyFrom}->${flyTo} ${departDate}: ${body.slice(0, 300)}`
+    );
+  }
+
+  const json = await res.json();
+  const offers = json?.data?.offers ?? [];
+  if (offers.length === 0) return null;
+
+  return offers.reduce((cheapest, offer) =>
+    Number(offer.total_amount) < Number(cheapest.total_amount) ? offer : cheapest
+  );
+}
+
+// Normalise a raw Duffel offer into the shape the rest of the app expects
+// (identical to the old tequila.js result contract).
+function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
+  const outboundSlice = offer.slices?.[0];
+  const returnSlice = isRound ? offer.slices?.[1] : null;
+  const firstSegOf = (slice) => slice?.segments?.[0];
+
+  const carriers = new Set();
+  for (const slice of offer.slices ?? []) {
+    for (const seg of slice.segments ?? []) {
+      const code = seg.marketing_carrier?.iata_code || seg.operating_carrier?.iata_code;
+      if (code) carriers.add(code);
+    }
+  }
+  if (offer.owner?.iata_code) carriers.add(offer.owner.iata_code);
+
+  return {
+    price: Number(offer.total_amount),
+    currency: offer.total_currency || requestedCurrency || currency,
+    departDate: firstSegOf(outboundSlice)?.departing_at ?? null,
+    returnDate: isRound ? (firstSegOf(returnSlice)?.departing_at ?? null) : null,
+    flyFrom: firstSegOf(outboundSlice)?.origin?.iata_code ?? null,
+    flyTo: firstSegOf(outboundSlice)?.destination?.iata_code ?? null,
+    cityFrom:
+      firstSegOf(outboundSlice)?.origin?.city_name ||
+      firstSegOf(outboundSlice)?.origin?.iata_code ||
+      null,
+    cityTo:
+      firstSegOf(outboundSlice)?.destination?.city_name ||
+      firstSegOf(outboundSlice)?.destination?.iata_code ||
+      null,
+    airlines: [...carriers],
+    // Duffel has no public "deep link"; booking happens via the Duffel API (v2).
+    deepLink: null,
+    tripType: isRound ? "return" : "oneway",
+    raw: {
+      id: offer.id,
+      total_amount: offer.total_amount,
+      total_currency: offer.total_currency,
+      owner: offer.owner?.iata_code,
+    },
+  };
+}
+
+/**
+ * Search the cheapest fare for a city pair across a departure date range, by
+ * looping Duffel Offer Requests over each candidate date (and return date, for
+ * round trips) and keeping the cheapest. Pass returnFrom/returnTo to search a
+ * round trip; omit them for one-way.
+ *
+ * @param {object} params
+ * @param {string} params.flyFrom      Origin city/airport IATA (e.g. "MAN")
+ * @param {string} params.flyTo        Destination IATA (e.g. "TYO")
+ * @param {Date|string} params.dateFrom  Start of the outbound departure window
+ * @param {Date|string} params.dateTo    End of the outbound departure window
+ * @param {Date|string} [params.returnFrom]  Start of the return departure window
+ * @param {Date|string} [params.returnTo]    End of the return departure window
+ * @param {string} [params.currency]   ISO currency, defaults to GBP
+ * @param {AbortSignal} [params.signal]
+ * @returns {Promise<null | {
+ *   price: number, currency: string, departDate: string, returnDate: string|null,
+ *   flyFrom: string, flyTo: string, cityFrom: string, cityTo: string,
+ *   airlines: string[], deepLink: string|null, tripType: "oneway"|"return", raw: object
+ * }>} cheapest normalized offer across the window, or null if none was found.
+ */
+export async function searchCheapestFlight({
+  flyFrom,
+  flyTo,
+  dateFrom,
+  dateTo,
+  returnFrom,
+  returnTo,
+  currency = "GBP",
+  signal,
+}) {
+  const isRound = Boolean(returnFrom && returnTo);
+
+  // Offline/testing shortcut — see mockOffer().
+  if (isMockEnabled()) {
+    return mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound });
+  }
+
+  // Build the list of date pairs to search across the window(s).
+  const outboundDates = eachDate(dateFrom, dateTo, MAX_OUTBOUND_DATES);
+  const returnDates = isRound
+    ? eachDate(returnFrom, returnTo, MAX_RETURN_DATES)
+    : [null];
+
+  let pairs = [];
+  for (const out of outboundDates) {
+    for (const back of returnDates) {
+      // A return can't depart before the outbound.
+      if (back && back < out) continue;
+      pairs.push({ departDate: out, returnDate: back });
+    }
+  }
+
+  if (pairs.length === 0) return null;
+
+  // Final safety net on total calls; stride-sample if we're over budget.
+  if (pairs.length > MAX_DATE_PAIRS) {
+    const stride = Math.ceil(pairs.length / MAX_DATE_PAIRS);
+    const sampled = pairs.filter((_, i) => i % stride === 0);
+    console.warn(
+      `duffel: ${pairs.length} date pairs for ${flyFrom}->${flyTo} exceeds cap ${MAX_DATE_PAIRS}; sampling ${sampled.length} evenly across the window.`
+    );
+    pairs = sampled;
+  }
+
+  const settled = await mapWithConcurrency(pairs, CONCURRENCY, (pair) =>
+    requestCheapestOffer({
+      flyFrom,
+      flyTo,
+      departDate: pair.departDate,
+      returnDate: pair.returnDate,
+      currency,
+      signal,
+    })
+  );
+
+  const offers = settled
+    .filter((r) => r.ok && r.value)
+    .map((r) => r.value);
+
+  if (offers.length === 0) {
+    // If every single request errored, surface the first error rather than
+    // silently reporting "no flights".
+    const firstError = settled.find((r) => !r.ok);
+    if (firstError && settled.every((r) => !r.ok)) {
+      throw firstError.error;
+    }
+    return null;
+  }
+
+  const cheapest = offers.reduce((a, b) =>
+    Number(b.total_amount) < Number(a.total_amount) ? b : a
+  );
+
+  return normalizeOffer(cheapest, {
+    currency,
+    isRound,
+    requestedCurrency: currency,
+  });
+}
+
+/**
+ * Resolve a free-text place name to a Duffel place (city/airport) IATA code via
+ * the Places Suggestions endpoint. Unused by the core flows today, but kept for
+ * interface parity with the old client and for future live autocomplete.
+ * Returns the top match or null.
+ */
+export async function resolveCity(query, { signal } = {}) {
+  const params = new URLSearchParams({ query });
+  const res = await fetch(
+    `${DUFFEL_BASE}/places/suggestions?${params.toString()}`,
+    { headers: duffelHeaders(), signal }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Duffel place lookup failed (${res.status})`);
+  }
+
+  const json = await res.json();
+  const top = json?.data?.[0];
+  if (!top) return null;
+  return { name: top.name, code: top.iata_code, type: top.type };
+}
