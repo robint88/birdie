@@ -40,8 +40,13 @@ export function validateWatchInput(body) {
     return { error: "The latest date can't be before the earliest date." };
   }
 
+  // `earliest`/`latest` come from date-only strings ("2026-07-28"), which parse
+  // to UTC midnight — so compare against UTC midnight today, not local midnight,
+  // to stay consistent with how the search windows (searchWindow/returnWindow)
+  // do their date math. Mixing local and UTC midnight here could reject or
+  // accept a same-day window off by one at the boundary.
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
   if (latest < today) {
     return { error: "That travel window is entirely in the past." };
   }

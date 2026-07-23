@@ -81,8 +81,11 @@ function mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound }) 
   // One-way fares between ~£70 and ~£690; round trips a bit under 2x.
   const oneWay = 70 + (seed % 620);
   const price = isRound ? Math.round(oneWay * 1.85) : oneWay;
-  const departISO = new Date(dateFrom).toISOString();
-  const returnISO = isRound ? new Date(returnFrom).toISOString() : null;
+  // Anchor the fake departure at NOON UTC on the search date. Using noon (not
+  // midnight) means the calendar day never shifts when rendered in UTC or UK
+  // local time, so what we display matches the date that was searched.
+  const departISO = `${toDuffelDate(dateFrom)}T12:00:00.000Z`;
+  const returnISO = isRound ? `${toDuffelDate(returnFrom)}T12:00:00.000Z` : null;
 
   return {
     price,
@@ -101,6 +104,12 @@ function mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound }) 
 }
 
 // ---- Date windows ---------------------------------------------------------
+//
+// All window math here is done in UTC on purpose. Watch dates are stored at UTC
+// midnight (the form's date-only strings parse that way), and the day strings we
+// send to Duffel come from toDuffelDate() using UTC components. Keeping the
+// arithmetic, the "not in past" clamp, and the per-day stepping all in UTC means
+// a search never lands on the wrong calendar day due to a local/UTC mismatch.
 
 function notInPast(date) {
   const today = new Date();
@@ -229,6 +238,10 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
   }
   if (offer.owner?.iata_code) carriers.add(offer.owner.iata_code);
 
+  // Duffel's `departing_at` is the origin-LOCAL departure time (a naive ISO
+  // string like "2026-07-28T09:15:00", no zone). We keep it as-is; these are
+  // only ever shown as a calendar date via formatDate(), which renders in UTC,
+  // preserving the intended day. Don't convert/normalize it to another zone.
   return {
     price: Number(offer.total_amount),
     currency: offer.total_currency || requestedCurrency || currency,

@@ -18,23 +18,38 @@ export function formatMoney(pence, currency = "GBP") {
   }).format(penceToPounds(pence));
 }
 
+// Dates are always formatted in UTC — never in the runtime's local timezone.
+//
+// Why: the values we display are *calendar dates*, not instants. Watch windows
+// are stored at UTC midnight (the date the user picked), and flight departure
+// dates come from the search as the origin-local day. If we let Intl use the
+// ambient timezone, the *same* value would render as a different calendar day
+// depending on where the code runs — e.g. `2026-07-28T23:00:00Z` shows as
+// "28 Jul" on a UTC server but "29 Jul" in a UK browser during BST. Pinning to
+// UTC makes the displayed day deterministic and matches how the dates are
+// stored, so the user always sees the intended date.
 export function formatDate(value) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   }).format(new Date(value));
 }
 
+// Used for true instants (e.g. when an alert email was sent). Also pinned to
+// UTC for a stable, unambiguous render; the "UTC" suffix makes the zone explicit.
 export function formatDateTime(value) {
   if (!value) return "Never";
-  return new Intl.DateTimeFormat("en-GB", {
+  const formatted = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "UTC",
   }).format(new Date(value));
+  return `${formatted} UTC`;
 }
 
 // "2 hours ago" style relative time for last-checked labels.

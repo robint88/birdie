@@ -9,7 +9,7 @@
 // MOCK_FLIGHTS=1 to try it with deterministic fake fares (no token needed).
 
 import { searchCheapestFlight, searchWindow } from "../src/lib/duffel.js";
-import { formatMoney } from "../src/lib/format.js";
+import { formatMoney, formatDate } from "../src/lib/format.js";
 
 async function main() {
   // "sometime next month" as a simple, always-valid window.
@@ -43,7 +43,7 @@ async function main() {
   console.log("Cheapest fare found:");
   console.log(`  Route:   ${result.cityFrom} (${result.flyFrom}) -> ${result.cityTo} (${result.flyTo})`);
   console.log(`  Price:   ${formatMoney(result.price * 100, result.currency)}`);
-  console.log(`  Departs: ${result.departDate}`);
+  console.log(`  Departs: ${formatDate(result.departDate)}  (raw: ${result.departDate})`);
   console.log(`  Airlines:${result.airlines.join(", ")}`);
 }
 
