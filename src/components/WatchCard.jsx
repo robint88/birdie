@@ -1,0 +1,69 @@
+import Link from "next/link";
+import Card from "@/components/ui/Card";
+import StatusBadge from "@/components/StatusBadge";
+import { PaperPlane } from "@/components/Logo";
+import { formatMoney, formatDate, timeAgo } from "@/lib/format";
+
+// A single watch summarised as a card on the dashboard grid.
+export default function WatchCard({ watch }) {
+  // lastResult.price is stored in pence, same as maxPrice.
+  const foundPence = watch.lastResult?.price ?? null;
+
+  return (
+    <Card
+      as={Link}
+      href={`/dashboard/watch/${watch.id}`}
+      className="block p-6 transition-transform hover:-translate-y-1 hover:shadow-lift"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
+          <span>{watch.departureCity}</span>
+          <PaperPlane className="h-4 w-4" />
+          <span className="font-semibold text-ink">{watch.destinationCity}</span>
+          {watch.returnDate && (
+            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+              Return
+            </span>
+          )}
+        </div>
+        <StatusBadge status={watch.status} />
+      </div>
+
+      <div className="mt-5 flex items-end justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-wide text-ink-soft">
+            Target price
+          </p>
+          <p className="text-2xl font-bold text-ink">
+            {formatMoney(watch.maxPrice, watch.currency)}
+          </p>
+        </div>
+        {foundPence != null && (
+          <div className="text-right">
+            <p className="text-xs uppercase tracking-wide text-ink-soft">
+              Cheapest seen
+            </p>
+            <p
+              className={`text-lg font-semibold ${
+                foundPence <= watch.maxPrice ? "text-coral-dark" : "text-ink"
+              }`}
+            >
+              {formatMoney(foundPence, watch.currency)}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 flex items-center justify-between border-t border-sky-50 pt-4 text-xs text-ink-soft">
+        <span>
+          {formatDate(watch.earliestDate)} – {formatDate(watch.latestDate)} · ±
+          {watch.flexDays}d
+          {watch.returnDate && (
+            <> · back {formatDate(watch.returnDate)} ±{watch.returnFlexDays}d</>
+          )}
+        </span>
+        <span>Checked {timeAgo(watch.lastCheckedAt)}</span>
+      </div>
+    </Card>
+  );
+}

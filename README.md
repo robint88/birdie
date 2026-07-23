@@ -1,0 +1,124 @@
+# 🐦 Birdie
+
+Flight price alerts, minus the faff. Pick a departure city, a destination, a
+travel window (with flexible days either side) and a max price — Birdie checks
+fares daily and emails you the moment they drop below your target.
+
+This is **v1**: search + alerting + auth. No payments, no in-app booking (both v2).
+
+## Stack
+
+| Concern     | Tool                                    |
+| ----------- | --------------------------------------- |
+| Framework   | Next.js (App Router), **plain JS**      |
+| Database    | Postgres (Neon)                         |
+| ORM         | Prisma                                  |
+| Auth        | Clerk                                   |
+| Flight data | Kiwi.com **Tequila** API (date-range)   |
+| Email       | Resend                                  |
+| Scheduling  | Vercel Cron → `/api/cron/check-watches` |
+| Hosting     | Vercel                                  |
+
+> This project is intentionally **JavaScript only** — please don't add
+> `.ts`/`.tsx` files or JSDoc type annotations.
+
+## Getting started
+
+1. **Install**
+
+   ```bash
+   npm install
+   ```
+
+2. **Configure env** — copy `.env.example` to `.env` and fill in the values
+   (Neon, Clerk, Tequila, Resend, a random `CRON_SECRET`).
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Create the database schema** (against your Neon DB):
+
+   ```bash
+   npm run db:push        # or: npx prisma migrate dev --name init
+   ```
+
+4. **Run**
+
+   ```bash
+   npm run dev            # http://localhost:3000
+   ```
+
+## Project layout
+
+```
+src/
+  app/
+    page.js                          Landing page
+    dashboard/                       Signed-in area (list / new / detail)
+    api/watches/                     CRUD for watches (Clerk-gated)
+    api/cron/check-watches/          Daily sweep (secret-gated)
+  components/                        UI + shared components
+  lib/
+    prisma.js                        Prisma client singleton
+    auth.js                          Clerk user -> DB user
+    tequila.js                       Kiwi Tequila client (standalone)
+    checkWatches.js                  The daily job logic
+    email.js                         Resend alert email
+    format.js  validation.js  airports.js
+prisma/schema.prisma
+scripts/test-tequila.js              Manchester -> Tokyo smoke test
+vercel.json                          Cron schedule
+```
+
+## Testing the pieces
+
+**Flight search (before wiring anything else):**
+
+```bash
+node --env-file=.env scripts/test-tequila.js
+```
+
+Runs the brief's canonical Manchester → Tokyo, ±3 days example and prints the
+cheapest fare.
+
+**No Tequila access yet? Use mock mode.** Set `MOCK_FLIGHTS=1` in `.env` and the
+flight client returns deterministic fake fares instead of calling Kiwi — so you
+can exercise the full create → cron → alert → email loop today. The smoke test
+above works in mock mode too.
+
+**The cron sweep, manually:**
+
+```bash
+curl -X POST http://localhost:3000/api/cron/check-watches \
+  -H "x-cron-secret: $CRON_SECRET"
+```
+
+Returns a JSON summary of what was checked/alerted. Run this against a DB that
+has at least one active watch.
+
+## How the daily job works
+
+For each **active** watch: search Tequila across
+`(earliestDate − flexDays) … (latestDate + flexDays)`, record `lastCheckedAt` +
+`lastResult` regardless of outcome, and when the cheapest fare ≤ `maxPrice`:
+create an `Alert`, email the user via Resend, and flip the watch to `alerted`
+so it won't email again tomorrow. The user can hit **"Keep watching for
+cheaper"** to reset it to `active`.
+
+Prices are stored in **pence** everywhere (`maxPrice`, `Alert.price`,
+`lastResult.price`) to avoid float rounding.
+
+## Deploying to Vercel
+
+1. Push to a Git repo and import into Vercel.
+2. Add every var from `.env.example` in **Project → Settings → Environment
+   Variables** (including `CRON_SECRET`).
+3. `vercel.json` registers the daily cron (08:00 UTC). Vercel automatically
+   attaches `Authorization: Bearer $CRON_SECRET` to the cron request.
+4. `npm run build` runs `prisma generate` first, so the client is always fresh.
+
+## v2 (not built here)
+
+Stripe one-off payment + free-tier limits, Duffel in-app booking, booking
+commission.

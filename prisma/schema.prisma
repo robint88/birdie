@@ -1,0 +1,57 @@
+// Birdie — flight price alert app
+// Plain-JS project: Prisma's generated client works the same, just without
+// inline TS type hints. Do not add TypeScript to consume this.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String
+  watches   Watch[]
+  createdAt DateTime @default(now())
+}
+
+model Watch {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departureCity   String
+  departureIata   String // resolved airport/city code for API calls
+  destinationCity String
+  destinationIata String
+  earliestDate    DateTime
+  latestDate      DateTime
+  flexDays        Int       @default(3)
+  returnDate      DateTime? // null = one-way; set = round trip
+  returnFlexDays  Int       @default(3) // ± days around returnDate
+  maxPrice        Int // stored in pence to avoid float issues
+  currency        String    @default("GBP")
+  status          String    @default("active") // active | paused | alerted
+  lastCheckedAt   DateTime?
+  lastResult      Json? // cheapest price/date found on last check
+  createdAt       DateTime  @default(now())
+  alerts          Alert[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  watchId    String
+  watch      Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
+  price      Int
+  flightDate DateTime
+  rawResult  Json?
+  emailedAt  DateTime @default(now())
+
+  @@index([watchId])
+}

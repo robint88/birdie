@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/*
+  Birdie design tokens — "open sky, not spreadsheet."
+  Sky blues + warm cream background + a coral accent.
+  Tailwind v4: tokens declared here are available as utilities,
+  e.g. bg-sky-500, text-coral, rounded-card, shadow-soft.
+*/
+@theme {
+  --color-cream: #fdfbf7;
+  --color-cream-deep: #f6f1e7;
+
+  --color-sky-50: #f0f7ff;
+  --color-sky-100: #dcecfb;
+  --color-sky-200: #bcdcf7;
+  --color-sky-300: #8ec5f0;
+  --color-sky-400: #5aa7e6;
+  --color-sky-500: #3a8ad6;
+  --color-sky-600: #2b6fb5;
+  --color-sky-700: #255a91;
+
+  --color-coral: #ff7a5c;
+  --color-coral-dark: #f4623f;
+  --color-sunny: #ffd166;
+
+  --color-ink: #1f2d3d;
+  --color-ink-soft: #566579;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+
+  --radius-card: 1.25rem;
+
+  --shadow-soft: 0 10px 40px -12px rgba(43, 111, 181, 0.25);
+  --shadow-lift: 0 20px 60px -18px rgba(43, 111, 181, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft sky gradient used behind hero / auth screens */
+.bg-sky-wash {
+  background:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      var(--color-sky-100) 0%,
+      var(--color-cream) 55%
+    );
+}
+
+@keyframes birdie-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+.animate-float {
+  animation: birdie-float 5s ease-in-out infinite;
+}

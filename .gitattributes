@@ -1,0 +1,2 @@
+# Normalize line endings to LF in the repo; Git handles the working-copy CRLF.
+* text=auto eol=lf

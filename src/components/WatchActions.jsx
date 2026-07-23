@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
+
+// Pause / resume / reset / delete controls for a single watch. Talks to the
+// /api/watches/:id endpoint and refreshes the server component on success.
+export default function WatchActions({ watch }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function act(action) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/watches/${watch.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        setError(json.error || "That didn't work. Please try again.");
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!confirm("Delete this watch? Its alert history goes too.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/watches/${watch.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError("Couldn't delete the watch. Please try again.");
+        setBusy(false);
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Couldn't reach the server.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-3">
+        {watch.status === "paused" ? (
+          <Button variant="sky" onClick={() => act("resume")} disabled={busy}>
+            Resume watching
+          </Button>
+        ) : (
+          <Button variant="ghost" onClick={() => act("pause")} disabled={busy}>
+            Pause
+          </Button>
+        )}
+
+        {watch.status === "alerted" && (
+          <Button variant="sky" onClick={() => act("reset")} disabled={busy}>
+            Keep watching for cheaper
+          </Button>
+        )}
+
+        <Button variant="danger" onClick={remove} disabled={busy}>
+          Delete
+        </Button>
+      </div>
+      {error && (
+        <p className="mt-3 text-sm font-medium text-coral-dark">{error}</p>
+      )}
+    </div>
+  );
+}
