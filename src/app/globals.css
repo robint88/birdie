@@ -69,3 +69,75 @@ body {
 .animate-float {
   animation: birdie-float 5s ease-in-out infinite;
 }
+
+/* Slow horizontal drift for clouds. Small amplitude so nothing overflows. */
+@keyframes birdie-drift {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+.animate-drift {
+  animation: birdie-drift 9s ease-in-out infinite alternate;
+}
+
+/* Gentle vertical bob for floating price tags. */
+@keyframes birdie-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-bob {
+  animation: birdie-bob 4.5s ease-in-out infinite;
+}
+
+/* Cheeky little wiggle for the bird emoji. */
+@keyframes birdie-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+}
+
+.animate-wiggle {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: birdie-wiggle 2.8s ease-in-out infinite;
+}
+
+/* Marching dashes along the flight path, so the plane looks like it's moving. */
+@keyframes birdie-dash {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+
+.flight-dash {
+  stroke-dasharray: 6 12;
+  animation: birdie-dash 5s linear infinite;
+}
+
+/* Respect users who prefer less motion — keep it calm for them. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-drift,
+  .animate-bob,
+  .animate-wiggle,
+  .flight-dash {
+    animation: none;
+  }
+}

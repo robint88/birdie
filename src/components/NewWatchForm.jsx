@@ -247,6 +247,7 @@ export default function NewWatchForm() {
                 id="price"
                 type="number"
                 min="1"
+                step="1"
                 inputMode="numeric"
                 placeholder="550"
                 className={`${inputClass} pl-8`}

@@ -25,11 +25,26 @@ export default function Home() {
       <Nav />
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-24 md:pt-20">
-        <div className="grid items-center gap-12 md:grid-cols-2">
+      <section className="relative overflow-hidden px-6 pt-10 pb-24 md:pt-20">
+        {/* whimsical sky: a soft sun and a few drifting clouds */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute right-[8%] top-10 h-20 w-20 rounded-full bg-sunny/60 blur-[1px]" />
+          <Cloud className="animate-drift absolute left-[4%] top-24 h-10 w-24 text-white/80" />
+          <Cloud
+            className="animate-drift absolute right-[14%] top-40 h-8 w-20 text-white/70"
+            style={{ animationDelay: "1.5s" }}
+          />
+          <Cloud
+            className="animate-drift absolute left-[38%] top-8 h-6 w-16 text-white/60"
+            style={{ animationDelay: "3s" }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-sm font-medium text-sky-700 shadow-soft">
-              🐦 Flight price alerts, minus the faff
+              <span className="animate-wiggle">🐦</span> Flight price alerts, minus
+              the faff
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-ink md:text-6xl">
               Name your price.
@@ -72,16 +87,38 @@ export default function Home() {
                 aria-hidden="true"
               >
                 <path
+                  className="flight-dash"
                   d="M60 300 C 150 120, 260 120, 350 90"
                   fill="none"
                   stroke="white"
                   strokeWidth="3"
-                  strokeDasharray="6 10"
                   strokeLinecap="round"
-                  opacity="0.85"
+                  opacity="0.9"
                 />
               </svg>
               <PaperPlane className="animate-float absolute right-8 top-10 h-16 w-16 drop-shadow-lg" />
+              <span
+                className="animate-bob absolute bottom-12 left-6 text-3xl"
+                style={{ animationDelay: "0.8s" }}
+                aria-hidden
+              >
+                🐦
+              </span>
+
+              {/* playful floating fares */}
+              <PriceTag city="Lisbon" price="£39" className="left-0 top-6" />
+              <PriceTag
+                city="Tokyo"
+                price="£520"
+                className="bottom-16 right-2"
+                style={{ animationDelay: "1.2s" }}
+              />
+              <PriceTag
+                city="Reykjavík"
+                price="£88"
+                className="bottom-1/3 -left-2"
+                style={{ animationDelay: "2.1s" }}
+              />
             </div>
           </div>
         </div>
@@ -96,7 +133,7 @@ export default function Home() {
           {STEPS.map((step, i) => (
             <div
               key={step.title}
-              className="rounded-card border border-sky-50 bg-white p-7 shadow-soft"
+              className="rounded-card border border-sky-50 bg-white p-7 shadow-soft transition-transform hover:-translate-y-1 hover:rotate-1"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-600">
                 {i + 1}
@@ -143,5 +180,33 @@ export default function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+// A soft, cartoonish cloud silhouette. Colour comes from `text-*` (currentColor).
+function Cloud({ className = "", style }) {
+  return (
+    <svg
+      viewBox="0 0 64 32"
+      fill="currentColor"
+      style={style}
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M18 28a11 11 0 0 1 .8-21.9A13 13 0 0 1 44 9.5a9 9 0 0 1 2 17.8V28H18Z" />
+    </svg>
+  );
+}
+
+// A little floating "fare" pill that bobs near the globe.
+function PriceTag({ city, price, className = "", style }) {
+  return (
+    <div
+      style={style}
+      className={`animate-bob absolute flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow-soft ${className}`}
+    >
+      <span className="text-ink">{city}</span>
+      <span className="text-coral-dark">{price}</span>
+    </div>
   );
 }
