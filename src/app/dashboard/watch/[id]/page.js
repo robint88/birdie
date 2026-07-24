@@ -44,12 +44,14 @@ export default async function WatchDetailPage({ params }) {
       </Link>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight text-ink">
-          {watch.departureCity}
-          <PaperPlane className="h-6 w-6" />
-          {watch.destinationCity}
+        <h1 className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold tracking-tight text-ink">
+          <span className="wrap-break-word">{watch.departureCity}</span>
+          <PaperPlane className="h-6 w-6 shrink-0" />
+          <span className="wrap-break-word">{watch.destinationCity}</span>
         </h1>
-        <StatusBadge status={status} />
+        <div className="shrink-0">
+          <StatusBadge status={status} />
+        </div>
       </div>
 
       {isExpired && (

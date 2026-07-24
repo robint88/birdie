@@ -51,7 +51,7 @@ export default async function DashboardPage() {
       {watches.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
           {sorted.map((watch) => (
             <WatchCard key={watch.id} watch={watch} />
           ))}

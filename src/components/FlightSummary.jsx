@@ -10,13 +10,17 @@ export default function FlightSummary({ details }) {
     outbound.segments?.[0]?.airlineName || details.owner?.name || null;
 
   return (
-    <div className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
-      {airline && <span className="font-medium text-ink">{airline}</span>}
-      <span>
+    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+      {airline && (
+        <span className="min-w-0 max-w-full truncate font-medium text-ink">
+          {airline}
+        </span>
+      )}
+      <span className="shrink-0">
         {formatTime(outbound.departingAt)} → {formatTime(outbound.arrivingAt)}
       </span>
       {outbound.stops > 0 && (
-        <span className="text-xs">
+        <span className="shrink-0 text-xs">
           · {outbound.stops} stop{outbound.stops === 1 ? "" : "s"}
         </span>
       )}

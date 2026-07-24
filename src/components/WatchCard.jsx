@@ -19,22 +19,26 @@ export default function WatchCard({ watch }) {
     <Card
       as={Link}
       href={`/dashboard/watch/${watch.id}`}
-      className={`block p-6 transition-transform hover:-translate-y-1 hover:shadow-lift ${
+      className={`block min-w-0 p-6 transition-transform hover:-translate-y-1 hover:shadow-lift ${
         isExpired ? "opacity-60 saturate-[0.6]" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
-          <span>{watch.departureCity}</span>
-          <PaperPlane className="h-4 w-4" />
-          <span className="font-semibold text-ink">{watch.destinationCity}</span>
+        <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink-soft">
+          <span className="truncate">{watch.departureCity}</span>
+          <PaperPlane className="h-4 w-4 shrink-0" />
+          <span className="truncate font-semibold text-ink">
+            {watch.destinationCity}
+          </span>
           {watch.tripDurationDays != null && (
-            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+            <span className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
               Return
             </span>
           )}
         </div>
-        <StatusBadge status={status} />
+        <div className="shrink-0">
+          <StatusBadge status={status} />
+        </div>
       </div>
 
       <div className="mt-5 flex items-end justify-between">
@@ -65,8 +69,8 @@ export default function WatchCard({ watch }) {
       {/* Key flight details from the last result (airline + times). */}
       <FlightSummary details={details} />
 
-      <div className="mt-5 flex items-center justify-between border-t border-sky-50 pt-4 text-xs text-ink-soft">
-        <span>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-sky-50 pt-4 text-xs text-ink-soft">
+        <span className="min-w-0">
           {formatDate(watch.departureDate)} · ±{watch.flexDays}d
           {watch.tripDurationDays != null && (
             <>
@@ -75,7 +79,7 @@ export default function WatchCard({ watch }) {
             </>
           )}
         </span>
-        <span>Checked {timeAgo(watch.lastCheckedAt)}</span>
+        <span className="shrink-0">Checked {timeAgo(watch.lastCheckedAt)}</span>
       </div>
     </Card>
   );
