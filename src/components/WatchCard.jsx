@@ -23,21 +23,23 @@ export default function WatchCard({ watch }) {
         isExpired ? "opacity-60 saturate-[0.6]" : ""
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div>
+        {/* Route on its own line so long place names get the full width. */}
         <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink-soft">
           <span className="truncate">{watch.departureCity}</span>
           <PaperPlane className="h-4 w-4 shrink-0" />
           <span className="truncate font-semibold text-ink">
             {watch.destinationCity}
           </span>
+        </div>
+        {/* Badges below the route, wrapping as needed. */}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <StatusBadge status={status} />
           {watch.tripDurationDays != null && (
-            <span className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
               Return
             </span>
           )}
-        </div>
-        <div className="shrink-0">
-          <StatusBadge status={status} />
         </div>
       </div>
 
