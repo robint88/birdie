@@ -3,6 +3,7 @@ import { getOrCreateUser } from "@/lib/auth";
 import Button from "@/components/ui/Button";
 import WatchCard from "@/components/WatchCard";
 import { PaperPlane } from "@/components/Logo";
+import { effectiveStatus } from "@/lib/expiry";
 
 // Signed-in home. Middleware guarantees an authed user reaches this route.
 export default async function DashboardPage() {
@@ -14,6 +15,17 @@ export default async function DashboardPage() {
       })
     : [];
 
+  // Count only watches actively being checked — expired ones don't count toward
+  // "keeping an eye on N". Sort expired watches to the bottom of the grid.
+  const activeCount = watches.filter(
+    (w) => effectiveStatus(w) === "active"
+  ).length;
+  const sorted = [...watches].sort(
+    (a, b) =>
+      (effectiveStatus(a) === "expired" ? 1 : 0) -
+      (effectiveStatus(b) === "expired" ? 1 : 0)
+  );
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -22,11 +34,13 @@ export default async function DashboardPage() {
             Your watches
           </h1>
           <p className="mt-1 text-ink-soft">
-            {watches.length > 0
-              ? `Birdie is keeping an eye on ${watches.length} trip${
-                  watches.length === 1 ? "" : "s"
-                }.`
-              : "Set a trip and a price, and we'll do the watching."}
+            {watches.length === 0
+              ? "Set a trip and a price, and we'll do the watching."
+              : activeCount > 0
+                ? `Birdie is keeping an eye on ${activeCount} trip${
+                    activeCount === 1 ? "" : "s"
+                  }.`
+                : "Nothing is being actively watched right now."}
           </p>
         </div>
         <Button href="/dashboard/new" size="lg">
@@ -38,7 +52,7 @@ export default async function DashboardPage() {
         <EmptyState />
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {watches.map((watch) => (
+          {sorted.map((watch) => (
             <WatchCard key={watch.id} watch={watch} />
           ))}
         </div>

@@ -3,17 +3,23 @@ import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/StatusBadge";
 import { PaperPlane } from "@/components/Logo";
 import { formatMoney, formatDate, timeAgo } from "@/lib/format";
+import { effectiveStatus } from "@/lib/expiry";
 
 // A single watch summarised as a card on the dashboard grid.
 export default function WatchCard({ watch }) {
   // lastResult.price is stored in pence, same as maxPrice.
   const foundPence = watch.lastResult?.price ?? null;
+  // Show expiry immediately, even if the cron hasn't flipped the DB status yet.
+  const status = effectiveStatus(watch);
+  const isExpired = status === "expired";
 
   return (
     <Card
       as={Link}
       href={`/dashboard/watch/${watch.id}`}
-      className="block p-6 transition-transform hover:-translate-y-1 hover:shadow-lift"
+      className={`block p-6 transition-transform hover:-translate-y-1 hover:shadow-lift ${
+        isExpired ? "opacity-60 saturate-[0.6]" : ""
+      }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
@@ -26,7 +32,7 @@ export default function WatchCard({ watch }) {
             </span>
           )}
         </div>
-        <StatusBadge status={watch.status} />
+        <StatusBadge status={status} />
       </div>
 
       <div className="mt-5 flex items-end justify-between">

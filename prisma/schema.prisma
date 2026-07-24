@@ -34,7 +34,7 @@ model Watch {
   returnFlexDays  Int       @default(3) // ± days around returnDate
   maxPrice        Int // stored in pence to avoid float issues
   currency        String    @default("GBP")
-  status          String    @default("active") // active | paused | alerted
+  status          String    @default("active") // active | paused | alerted | expired
   lastCheckedAt   DateTime?
   lastResult      Json? // cheapest price/date found on last check
   createdAt       DateTime  @default(now())

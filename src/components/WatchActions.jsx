@@ -6,7 +6,9 @@ import Button from "@/components/ui/Button";
 
 // Pause / resume / reset / delete controls for a single watch. Talks to the
 // /api/watches/:id endpoint and refreshes the server component on success.
-export default function WatchActions({ watch }) {
+// `status` is the effective status (may be "expired" before the DB catches up);
+// it defaults to the stored status.
+export default function WatchActions({ watch, status = watch.status }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,17 +55,19 @@ export default function WatchActions({ watch }) {
   return (
     <div>
       <div className="flex flex-wrap gap-3">
-        {watch.status === "paused" ? (
-          <Button variant="sky" onClick={() => act("resume")} disabled={busy}>
-            Resume watching
-          </Button>
-        ) : (
-          <Button variant="ghost" onClick={() => act("pause")} disabled={busy}>
-            Pause
-          </Button>
-        )}
+        {/* Expired watches can't be checked anymore, so only offer Delete. */}
+        {status !== "expired" &&
+          (status === "paused" ? (
+            <Button variant="sky" onClick={() => act("resume")} disabled={busy}>
+              Resume watching
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => act("pause")} disabled={busy}>
+              Pause
+            </Button>
+          ))}
 
-        {watch.status === "alerted" && (
+        {status === "alerted" && (
           <Button variant="sky" onClick={() => act("reset")} disabled={busy}>
             Keep watching for cheaper
           </Button>

@@ -12,6 +12,7 @@ import {
   formatDateTime,
   timeAgo,
 } from "@/lib/format";
+import { effectiveStatus, lastSearchDate } from "@/lib/expiry";
 
 export default async function WatchDetailPage({ params }) {
   const { id } = await params;
@@ -28,6 +29,9 @@ export default async function WatchDetailPage({ params }) {
 
   // lastResult.price and alert.price are both stored in pence, like maxPrice.
   const foundPence = watch.lastResult?.price ?? null;
+  // Reflect expiry immediately, even before the cron flips the DB status.
+  const status = effectiveStatus(watch);
+  const isExpired = status === "expired";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -44,8 +48,17 @@ export default async function WatchDetailPage({ params }) {
           <PaperPlane className="h-6 w-6" />
           {watch.destinationCity}
         </h1>
-        <StatusBadge status={watch.status} />
+        <StatusBadge status={status} />
       </div>
+
+      {isExpired && (
+        <div className="mt-5 rounded-card border border-ink/10 bg-ink/5 px-5 py-4 text-sm text-ink-soft">
+          This watch has <strong className="text-ink">expired</strong> — its
+          travel window passed on {formatDate(lastSearchDate(watch))}, so Birdie
+          is no longer checking prices for it. Your alert history is kept below.
+          To watch this trip again, create a new watch with future dates.
+        </div>
+      )}
 
       {/* Summary */}
       <Card className="mt-6 p-7">
@@ -94,7 +107,7 @@ export default async function WatchDetailPage({ params }) {
         </div>
 
         <div className="mt-7 border-t border-sky-50 pt-6">
-          <WatchActions watch={watch} />
+          <WatchActions watch={watch} status={status} />
         </div>
       </Card>
 

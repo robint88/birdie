@@ -5,6 +5,7 @@ import {
   returnWindow,
 } from "@/lib/duffel";
 import { sendAlertEmail } from "@/lib/email";
+import { isWatchExpired } from "@/lib/expiry";
 
 // How many watches to check at once. Tiny at v1 scale; bump this (or swap for a
 // proper queue) as the number of active watches grows.
@@ -128,17 +129,32 @@ async function checkOne(watch) {
 
 // Run one full pass over all active watches, in small concurrent batches.
 export async function checkAllWatches() {
-  const watches = await prisma.watch.findMany({ where: { status: "active" } });
+  const active = await prisma.watch.findMany({ where: { status: "active" } });
+
+  // Retire any watch whose search window has already passed BEFORE hitting the
+  // API — no point searching for a flight that can no longer exist. These are
+  // flipped to "expired" in one write and never reach Duffel.
+  const expired = active.filter((w) => isWatchExpired(w));
+  const live = active.filter((w) => !isWatchExpired(w));
+
+  if (expired.length > 0) {
+    await prisma.watch.updateMany({
+      where: { id: { in: expired.map((w) => w.id) } },
+      data: { status: "expired" },
+    });
+  }
 
   const results = [];
-  for (let i = 0; i < watches.length; i += CONCURRENCY) {
-    const batch = watches.slice(i, i + CONCURRENCY);
+  for (let i = 0; i < live.length; i += CONCURRENCY) {
+    const batch = live.slice(i, i + CONCURRENCY);
     const batchResults = await Promise.all(batch.map(checkOne));
     results.push(...batchResults);
   }
 
   const summary = {
-    total: watches.length,
+    total: active.length,
+    expired: expired.length,
+    checkedNow: live.length,
     alerted: results.filter((r) => r.outcome === "alerted").length,
     checked: results.filter((r) => r.outcome === "checked").length,
     noFlights: results.filter((r) => r.outcome === "no-flights").length,

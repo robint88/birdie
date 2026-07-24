@@ -2,7 +2,7 @@ import { poundsToPence } from "@/lib/format";
 
 export const FLEX_MIN = 0;
 export const FLEX_MAX = 5;
-export const VALID_STATUSES = ["active", "paused", "alerted"];
+export const VALID_STATUSES = ["active", "paused", "alerted", "expired"];
 
 // Validate and normalize the payload for creating a watch. Returns
 // { data } on success or { error } (a human-readable string) on failure.

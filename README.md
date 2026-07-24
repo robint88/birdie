@@ -115,13 +115,23 @@ has at least one active watch.
 
 ## How the daily job works
 
-For each **active** watch: search Duffel across
+A watch's `status` is one of `active | paused | alerted | expired`.
+
+At the start of the sweep, any **active** watch whose search window has already
+passed is flipped to **`expired`** and skipped — no Duffel call is wasted on a
+flight that can no longer exist. The cut-off (`lastSearchDate`, in
+[src/lib/expiry.js](src/lib/expiry.js)) is `latestDate + flexDays` for one-way
+watches, or `returnDate + returnFlexDays` for return watches. The UI also treats
+an active-but-passed watch as expired immediately, before the next cron run.
+
+For each remaining **active** watch: search Duffel across
 `(earliestDate − flexDays) … (latestDate + flexDays)` (looping per date, see
-above), record `lastCheckedAt` +
-`lastResult` regardless of outcome, and when the cheapest fare ≤ `maxPrice`:
-create an `Alert`, email the user via Resend, and flip the watch to `alerted`
-so it won't email again tomorrow. The user can hit **"Keep watching for
-cheaper"** to reset it to `active`.
+above), record `lastCheckedAt` + `lastResult` regardless of outcome, and when
+the cheapest fare ≤ `maxPrice`: create an `Alert`, email the user via Resend,
+and flip the watch to `alerted` so it won't email again tomorrow. The user can
+hit **"Keep watching for cheaper"** to reset it to `active`.
+
+Expiry sends **no** email — a watch just quietly stops being checked.
 
 Prices are stored in **pence** everywhere (`maxPrice`, `Alert.price`,
 `lastResult.price`) to avoid float rounding.
