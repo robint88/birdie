@@ -19,6 +19,33 @@ const STEPS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: "Is this free?",
+    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed.",
+  },
+  {
+    q: "Do I have to book through Birdie?",
+    a: "Not at all. We'll email you the destination and price - you're free to book wherever you like. (Booking through Birdie directly is coming soon.)",
+  },
+  {
+    q: "How is this different from just checking Google Flights myself?",
+    a: "You'd have to remember to check, every day, for weeks. Birdie does that bit for you. Just set your price once, then forget about it until we email you.",
+  },
+  {
+    q: "Isn't this just another deals newsletter?",
+    a: "Not really - those send you whatever's cheap that week, wherever it happens to be going. Birdie only ever watches the exact trip you asked for.",
+  },
+  {
+    q: "Will I get spammed?",
+    a: "No. One alert per watch, only when the price is actually right. No daily digests, no \"deals you might like.\"",
+  },
+  {
+    q: "Can I watch more than one trip?",
+    a: "Yep! Set up as many watches as you like, each with its own destination, dates, and price.",
+  },
+];
+
 export default function Home() {
   return (
     <main className="bg-sky-wash min-h-dvh">
@@ -142,6 +169,24 @@ export default function Home() {
                 {step.title}
               </h3>
               <p className="mt-2 leading-relaxed text-ink-soft">{step.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Common questions */}
+      <section className="mx-auto max-w-4xl px-6 pb-24">
+        <h2 className="text-center text-2xl font-bold text-ink md:text-3xl">
+          A few things people ask
+        </h2>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+          {FAQS.map((item) => (
+            <div
+              key={item.q}
+              className="rounded-card border border-sky-50 bg-white p-6 shadow-soft"
+            >
+              <h3 className="font-semibold text-ink">{item.q}</h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{item.a}</p>
             </div>
           ))}
         </div>
