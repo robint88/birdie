@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 
 // Lazily construct the Resend client so importing this module never throws when
 // the key is absent (e.g. during build). Callers get a clear error at send time.
@@ -14,60 +14,33 @@ function appUrl() {
 }
 
 /**
- * Send the "we found it" price-drop alert.
+ * Build the price-drop alert email. Deliberately MINIMAL: destination + price +
+ * a prompt to log in. It intentionally omits airline, flight numbers, times,
+ * dates and every other flight specific — those live only on the platform, to
+ * drive the click-through back to Birdie (and set up booking later). Keep it
+ * that way: do not add flight details here.
  *
  * @param {object} args
- * @param {string} args.to               recipient email
- * @param {object} args.watch            the Watch row (for cities, currency, id)
- * @param {number} args.pricePence       fare found, in pence
- * @param {Date|string} args.flightDate  outbound departure date of the found fare
- * @param {Date|string|null} [args.returnDate]  return departure date (round trips)
+ * @param {object} args.watch       the Watch row (destination, currency, id)
+ * @param {number} args.pricePence  fare found, in pence
+ * @returns {{ subject: string, html: string, text: string }}
  */
-export async function sendAlertEmail({
-  to,
-  watch,
-  pricePence,
-  flightDate,
-  returnDate = null,
-}) {
+export function buildAlertEmail({ watch, pricePence }) {
   const price = formatMoney(pricePence, watch.currency);
   const dest = watch.destinationCity;
   const link = `${appUrl()}/dashboard/watch/${watch.id}`;
-  const subject = `🐦 Found it — ${dest} for ${price}`;
+  const subject = `🐦 We found ${dest} for ${price}`;
 
-  const { data, error } = await client().emails.send({
-    from: process.env.EMAIL_FROM || "Birdie <alerts@birdie.app>",
-    to,
-    subject,
-    html: alertHtml({ watch, price, flightDate, returnDate, link }),
-    text: alertText({ watch, price, flightDate, returnDate, link }),
-  });
-
-  if (error) {
-    throw new Error(`Resend failed: ${error.message || JSON.stringify(error)}`);
-  }
-  return data;
-}
-
-function alertText({ watch, price, flightDate, returnDate, link }) {
-  return [
-    `Good news — a flight to ${watch.destinationCity} just dropped to ${price}.`,
+  const text = [
+    `Good news — we found a flight to ${dest} for ${price}, below your target.`,
     ``,
-    `${watch.departureCity} -> ${watch.destinationCity}`,
-    `Departing around ${formatDate(flightDate)}`,
-    returnDate ? `Returning around ${formatDate(returnDate)}` : null,
-    `Under your target of ${formatMoney(watch.maxPrice, watch.currency)}.`,
-    ``,
-    `See the details and keep watching: ${link}`,
+    `Log in to Birdie to see the full flight details — airline, times and dates:`,
+    link,
     ``,
     `— Birdie`,
-  ]
-    .filter((line) => line !== null)
-    .join("\n");
-}
+  ].join("\n");
 
-function alertHtml({ watch, price, flightDate, returnDate, link }) {
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html>
   <body style="margin:0;background:#fdfbf7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
@@ -79,25 +52,18 @@ function alertHtml({ watch, price, flightDate, returnDate, link }) {
           <tr><td style="padding:32px;">
             <p style="margin:0 0 8px;color:#566579;font-size:14px;">The price is right</p>
             <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;">
-              ${watch.destinationCity} for <span style="color:#f4623f;">${price}</span>
+              ${dest} for <span style="color:#f4623f;">${price}</span>
             </h1>
             <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
-              A flight from <strong>${watch.departureCity}</strong> to
-              <strong>${watch.destinationCity}</strong>, departing around
-              <strong>${formatDate(flightDate)}</strong>${
-                returnDate
-                  ? ` and returning around <strong>${formatDate(returnDate)}</strong>`
-                  : ""
-              }, just dropped below your
-              target of ${formatMoney(watch.maxPrice, watch.currency)}.
+              We found a flight to <strong>${dest}</strong> below your target
+              price. Log in to Birdie to see the full details — airline, times
+              and dates — and to keep watching for something even cheaper.
             </p>
             <a href="${link}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">
-              Log in to see details
+              See the flight on Birdie
             </a>
             <p style="margin:24px 0 0;font-size:13px;color:#8a97a8;">
-              Booking isn't available in Birdie yet — log in and grab it with your
-              favourite airline or agent. We'll keep watching if you want an even
-              better price.
+              Prices move fast — log in to see the specifics while they last.
             </p>
           </td></tr>
         </table>
@@ -106,4 +72,31 @@ function alertHtml({ watch, price, flightDate, returnDate, link }) {
     </table>
   </body>
 </html>`;
+
+  return { subject, html, text };
+}
+
+/**
+ * Send the price-drop alert email via Resend.
+ *
+ * @param {object} args
+ * @param {string} args.to          recipient email
+ * @param {object} args.watch       the Watch row
+ * @param {number} args.pricePence  fare found, in pence
+ */
+export async function sendAlertEmail({ to, watch, pricePence }) {
+  const { subject, html, text } = buildAlertEmail({ watch, pricePence });
+
+  const { data, error } = await client().emails.send({
+    from: process.env.EMAIL_FROM || "Birdie <alerts@birdie.app>",
+    to,
+    subject,
+    html,
+    text,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed: ${error.message || JSON.stringify(error)}`);
+  }
+  return data;
 }

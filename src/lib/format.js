@@ -38,6 +38,31 @@ export function formatDate(value) {
   }).format(new Date(value));
 }
 
+// Flight departure/arrival clock time, e.g. "09:15". Duffel times are
+// origin-local naive strings; formatting in UTC preserves the wall-clock time
+// (see buildFlightDetails in duffel.js). No zone suffix — it's a local time.
+export function formatTime(value) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
+
+// Turn an ISO-8601 duration ("PT12H30M") into "12h 30m". Returns "" if unparsable.
+export function formatDuration(iso) {
+  if (!iso || typeof iso !== "string") return "";
+  const m = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
+  if (!m) return "";
+  const hours = Number(m[1] || 0);
+  const mins = Number(m[2] || 0);
+  const parts = [];
+  if (hours) parts.push(`${hours}h`);
+  if (mins) parts.push(`${mins}m`);
+  return parts.join(" ") || "0m";
+}
+
 // Used for true instants (e.g. when an alert email was sent). Also pinned to
 // UTC for a stable, unambiguous render; the "UTC" suffix makes the zone explicit.
 export function formatDateTime(value) {

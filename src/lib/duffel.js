@@ -62,16 +62,17 @@ export function toDuffelDate(date) {
 
 // ---- Mock mode ------------------------------------------------------------
 // Set MOCK_FLIGHTS=1 to skip the live Duffel API entirely and return a
-// deterministic, plausible fake fare. Handy for testing the full create ->
-// cron -> alert -> email loop locally before Duffel access is live. Behaviour
-// matches the old tequila.js mock so existing local flows are unchanged.
+// deterministic, plausible fake offer — including full flight details (airline,
+// flight number, times, aircraft, cabin) so the dashboard/detail UI can be
+// exercised without a real Duffel connection. Handy for testing the full
+// create -> cron -> alert -> email loop locally before Duffel access is live.
 
 export function isMockEnabled() {
   const v = process.env.MOCK_FLIGHTS;
   return v === "1" || v === "true";
 }
 
-// Cheap stable string hash so the same route+dates always yield the same price
+// Cheap stable string hash so the same route+dates always yield the same fare
 // (no Math.random — keeps tests reproducible).
 function hashCode(str) {
   let h = 0;
@@ -81,26 +82,114 @@ function hashCode(str) {
   return Math.abs(h);
 }
 
-function mockOffer({ flyFrom, flyTo, departISO, returnISO, currency, isRound }) {
-  const seed = hashCode(`${flyFrom}-${flyTo}-${departISO.slice(0, 10)}`);
-  // One-way fares between ~£70 and ~£690; round trips a bit under 2x.
+const MOCK_AIRLINES = [
+  { iata_code: "BA", name: "British Airways" },
+  { iata_code: "LH", name: "Lufthansa" },
+  { iata_code: "AF", name: "Air France" },
+  { iata_code: "KL", name: "KLM" },
+  { iata_code: "EK", name: "Emirates" },
+  { iata_code: "QR", name: "Qatar Airways" },
+];
+const MOCK_AIRCRAFT = ["Airbus A350", "Boeing 787-9", "Airbus A320neo", "Boeing 777-300ER"];
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// Build one Duffel-shaped segment. Times are anchored in UTC (…Z) so they render
+// identically under formatDate/formatTime (which format in UTC), same as the
+// noon-UTC convention used elsewhere.
+function mockSegment({ from, to, dayStr, depHour, depMin, durMins, airline, flightNumber, aircraft }) {
+  const depMs = Date.parse(`${dayStr}T${pad2(depHour)}:${pad2(depMin)}:00.000Z`);
+  const arrMs = depMs + durMins * 60000;
+  const iso = (ms) => new Date(ms).toISOString();
+  return {
+    origin: { iata_code: from, name: `${from} Airport`, city_name: from },
+    destination: { iata_code: to, name: `${to} Airport`, city_name: to },
+    departing_at: iso(depMs),
+    arriving_at: iso(arrMs),
+    marketing_carrier: airline,
+    marketing_carrier_flight_number: String(flightNumber),
+    operating_carrier: airline,
+    aircraft: { name: aircraft },
+    passengers: [
+      { cabin_class: "economy", cabin_class_marketing_name: "Economy" },
+    ],
+  };
+}
+
+function isoDuration(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `PT${h}H${m}M`;
+}
+
+// Assemble a full fake Duffel offer, then normalise it through the SAME code
+// path as a real offer so the stored/displayed shape is guaranteed identical.
+function mockNormalizedOffer({ flyFrom, flyTo, dateFrom, tripDurationDays, currency, isRound }) {
+  const departDay = toDuffelDate(dateFrom);
+  const returnDay = isRound
+    ? toDuffelDate(new Date(new Date(dateFrom).getTime() + tripDurationDays * DAY_MS))
+    : null;
+
+  const seed = hashCode(`${flyFrom}-${flyTo}-${departDay}`);
   const oneWay = 70 + (seed % 620);
   const price = isRound ? Math.round(oneWay * 1.85) : oneWay;
 
-  return {
-    price,
-    currency,
-    departDate: departISO,
-    returnDate: returnISO,
-    flyFrom,
-    flyTo,
-    cityFrom: flyFrom,
-    cityTo: flyTo,
-    airlines: ["ZZ"],
-    deepLink: null,
-    tripType: isRound ? "return" : "oneway",
-    raw: { mock: true, price, departDate: departISO, returnDate: returnISO },
+  const airline = MOCK_AIRLINES[seed % MOCK_AIRLINES.length];
+  const aircraft = MOCK_AIRCRAFT[seed % MOCK_AIRCRAFT.length];
+  const outDurMins = 120 + (seed % 660); // ~2h–13h
+  const outSeg = mockSegment({
+    from: flyFrom,
+    to: flyTo,
+    dayStr: departDay,
+    depHour: 6 + (seed % 12),
+    depMin: (seed * 7) % 60,
+    durMins: outDurMins,
+    airline,
+    flightNumber: 100 + (seed % 8800),
+    aircraft,
+  });
+
+  const slices = [
+    {
+      origin: { iata_code: flyFrom, name: `${flyFrom} Airport`, city_name: flyFrom },
+      destination: { iata_code: flyTo, name: `${flyTo} Airport`, city_name: flyTo },
+      duration: isoDuration(outDurMins),
+      segments: [outSeg],
+    },
+  ];
+
+  if (isRound) {
+    const retDurMins = 120 + ((seed >> 3) % 660);
+    const retSeg = mockSegment({
+      from: flyTo,
+      to: flyFrom,
+      dayStr: returnDay,
+      depHour: 9 + (seed % 10),
+      depMin: (seed * 3) % 60,
+      durMins: retDurMins,
+      airline,
+      flightNumber: 200 + (seed % 8700),
+      aircraft,
+    });
+    slices.push({
+      origin: { iata_code: flyTo, name: `${flyTo} Airport`, city_name: flyTo },
+      destination: { iata_code: flyFrom, name: `${flyFrom} Airport`, city_name: flyFrom },
+      duration: isoDuration(retDurMins),
+      segments: [retSeg],
+    });
+  }
+
+  const offer = {
+    id: `off_mock_${seed}`,
+    // Real Duffel offers expire quickly; a short window exercises the display.
+    expires_at: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
+    owner: airline,
+    total_amount: String(price),
+    total_currency: currency,
+    slices,
   };
+
+  return normalizeOffer(offer, { currency, isRound, requestedCurrency: currency });
 }
 
 // ---- Date windows ---------------------------------------------------------
@@ -213,50 +302,101 @@ async function requestCheapestOffer({ flyFrom, flyTo, departDate, returnDate, cu
   );
 }
 
-// Normalise a raw Duffel offer into the shape the rest of the app expects
-// (identical to the old tequila.js result contract).
+// Extract the full, structured flight details from a Duffel offer — the shape a
+// future booking flow needs, so we never throw away data we'd have to re-fetch.
+// Stored verbatim on the watch's lastResult and on the Alert record.
+//
+// Note on times: Duffel's `departing_at`/`arriving_at` are origin-LOCAL naive
+// ISO strings ("2026-07-28T09:15:00", no zone). We keep them as-is; the UI
+// formats them in UTC (formatDate/formatTime), which preserves the intended
+// wall-clock day/time. Don't convert them to another zone.
+export function buildFlightDetails(offer, isRound) {
+  const wanted = offer.slices?.slice(0, isRound ? 2 : 1) ?? [];
+
+  const slices = wanted.map((slice) => {
+    const segs = slice.segments ?? [];
+    const first = segs[0];
+    const last = segs[segs.length - 1];
+    return {
+      origin: slice.origin?.iata_code ?? first?.origin?.iata_code ?? null,
+      destination:
+        slice.destination?.iata_code ?? last?.destination?.iata_code ?? null,
+      originName: slice.origin?.city_name || slice.origin?.name || null,
+      destinationName:
+        slice.destination?.city_name || slice.destination?.name || null,
+      durationISO: slice.duration ?? null,
+      departingAt: first?.departing_at ?? null,
+      arrivingAt: last?.arriving_at ?? null,
+      stops: Math.max(0, segs.length - 1),
+      segments: segs.map((seg) => {
+        const code =
+          seg.marketing_carrier?.iata_code ||
+          seg.operating_carrier?.iata_code ||
+          null;
+        const num = seg.marketing_carrier_flight_number ?? null;
+        return {
+          origin: seg.origin?.iata_code ?? null,
+          destination: seg.destination?.iata_code ?? null,
+          departingAt: seg.departing_at ?? null,
+          arrivingAt: seg.arriving_at ?? null,
+          airlineCode: code,
+          airlineName:
+            seg.marketing_carrier?.name || seg.operating_carrier?.name || null,
+          flightNumber: code && num ? `${code}${num}` : num,
+          operatingCode: seg.operating_carrier?.iata_code ?? null,
+          aircraft: seg.aircraft?.name ?? null,
+        };
+      }),
+    };
+  });
+
+  const firstPax = offer.slices?.[0]?.segments?.[0]?.passengers?.[0];
+
+  return {
+    offerId: offer.id ?? null,
+    expiresAt: offer.expires_at ?? null,
+    owner: {
+      iataCode: offer.owner?.iata_code ?? null,
+      name: offer.owner?.name ?? null,
+    },
+    cabinClass: firstPax?.cabin_class_marketing_name || firstPax?.cabin_class || null,
+    slices,
+  };
+}
+
+// Normalise a raw Duffel offer into the result shape the rest of the app
+// consumes. Top-level fields are the quick summary (price/date/route); `details`
+// carries the full structured offer.
 function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
-  const outboundSlice = offer.slices?.[0];
-  const returnSlice = isRound ? offer.slices?.[1] : null;
-  const firstSegOf = (slice) => slice?.segments?.[0];
+  const details = buildFlightDetails(offer, isRound);
+  const outbound = details.slices[0] ?? null;
+  const back = isRound ? (details.slices[1] ?? null) : null;
 
   const carriers = new Set();
-  for (const slice of offer.slices ?? []) {
-    for (const seg of slice.segments ?? []) {
-      const code = seg.marketing_carrier?.iata_code || seg.operating_carrier?.iata_code;
-      if (code) carriers.add(code);
+  for (const slice of details.slices) {
+    for (const seg of slice.segments) {
+      if (seg.airlineCode) carriers.add(seg.airlineCode);
     }
   }
-  if (offer.owner?.iata_code) carriers.add(offer.owner.iata_code);
+  if (details.owner.iataCode) carriers.add(details.owner.iataCode);
 
-  // Duffel's `departing_at` is the origin-LOCAL departure time (a naive ISO
-  // string like "2026-07-28T09:15:00", no zone). We keep it as-is; these are
-  // only ever shown as a calendar date via formatDate(), which renders in UTC,
-  // preserving the intended day. Don't convert/normalize it to another zone.
   return {
     price: Number(offer.total_amount),
     currency: offer.total_currency || requestedCurrency || currency,
-    departDate: firstSegOf(outboundSlice)?.departing_at ?? null,
-    returnDate: isRound ? (firstSegOf(returnSlice)?.departing_at ?? null) : null,
-    flyFrom: firstSegOf(outboundSlice)?.origin?.iata_code ?? null,
-    flyTo: firstSegOf(outboundSlice)?.destination?.iata_code ?? null,
-    cityFrom:
-      firstSegOf(outboundSlice)?.origin?.city_name ||
-      firstSegOf(outboundSlice)?.origin?.iata_code ||
-      null,
-    cityTo:
-      firstSegOf(outboundSlice)?.destination?.city_name ||
-      firstSegOf(outboundSlice)?.destination?.iata_code ||
-      null,
+    departDate: outbound?.departingAt ?? null,
+    returnDate: back?.departingAt ?? null,
+    flyFrom: outbound?.origin ?? null,
+    flyTo: outbound?.destination ?? null,
+    cityFrom: outbound?.originName ?? outbound?.origin ?? null,
+    cityTo: outbound?.destinationName ?? outbound?.destination ?? null,
     airlines: [...carriers],
-    // Duffel has no public "deep link"; booking happens via the Duffel API (v2).
-    deepLink: null,
     tripType: isRound ? "return" : "oneway",
+    // Full structured details — stored and displayed; a booking flow's shape.
+    details,
     raw: {
       id: offer.id,
       total_amount: offer.total_amount,
       total_currency: offer.total_currency,
-      owner: offer.owner?.iata_code,
     },
   };
 }
@@ -282,7 +422,9 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
  * @returns {Promise<null | {
  *   price: number, currency: string, departDate: string, returnDate: string|null,
  *   flyFrom: string, flyTo: string, cityFrom: string, cityTo: string,
- *   airlines: string[], deepLink: string|null, tripType: "oneway"|"return", raw: object
+ *   airlines: string[], tripType: "oneway"|"return",
+ *   details: object,  // full structured flight details (see buildFlightDetails)
+ *   raw: object
  * }>} cheapest normalized offer across the window, or null if none was found.
  */
 export async function searchCheapestFlight({
@@ -297,14 +439,17 @@ export async function searchCheapestFlight({
 }) {
   const isRound = tripDurationDays != null && tripDurationDays > 0;
 
-  // Offline/testing shortcut — see mockOffer(). For round trips the fake return
-  // is coupled to the outbound + duration, same as the real search below.
+  // Offline/testing shortcut — see mockNormalizedOffer(). For round trips the
+  // fake return is coupled to the outbound + duration, same as the real search.
   if (isMockEnabled()) {
-    const departISO = `${toDuffelDate(dateFrom)}T12:00:00.000Z`;
-    const returnISO = isRound
-      ? `${toDuffelDate(new Date(new Date(dateFrom).getTime() + tripDurationDays * DAY_MS))}T12:00:00.000Z`
-      : null;
-    return mockOffer({ flyFrom, flyTo, departISO, returnISO, currency, isRound });
+    return mockNormalizedOffer({
+      flyFrom,
+      flyTo,
+      dateFrom,
+      tripDurationDays,
+      currency,
+      isRound,
+    });
   }
 
   // Candidate outbound dates across departureDate ± flexDays.

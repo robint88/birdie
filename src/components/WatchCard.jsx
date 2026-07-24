@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/StatusBadge";
+import FlightSummary from "@/components/FlightSummary";
 import { PaperPlane } from "@/components/Logo";
 import { formatMoney, formatDate, timeAgo } from "@/lib/format";
 import { effectiveStatus } from "@/lib/expiry";
@@ -9,6 +10,7 @@ import { effectiveStatus } from "@/lib/expiry";
 export default function WatchCard({ watch }) {
   // lastResult.price is stored in pence, same as maxPrice.
   const foundPence = watch.lastResult?.price ?? null;
+  const details = watch.lastResult?.details ?? null;
   // Show expiry immediately, even if the cron hasn't flipped the DB status yet.
   const status = effectiveStatus(watch);
   const isExpired = status === "expired";
@@ -59,6 +61,9 @@ export default function WatchCard({ watch }) {
           </div>
         )}
       </div>
+
+      {/* Key flight details from the last result (airline + times). */}
+      <FlightSummary details={details} />
 
       <div className="mt-5 flex items-center justify-between border-t border-sky-50 pt-4 text-xs text-ink-soft">
         <span>

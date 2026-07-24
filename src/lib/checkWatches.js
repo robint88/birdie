@@ -49,21 +49,24 @@ async function checkOne(watch) {
       departDate: result.departDate,
       returnDate: result.returnDate ?? null,
       tripType: result.tripType,
-      deepLink: result.deepLink,
       airlines: result.airlines,
+      // Full structured flight details (airline, flight numbers, times,
+      // airports, cabin, offer id/expiry) — booking-flow shape.
+      details: result.details ?? null,
     };
 
     const matched = pricePence <= watch.maxPrice;
 
     if (matched) {
       // Create the alert record and email in the same pass, then flip status so
-      // we don't email again tomorrow for the same win.
+      // we don't email again tomorrow for the same win. Store the full flight
+      // details on the alert so history keeps them even as lastResult changes.
       const alert = await prisma.alert.create({
         data: {
           watchId: watch.id,
           price: pricePence,
           flightDate: flightDate ?? new Date(),
-          rawResult: result.raw ?? null,
+          rawResult: result.details ?? null,
         },
       });
 
@@ -74,13 +77,9 @@ async function checkOne(watch) {
           where: { id: watch.userId },
         });
         if (user?.email) {
-          await sendAlertEmail({
-            to: user.email,
-            watch,
-            pricePence,
-            flightDate: flightDate ?? new Date(),
-            returnDate: result.returnDate ? new Date(result.returnDate) : null,
-          });
+          // Email is deliberately minimal — destination + price only, no flight
+          // specifics — to drive the click-through back to Birdie.
+          await sendAlertEmail({ to: user.email, watch, pricePence });
           emailed = true;
         }
       } catch (err) {

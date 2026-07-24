@@ -145,6 +145,28 @@ Expiry sends **no** email — a watch just quietly stops being checked.
 Prices are stored in **pence** everywhere (`maxPrice`, `Alert.price`,
 `lastResult.price`) to avoid float rounding.
 
+### Flight details vs. the email (deliberate)
+
+Every check captures the **full** offer from Duffel — airline(s), flight
+number(s), departure/arrival times and airports (both legs for returns), cabin
+class, and Duffel's offer id/expiry — via `buildFlightDetails` in
+[duffel.js](src/lib/duffel.js). This structured object is stored on the watch's
+`lastResult.details` and on each `Alert.rawResult` (the shape a future booking
+flow needs, so we don't throw data away). The dashboard card shows a summary
+(airline + times) and the detail page shows everything, including per-alert
+history.
+
+The **alert email is deliberately minimal** — destination + price + a prompt to
+log in, and nothing else (no airline, flight number, times or dates). This
+drives the click-through back to Birdie, which matters commercially for booking
+later. See the note in [email.js](src/lib/email.js) — keep it that way.
+
+Run the end-to-end mock check (no DB needed) with:
+
+```bash
+MOCK_FLIGHTS=1 node --import ./scripts/alias.register.mjs scripts/test-details.js
+```
+
 ## Deploying to Vercel
 
 1. Push to a Git repo and import into Vercel.

@@ -5,6 +5,7 @@ import { getOrCreateUser } from "@/lib/auth";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/StatusBadge";
 import WatchActions from "@/components/WatchActions";
+import FlightDetails from "@/components/FlightDetails";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -111,6 +112,25 @@ export default async function WatchDetailPage({ params }) {
         </div>
       </Card>
 
+      {/* Latest flight found — full details from the last check */}
+      {watch.lastResult?.details && (
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold text-ink">
+            Latest flight found
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-ink-soft">
+            The cheapest matching flight from the last check
+            {foundPence != null
+              ? ` — ${formatMoney(foundPence, watch.currency)}`
+              : ""}
+            .
+          </p>
+          <Card className="p-5">
+            <FlightDetails details={watch.lastResult.details} />
+          </Card>
+        </section>
+      )}
+
       {/* Alert history */}
       <h2 className="mt-10 text-xl font-semibold text-ink">Alert history</h2>
       {watch.alerts.length === 0 ? (
@@ -123,18 +143,24 @@ export default async function WatchDetailPage({ params }) {
         <ul className="mt-4 space-y-3">
           {watch.alerts.map((alert) => (
             <li key={alert.id}>
-              <Card className="flex items-center justify-between p-5">
-                <div>
+              <Card className="p-5">
+                <div className="flex items-center justify-between">
                   <p className="text-lg font-semibold text-coral-dark">
                     {formatMoney(alert.price, watch.currency)}
                   </p>
                   <p className="text-sm text-ink-soft">
-                    Departing {formatDate(alert.flightDate)}
+                    Emailed {formatDateTime(alert.emailedAt)}
                   </p>
                 </div>
-                <p className="text-sm text-ink-soft">
-                  Emailed {formatDateTime(alert.emailedAt)}
-                </p>
+                {alert.rawResult ? (
+                  <div className="mt-4">
+                    <FlightDetails details={alert.rawResult} />
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-ink-soft">
+                    Departing {formatDate(alert.flightDate)}
+                  </p>
+                )}
               </Card>
             </li>
           ))}
