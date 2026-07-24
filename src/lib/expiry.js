@@ -17,19 +17,21 @@ function startOfUtcDay(value) {
   return d;
 }
 
-// The last calendar date this watch will ever search:
-//   - one-way: latestDate + flexDays
-//   - return:  returnDate + returnFlexDays (the end of the return window)
+// The last calendar date this watch will ever search. The latest outbound date
+// is departureDate + flexDays; for return watches, the latest possible return is
+// that latest outbound plus tripDurationDays + durationFlexDays.
+//   - one-way: departureDate + flexDays
+//   - return:  departureDate + flexDays + tripDurationDays + durationFlexDays
 export function lastSearchDate(watch) {
-  if (watch.returnDate) {
+  const latestOutboundMs =
+    new Date(watch.departureDate).getTime() + (watch.flexDays ?? 0) * DAY_MS;
+  if (watch.tripDurationDays != null) {
     return new Date(
-      new Date(watch.returnDate).getTime() +
-        (watch.returnFlexDays ?? 0) * DAY_MS
+      latestOutboundMs +
+        (watch.tripDurationDays + (watch.durationFlexDays ?? 0)) * DAY_MS
     );
   }
-  return new Date(
-    new Date(watch.latestDate).getTime() + (watch.flexDays ?? 0) * DAY_MS
-  );
+  return new Date(latestOutboundMs);
 }
 
 // True once that last searchable day is strictly in the past (before today,

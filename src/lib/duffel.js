@@ -1,17 +1,19 @@
 // Duffel flight search client.
 //
 // Duffel replaces Kiwi.com Tequila (which is invitation-only for new devs).
-// Unlike Tequila, Duffel's Offer Requests API does NOT support a single-call
-// date-range search — one request = one fixed departure date (and one fixed
-// return date for round trips). So to honour a Birdie watch's flexible window
-// ("October, ±3 days") we *loop*: enumerate the candidate dates across the
-// outbound window (and the return window, if set), fire an Offer Request per
-// date pair, and keep the cheapest offer across all of them.
+// Duffel's Offer Requests API does NOT support a single-call date-range search —
+// one request = one fixed departure date (and one fixed return date for round
+// trips). So to honour a Birdie watch's flexible window we *loop*: enumerate the
+// candidate outbound dates across departureDate ± flexDays, fire an Offer Request
+// per date (per date pair for round trips), and keep the cheapest.
 //
-// This module exposes the exact same interface the rest of the app already
-// consumed from tequila.js — searchCheapestFlight / searchWindow /
-// returnWindow / isMockEnabled — so nothing downstream had to change beyond the
-// import path.
+// For round trips the return date is COUPLED to each outbound date — computed as
+// `outbound + tripDurationDays ± durationFlexDays` — never searched as an
+// independent range. That keeps the trip length close to what the user asked for
+// and cuts the number of API calls versus two independent windows.
+//
+// Public interface (consumed by checkWatches.js): searchCheapestFlight /
+// searchWindow / isMockEnabled.
 //
 // Docs: https://duffel.com/docs/api/offer-requests/create-offer-request
 
@@ -23,7 +25,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // larger than the cap, so we still sample the whole range rather than only its
 // first few days. Tune these as scale/latency needs change.
 const MAX_OUTBOUND_DATES = 15;
-const MAX_RETURN_DATES = 8;
+// Return dates are coupled to each outbound date (outbound + duration ±
+// durationFlex), so this caps the small per-outbound return window, not an
+// independent range. Big enough to cover ±5 days without striding.
+const MAX_RETURN_DATES_PER_OUTBOUND = 11;
 const MAX_DATE_PAIRS = 60;
 const CONCURRENCY = 4;
 
@@ -76,16 +81,11 @@ function hashCode(str) {
   return Math.abs(h);
 }
 
-function mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound }) {
-  const seed = hashCode(`${flyFrom}-${flyTo}-${toDuffelDate(dateFrom)}`);
+function mockOffer({ flyFrom, flyTo, departISO, returnISO, currency, isRound }) {
+  const seed = hashCode(`${flyFrom}-${flyTo}-${departISO.slice(0, 10)}`);
   // One-way fares between ~£70 and ~£690; round trips a bit under 2x.
   const oneWay = 70 + (seed % 620);
   const price = isRound ? Math.round(oneWay * 1.85) : oneWay;
-  // Anchor the fake departure at NOON UTC on the search date. Using noon (not
-  // midnight) means the calendar day never shifts when rendered in UTC or UK
-  // local time, so what we display matches the date that was searched.
-  const departISO = `${toDuffelDate(dateFrom)}T12:00:00.000Z`;
-  const returnISO = isRound ? `${toDuffelDate(returnFrom)}T12:00:00.000Z` : null;
 
   return {
     price,
@@ -117,21 +117,12 @@ function notInPast(date) {
   return date < today ? today : date;
 }
 
-// Apply a watch's flexDays to its earliest/latest window, and never search into
-// the past (Duffel rejects past departure dates).
-export function searchWindow({ earliestDate, latestDate, flexDays = 0 }) {
-  const from = new Date(new Date(earliestDate).getTime() - flexDays * DAY_MS);
-  const to = new Date(new Date(latestDate).getTime() + flexDays * DAY_MS);
-  return { from: notInPast(from), to };
-}
-
-// For round trips: the return window is a single returnDate ± returnFlexDays.
-// Returns null when the watch is one-way (no returnDate).
-export function returnWindow({ returnDate, returnFlexDays = 0 }) {
-  if (!returnDate) return null;
-  const mid = new Date(returnDate).getTime();
-  const from = new Date(mid - returnFlexDays * DAY_MS);
-  const to = new Date(mid + returnFlexDays * DAY_MS);
+// The outbound search window: a single departureDate ± flexDays. Never searches
+// into the past (Duffel rejects past departure dates).
+export function searchWindow({ departureDate, flexDays = 0 }) {
+  const mid = new Date(departureDate).getTime();
+  const from = new Date(mid - flexDays * DAY_MS);
+  const to = new Date(mid + flexDays * DAY_MS);
   return { from: notInPast(from), to };
 }
 
@@ -271,18 +262,21 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
 }
 
 /**
- * Search the cheapest fare for a city pair across a departure date range, by
- * looping Duffel Offer Requests over each candidate date (and return date, for
- * round trips) and keeping the cheapest. Pass returnFrom/returnTo to search a
- * round trip; omit them for one-way.
+ * Search the cheapest fare for a city pair across an outbound date window, by
+ * looping Duffel Offer Requests over each candidate date and keeping the
+ * cheapest. For round trips, pass tripDurationDays (+ optional durationFlexDays):
+ * each candidate outbound date gets its OWN return window, calculated as
+ * `outbound + tripDurationDays ± durationFlexDays`. The return is never searched
+ * as an independent range, so trip length always stays close to what was asked.
+ * Omit tripDurationDays for one-way.
  *
  * @param {object} params
  * @param {string} params.flyFrom      Origin city/airport IATA (e.g. "MAN")
  * @param {string} params.flyTo        Destination IATA (e.g. "TYO")
  * @param {Date|string} params.dateFrom  Start of the outbound departure window
  * @param {Date|string} params.dateTo    End of the outbound departure window
- * @param {Date|string} [params.returnFrom]  Start of the return departure window
- * @param {Date|string} [params.returnTo]    End of the return departure window
+ * @param {number} [params.tripDurationDays]  Nights away (round trip if set)
+ * @param {number} [params.durationFlexDays]  ± days on the trip length
  * @param {string} [params.currency]   ISO currency, defaults to GBP
  * @param {AbortSignal} [params.signal]
  * @returns {Promise<null | {
@@ -296,31 +290,48 @@ export async function searchCheapestFlight({
   flyTo,
   dateFrom,
   dateTo,
-  returnFrom,
-  returnTo,
+  tripDurationDays,
+  durationFlexDays = 0,
   currency = "GBP",
   signal,
 }) {
-  const isRound = Boolean(returnFrom && returnTo);
+  const isRound = tripDurationDays != null && tripDurationDays > 0;
 
-  // Offline/testing shortcut — see mockOffer().
+  // Offline/testing shortcut — see mockOffer(). For round trips the fake return
+  // is coupled to the outbound + duration, same as the real search below.
   if (isMockEnabled()) {
-    return mockOffer({ flyFrom, flyTo, dateFrom, returnFrom, currency, isRound });
+    const departISO = `${toDuffelDate(dateFrom)}T12:00:00.000Z`;
+    const returnISO = isRound
+      ? `${toDuffelDate(new Date(new Date(dateFrom).getTime() + tripDurationDays * DAY_MS))}T12:00:00.000Z`
+      : null;
+    return mockOffer({ flyFrom, flyTo, departISO, returnISO, currency, isRound });
   }
 
-  // Build the list of date pairs to search across the window(s).
+  // Candidate outbound dates across departureDate ± flexDays.
   const outboundDates = eachDate(dateFrom, dateTo, MAX_OUTBOUND_DATES);
-  const returnDates = isRound
-    ? eachDate(returnFrom, returnTo, MAX_RETURN_DATES)
-    : [null];
 
+  // Build coupled (outbound, return) pairs. Each outbound date gets its own
+  // return window relative to it, so the trip length is always ~tripDurationDays
+  // — never two loosely-related date ranges.
   let pairs = [];
-  for (const out of outboundDates) {
-    for (const back of returnDates) {
-      // A return can't depart before the outbound.
-      if (back && back < out) continue;
-      pairs.push({ departDate: out, returnDate: back });
+  if (isRound) {
+    for (const out of outboundDates) {
+      const outMs = new Date(out).getTime();
+      // Return window for THIS outbound; clamp its start to at least the day
+      // after departure in case durationFlexDays >= tripDurationDays.
+      const rFrom = new Date(
+        Math.max(
+          outMs + DAY_MS,
+          outMs + (tripDurationDays - durationFlexDays) * DAY_MS
+        )
+      );
+      const rTo = new Date(outMs + (tripDurationDays + durationFlexDays) * DAY_MS);
+      for (const back of eachDate(rFrom, rTo, MAX_RETURN_DATES_PER_OUTBOUND)) {
+        pairs.push({ departDate: out, returnDate: back });
+      }
     }
+  } else {
+    pairs = outboundDates.map((out) => ({ departDate: out, returnDate: null }));
   }
 
   if (pairs.length === 0) return null;

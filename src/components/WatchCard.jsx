@@ -26,7 +26,7 @@ export default function WatchCard({ watch }) {
           <span>{watch.departureCity}</span>
           <PaperPlane className="h-4 w-4" />
           <span className="font-semibold text-ink">{watch.destinationCity}</span>
-          {watch.returnDate && (
+          {watch.tripDurationDays != null && (
             <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
               Return
             </span>
@@ -62,10 +62,12 @@ export default function WatchCard({ watch }) {
 
       <div className="mt-5 flex items-center justify-between border-t border-sky-50 pt-4 text-xs text-ink-soft">
         <span>
-          {formatDate(watch.earliestDate)} – {formatDate(watch.latestDate)} · ±
-          {watch.flexDays}d
-          {watch.returnDate && (
-            <> · back {formatDate(watch.returnDate)} ±{watch.returnFlexDays}d</>
+          {formatDate(watch.departureDate)} · ±{watch.flexDays}d
+          {watch.tripDurationDays != null && (
+            <>
+              {" "}
+              · {watch.tripDurationDays}d trip ±{watch.durationFlexDays}
+            </>
           )}
         </span>
         <span>Checked {timeAgo(watch.lastCheckedAt)}</span>

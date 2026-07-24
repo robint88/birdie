@@ -1,9 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import {
-  searchCheapestFlight,
-  searchWindow,
-  returnWindow,
-} from "@/lib/duffel";
+import { searchCheapestFlight, searchWindow } from "@/lib/duffel";
 import { sendAlertEmail } from "@/lib/email";
 import { isWatchExpired } from "@/lib/expiry";
 
@@ -23,15 +19,16 @@ function toPence(majorUnits) {
 async function checkOne(watch) {
   try {
     const { from, to } = searchWindow(watch);
-    const ret = returnWindow(watch); // null for one-way watches
 
     const result = await searchCheapestFlight({
       flyFrom: watch.departureIata,
       flyTo: watch.destinationIata,
       dateFrom: from,
       dateTo: to,
-      returnFrom: ret?.from,
-      returnTo: ret?.to,
+      // Round trip when the watch has a trip duration; the return date is
+      // computed per outbound date inside searchCheapestFlight.
+      tripDurationDays: watch.tripDurationDays ?? undefined,
+      durationFlexDays: watch.durationFlexDays,
       currency: watch.currency,
     });
 

@@ -71,21 +71,29 @@ scripts/test-duffel.js               Manchester -> Tokyo smoke test
 vercel.json                          Cron schedule
 ```
 
-## Flight search: why Duffel, and how the window is covered
+## Flight search: the date model & why Duffel
+
+A watch has a **single target departure date** (`departureDate`) with a
+flexibility of ±`flexDays`. For return trips it also has a **trip length** —
+`tripDurationDays` (nights away) with ±`durationFlexDays` — rather than an
+independent return date. This matters: the return is always calculated
+_relative to whichever outbound date is being tried_, so the trip length stays
+close to what the user asked for, instead of pairing a cheap outbound with a
+cheap-but-unrelated return spanning some random number of weeks.
 
 Kiwi.com Tequila is invitation-only for new developers, so Birdie uses
 **Duffel** instead. Duffel's Offer Requests API takes **one fixed departure
 date per call** (and one fixed return date for round trips) — it has no
 single-call date-range search. So [`src/lib/duffel.js`](src/lib/duffel.js)
-**loops**: it enumerates the candidate dates across the outbound window
-`(earliestDate − flexDays) … (latestDate + flexDays)` (and the return window
-`returnDate ± returnFlexDays`, if set), fires one Offer Request per date pair
-(concurrency-limited), and keeps the cheapest offer across all of them. Wide
-windows are evenly stride-sampled under a call budget (see the `MAX_*` constants)
-so we cover the whole range without an unbounded number of API calls.
+**loops**: it enumerates candidate outbound dates across
+`departureDate ± flexDays`, and for round trips pairs each one with its own
+return window `(outbound + tripDurationDays ± durationFlexDays)`, fires one
+Offer Request per date (pair), concurrency-limited, and keeps the cheapest.
+Wide windows are evenly stride-sampled under a call budget (the `MAX_*`
+constants) so the number of API calls stays bounded.
 
-`duffel.js` keeps the same interface the app already used, so nothing else
-changed: `searchCheapestFlight`, `searchWindow`, `returnWindow`, `isMockEnabled`.
+`duffel.js`'s public interface is `searchCheapestFlight`, `searchWindow`, and
+`isMockEnabled`.
 
 ## Testing the pieces
 
@@ -120,13 +128,14 @@ A watch's `status` is one of `active | paused | alerted | expired`.
 At the start of the sweep, any **active** watch whose search window has already
 passed is flipped to **`expired`** and skipped — no Duffel call is wasted on a
 flight that can no longer exist. The cut-off (`lastSearchDate`, in
-[src/lib/expiry.js](src/lib/expiry.js)) is `latestDate + flexDays` for one-way
-watches, or `returnDate + returnFlexDays` for return watches. The UI also treats
-an active-but-passed watch as expired immediately, before the next cron run.
+[src/lib/expiry.js](src/lib/expiry.js)) is `departureDate + flexDays` for one-way
+watches, or `departureDate + flexDays + tripDurationDays + durationFlexDays`
+(the latest possible return) for return watches. The UI also treats an
+active-but-passed watch as expired immediately, before the next cron run.
 
 For each remaining **active** watch: search Duffel across
-`(earliestDate − flexDays) … (latestDate + flexDays)` (looping per date, see
-above), record `lastCheckedAt` + `lastResult` regardless of outcome, and when
+`departureDate ± flexDays` (looping per date, see above), record
+`lastCheckedAt` + `lastResult` regardless of outcome, and when
 the cheapest fare ≤ `maxPrice`: create an `Alert`, email the user via Resend,
 and flip the watch to `alerted` so it won't email again tomorrow. The user can
 hit **"Keep watching for cheaper"** to reset it to `active`.

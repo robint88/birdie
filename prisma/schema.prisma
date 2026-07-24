@@ -27,12 +27,11 @@ model Watch {
   departureIata   String // resolved airport/city code for API calls
   destinationCity String
   destinationIata String
-  earliestDate    DateTime
-  latestDate      DateTime
-  flexDays        Int       @default(3)
-  returnDate      DateTime? // null = one-way; set = round trip
-  returnFlexDays  Int       @default(3) // ± days around returnDate
-  maxPrice        Int // stored in pence to avoid float issues
+  departureDate    DateTime // single target outbound date
+  flexDays         Int       @default(3) // ± days around departureDate
+  tripDurationDays Int? // null = one-way; set = return (days away)
+  durationFlexDays Int       @default(2) // ± days on the trip length
+  maxPrice         Int // stored in pence to avoid float issues
   currency        String    @default("GBP")
   status          String    @default("active") // active | paused | alerted | expired
   lastCheckedAt   DateTime?

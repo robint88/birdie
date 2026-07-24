@@ -11,32 +11,25 @@ const labelClass = "block text-sm font-semibold text-ink mb-1.5";
 const inputClass =
   "w-full rounded-2xl border border-sky-100 bg-cream/50 px-4 py-3 text-ink outline-none transition focus:border-sky-300 focus:bg-white focus:ring-4 focus:ring-sky-100";
 
-// Default the travel window to a fortnight starting a month out, so the form
-// is never submitted with past dates.
-function defaultDates() {
+// Default the departure to a month out, so the form is never submitted with a
+// past date.
+function defaultDepartureDate() {
   const start = new Date();
   start.setMonth(start.getMonth() + 1);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 14);
-  const back = new Date(end);
-  back.setDate(back.getDate() + 7);
-  const iso = (d) => d.toISOString().slice(0, 10);
-  return { earliest: iso(start), latest: iso(end), returnDate: iso(back) };
+  return start.toISOString().slice(0, 10);
 }
 
 export default function NewWatchForm() {
   const router = useRouter();
-  const { earliest, latest, returnDate } = defaultDates();
 
   const [form, setForm] = useState({
     departureIata: "MAN",
     destinationIata: "TYO",
     tripType: "oneway",
-    earliestDate: earliest,
-    latestDate: latest,
+    departureDate: defaultDepartureDate(),
     flexDays: 3,
-    returnDate,
-    returnFlexDays: 3,
+    tripDurationDays: 14,
+    durationFlexDays: 2,
     maxPrice: "",
   });
   const [error, setError] = useState("");
@@ -66,11 +59,10 @@ export default function NewWatchForm() {
           departureIata: departure.iata,
           destinationCity: destination.city,
           destinationIata: destination.iata,
-          earliestDate: form.earliestDate,
-          latestDate: form.latestDate,
+          departureDate: form.departureDate,
           flexDays: Number(form.flexDays),
-          returnDate: isReturn ? form.returnDate : null,
-          returnFlexDays: Number(form.returnFlexDays),
+          tripDurationDays: isReturn ? Number(form.tripDurationDays) : null,
+          durationFlexDays: Number(form.durationFlexDays),
           maxPrice: form.maxPrice,
         }),
       });
@@ -155,70 +147,20 @@ export default function NewWatchForm() {
           </div>
         </div>
 
-        {/* Outbound window */}
+        {/* Outbound: a single target date + how flexible around it */}
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label className={labelClass} htmlFor="earliest">
-              {isReturn ? "Earliest outbound" : "Earliest departure"}
+            <label className={labelClass} htmlFor="departureDate">
+              Departure date
             </label>
             <input
-              id="earliest"
+              id="departureDate"
               type="date"
               className={inputClass}
-              value={form.earliestDate}
-              onChange={set("earliestDate")}
+              value={form.departureDate}
+              onChange={set("departureDate")}
             />
           </div>
-          <div>
-            <label className={labelClass} htmlFor="latest">
-              {isReturn ? "Latest outbound" : "Latest departure"}
-            </label>
-            <input
-              id="latest"
-              type="date"
-              className={inputClass}
-              value={form.latestDate}
-              onChange={set("latestDate")}
-            />
-          </div>
-        </div>
-
-        {/* Return window (round trip only) */}
-        {isReturn && (
-          <div className="grid gap-5 rounded-2xl bg-sky-50/60 p-5 sm:grid-cols-2">
-            <div>
-              <label className={labelClass} htmlFor="returnDate">
-                Return around
-              </label>
-              <input
-                id="returnDate"
-                type="date"
-                className={inputClass}
-                value={form.returnDate}
-                onChange={set("returnDate")}
-              />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="returnFlex">
-                Return flexibility:{" "}
-                <span className="text-sky-600">±{form.returnFlexDays}</span>
-              </label>
-              <input
-                id="returnFlex"
-                type="range"
-                min="0"
-                max="5"
-                step="1"
-                className="mt-3 w-full accent-coral"
-                value={form.returnFlexDays}
-                onChange={set("returnFlexDays")}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Flex + price */}
-        <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="flex">
               Flexible days either side:{" "}
@@ -235,27 +177,70 @@ export default function NewWatchForm() {
               onChange={set("flexDays")}
             />
           </div>
-          <div>
-            <label className={labelClass} htmlFor="price">
-              Max price (GBP)
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft">
-                £
-              </span>
+        </div>
+
+        {/* Return: a trip length in days, not a second date. The return is
+            searched relative to whichever outbound date is being tried. */}
+        {isReturn && (
+          <div className="grid gap-5 rounded-2xl bg-sky-50/60 p-5 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="tripDuration">
+                Trip length (days away)
+              </label>
               <input
-                id="price"
+                id="tripDuration"
                 type="number"
                 min="1"
+                max="90"
                 step="1"
                 inputMode="numeric"
-                placeholder="550"
-                className={`${inputClass} pl-8`}
-                value={form.maxPrice}
-                onChange={set("maxPrice")}
-                required
+                placeholder="14"
+                className={inputClass}
+                value={form.tripDurationDays}
+                onChange={set("tripDurationDays")}
+                required={isReturn}
               />
             </div>
+            <div>
+              <label className={labelClass} htmlFor="durationFlex">
+                Length flexibility:{" "}
+                <span className="text-sky-600">±{form.durationFlexDays}</span>
+              </label>
+              <input
+                id="durationFlex"
+                type="range"
+                min="0"
+                max="5"
+                step="1"
+                className="mt-3 w-full accent-coral"
+                value={form.durationFlexDays}
+                onChange={set("durationFlexDays")}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Max price */}
+        <div className="sm:max-w-xs">
+          <label className={labelClass} htmlFor="price">
+            Max price (GBP)
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft">
+              £
+            </span>
+            <input
+              id="price"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              placeholder="550"
+              className={`${inputClass} pl-8`}
+              value={form.maxPrice}
+              onChange={set("maxPrice")}
+              required
+            />
           </div>
         </div>
 

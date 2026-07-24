@@ -67,21 +67,21 @@ export default async function WatchDetailPage({ params }) {
             {formatMoney(watch.maxPrice, watch.currency)}
           </Detail>
           <Detail label="Trip">
-            {watch.returnDate ? "Return" : "One-way"}
+            {watch.tripDurationDays != null ? "Return" : "One-way"}
           </Detail>
-          <Detail label={watch.returnDate ? "Outbound window" : "Travel window"}>
-            {formatDate(watch.earliestDate)} – {formatDate(watch.latestDate)}
+          <Detail label="Departure">
+            {formatDate(watch.departureDate)}
             <span className="text-sm font-normal text-ink-soft">
               {" "}
               ±{watch.flexDays}d
             </span>
           </Detail>
-          {watch.returnDate && (
-            <Detail label="Return around">
-              {formatDate(watch.returnDate)}
+          {watch.tripDurationDays != null && (
+            <Detail label="Trip length">
+              {watch.tripDurationDays} days
               <span className="text-sm font-normal text-ink-soft">
                 {" "}
-                ±{watch.returnFlexDays}d
+                ±{watch.durationFlexDays}
               </span>
             </Detail>
           )}
