@@ -11,11 +11,6 @@ const labelClass = "block text-sm font-semibold text-ink mb-1.5";
 const inputClass =
   "w-full rounded-2xl border border-sky-100 bg-cream/50 px-4 py-3 text-ink outline-none transition focus:border-sky-300 focus:bg-white focus:ring-4 focus:ring-sky-100";
 
-// Sensible starter places so the form isn't empty. Users can change them via
-// live autocomplete (city or specific airport).
-const DEFAULT_FROM = { type: "airport", iata: "MAN", name: "Manchester" };
-const DEFAULT_TO = { type: "city", iata: "TYO", name: "Tokyo" };
-
 // Default the departure to a month out, so the form is never submitted with a
 // past date.
 function defaultDepartureDate() {
@@ -27,10 +22,10 @@ function defaultDepartureDate() {
 export default function NewWatchForm() {
   const router = useRouter();
 
-  // Selected places (airport or city). null once a field is edited but not yet
-  // re-picked from the suggestions.
-  const [fromPlace, setFromPlace] = useState(DEFAULT_FROM);
-  const [toPlace, setToPlace] = useState(DEFAULT_TO);
+  // Selected places (airport or city). Start empty — the user types to search.
+  // null whenever a field is edited but not yet picked from the suggestions.
+  const [fromPlace, setFromPlace] = useState(null);
+  const [toPlace, setToPlace] = useState(null);
 
   const [form, setForm] = useState({
     tripType: "oneway",
@@ -121,18 +116,16 @@ export default function NewWatchForm() {
         <div className="grid gap-5 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
           <PlaceAutocomplete
             label="Flying from"
-            initial={DEFAULT_FROM}
             onSelect={setFromPlace}
-            placeholder="City or airport"
+            placeholder="Type a departure city or airport"
           />
           <div className="hidden pb-3 sm:block">
             <PaperPlane className="h-6 w-6" />
           </div>
           <PlaceAutocomplete
             label="Flying to"
-            initial={DEFAULT_TO}
             onSelect={setToPlace}
-            placeholder="City or airport"
+            placeholder="Type a destination city or airport"
           />
         </div>
 
