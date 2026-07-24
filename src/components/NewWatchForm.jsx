@@ -4,12 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import PlaceAutocomplete from "@/components/PlaceAutocomplete";
 import { PaperPlane } from "@/components/Logo";
-import { CITIES } from "@/lib/airports";
 
 const labelClass = "block text-sm font-semibold text-ink mb-1.5";
 const inputClass =
   "w-full rounded-2xl border border-sky-100 bg-cream/50 px-4 py-3 text-ink outline-none transition focus:border-sky-300 focus:bg-white focus:ring-4 focus:ring-sky-100";
+
+// Sensible starter places so the form isn't empty. Users can change them via
+// live autocomplete (city or specific airport).
+const DEFAULT_FROM = { type: "airport", iata: "MAN", name: "Manchester" };
+const DEFAULT_TO = { type: "city", iata: "TYO", name: "Tokyo" };
 
 // Default the departure to a month out, so the form is never submitted with a
 // past date.
@@ -22,9 +27,12 @@ function defaultDepartureDate() {
 export default function NewWatchForm() {
   const router = useRouter();
 
+  // Selected places (airport or city). null once a field is edited but not yet
+  // re-picked from the suggestions.
+  const [fromPlace, setFromPlace] = useState(DEFAULT_FROM);
+  const [toPlace, setToPlace] = useState(DEFAULT_TO);
+
   const [form, setForm] = useState({
-    departureIata: "MAN",
-    destinationIata: "TYO",
     tripType: "oneway",
     departureDate: defaultDepartureDate(),
     flexDays: 3,
@@ -42,10 +50,12 @@ export default function NewWatchForm() {
     e.preventDefault();
     setError("");
 
-    const departure = CITIES.find((c) => c.iata === form.departureIata);
-    const destination = CITIES.find((c) => c.iata === form.destinationIata);
-    if (!departure || !destination) {
-      setError("Please choose both cities.");
+    if (!fromPlace || !toPlace) {
+      setError("Please pick a place from the suggestions for both fields.");
+      return;
+    }
+    if (fromPlace.iata === toPlace.iata) {
+      setError("Departure and destination need to be different places.");
       return;
     }
 
@@ -55,10 +65,10 @@ export default function NewWatchForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          departureCity: departure.city,
-          departureIata: departure.iata,
-          destinationCity: destination.city,
-          destinationIata: destination.iata,
+          departureCity: fromPlace.name,
+          departureIata: fromPlace.iata,
+          destinationCity: toPlace.name,
+          destinationIata: toPlace.iata,
           departureDate: form.departureDate,
           flexDays: Number(form.flexDays),
           tripDurationDays: isReturn ? Number(form.tripDurationDays) : null,
@@ -106,45 +116,24 @@ export default function NewWatchForm() {
           ))}
         </div>
 
-        {/* Route */}
+        {/* Route — live autocomplete: pick a city (all airports) or a specific
+            airport for each end. */}
         <div className="grid gap-5 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-          <div>
-            <label className={labelClass} htmlFor="from">
-              Flying from
-            </label>
-            <select
-              id="from"
-              className={inputClass}
-              value={form.departureIata}
-              onChange={set("departureIata")}
-            >
-              {CITIES.map((c) => (
-                <option key={c.iata} value={c.iata}>
-                  {c.city} ({c.iata})
-                </option>
-              ))}
-            </select>
-          </div>
+          <PlaceAutocomplete
+            label="Flying from"
+            initial={DEFAULT_FROM}
+            onSelect={setFromPlace}
+            placeholder="City or airport"
+          />
           <div className="hidden pb-3 sm:block">
             <PaperPlane className="h-6 w-6" />
           </div>
-          <div>
-            <label className={labelClass} htmlFor="to">
-              Flying to
-            </label>
-            <select
-              id="to"
-              className={inputClass}
-              value={form.destinationIata}
-              onChange={set("destinationIata")}
-            >
-              {CITIES.map((c) => (
-                <option key={c.iata} value={c.iata}>
-                  {c.city} ({c.iata})
-                </option>
-              ))}
-            </select>
-          </div>
+          <PlaceAutocomplete
+            label="Flying to"
+            initial={DEFAULT_TO}
+            onSelect={setToPlace}
+            placeholder="City or airport"
+          />
         </div>
 
         {/* Outbound: a single target date + how flexible around it */}

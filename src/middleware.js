@@ -7,6 +7,8 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
   "/api/watches(.*)",
+  // Place autocomplete proxies our Duffel token — keep it signed-in only.
+  "/api/places(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

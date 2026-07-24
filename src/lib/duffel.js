@@ -258,6 +258,14 @@ async function mapWithConcurrency(items, limit, fn) {
 
 // One Duffel Offer Request for a single, fully-fixed itinerary. Returns the
 // cheapest offer object from that request, or null if it returned no offers.
+//
+// CITY vs AIRPORT codes: `flyFrom`/`flyTo` may be either an airport IATA code
+// (e.g. "LHR") or a city / metropolitan-area code (e.g. "LON", "NYC", "TYO").
+// Duffel's Offer Request accepts BOTH and, for a city code, automatically
+// searches across every airport in that metro area. So we do NOT loop per
+// airport ourselves — we pass whatever code the user picked straight through.
+// (Per Duffel docs: origin/destination accept an airport's or a city's IATA
+// code — https://duffel.com/docs/api/offer-requests/create-offer-request .)
 async function requestCheapestOffer({ flyFrom, flyTo, departDate, returnDate, currency, signal }) {
   const slices = [
     { origin: flyFrom, destination: flyTo, departure_date: departDate },
@@ -527,13 +535,37 @@ export async function searchCheapestFlight({
   });
 }
 
+// Normalise a Duffel place (from Places Suggestions) into the small shape the
+// autocomplete UI needs. `type` is "airport" or "city" (a metropolitan area
+// covering several airports, e.g. LON, NYC, TYO).
+function normalizePlace(p) {
+  return {
+    id: p.id || p.iata_code,
+    type: p.type === "city" ? "city" : "airport",
+    iata: p.iata_code,
+    name: p.name,
+    cityName: p.city_name ?? p.city?.name ?? null,
+    countryCode: p.iata_country_code ?? null,
+  };
+}
+
 /**
- * Resolve a free-text place name to a Duffel place (city/airport) IATA code via
- * the Places Suggestions endpoint. Unused by the core flows today, but kept for
- * interface parity with the old client and for future live autocomplete.
- * Returns the top match or null.
+ * Live place autocomplete via Duffel's Place Suggestions endpoint. Returns both
+ * airports and cities (metro areas) matching the query, each normalised for the
+ * UI. Only entries with an IATA code are returned (we store/search by code).
+ *
+ *   GET https://api.duffel.com/places/suggestions?query=...
+ *
+ * Note: this hits the real Duffel API. Mock mode is handled one level up in the
+ * /api/places route (it serves a small local list instead), so this stays a
+ * thin real-API wrapper.
+ *
+ * @param {string} query
+ * @param {object} [opts]
+ * @param {AbortSignal} [opts.signal]
+ * @returns {Promise<Array<{id,type,iata,name,cityName,countryCode}>>}
  */
-export async function resolveCity(query, { signal } = {}) {
+export async function suggestPlaces(query, { signal } = {}) {
   const params = new URLSearchParams({ query });
   const res = await fetch(
     `${DUFFEL_BASE}/places/suggestions?${params.toString()}`,
@@ -541,11 +573,9 @@ export async function resolveCity(query, { signal } = {}) {
   );
 
   if (!res.ok) {
-    throw new Error(`Duffel place lookup failed (${res.status})`);
+    throw new Error(`Duffel place suggestions failed (${res.status})`);
   }
 
   const json = await res.json();
-  const top = json?.data?.[0];
-  if (!top) return null;
-  return { name: top.name, code: top.iata_code, type: top.type };
+  return (json?.data ?? []).map(normalizePlace).filter((p) => p.iata);
 }

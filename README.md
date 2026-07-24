@@ -92,8 +92,30 @@ Offer Request per date (pair), concurrency-limited, and keeps the cheapest.
 Wide windows are evenly stride-sampled under a call budget (the `MAX_*`
 constants) so the number of API calls stays bounded.
 
-`duffel.js`'s public interface is `searchCheapestFlight`, `searchWindow`, and
-`isMockEnabled`.
+`duffel.js`'s public interface is `searchCheapestFlight`, `searchWindow`,
+`suggestPlaces`, and `isMockEnabled`.
+
+### Place autocomplete (city vs airport)
+
+The "flying from / to" fields are a live autocomplete backed by Duffel's Place
+Suggestions API (`GET /places/suggestions`), proxied through
+[`/api/places`](src/app/api/places/route.js) so the Duffel token stays
+server-side (auth-gated via middleware). Suggestions include both **airports**
+(e.g. Heathrow / LHR) and **cities / metro areas** (e.g. London / LON — "all
+airports"); the user can pick either, and we store its IATA code exactly as
+today (so this changed only the form, not stored data).
+
+**How a city code behaves in search (settled — don't re-investigate):** Duffel's
+Offer Request accepts either an airport IATA code **or a city / metro code**
+(LON, NYC, TYO…) as origin/destination, and for a city code it **automatically
+searches across every airport in that metro area**. So we pass the chosen code
+straight through — **no per-airport looping on our side**. See the comment on
+`requestCheapestOffer` in [duffel.js](src/lib/duffel.js) and Duffel's
+[offer-request docs](https://duffel.com/docs/api/offer-requests/create-offer-request).
+
+In mock mode, `/api/places` (and the browser, via `NEXT_PUBLIC_MOCK_FLIGHTS`)
+serve a small illustrative list from [airports.js](src/lib/airports.js) instead
+of calling Duffel — it's no longer a full dataset.
 
 ## Testing the pieces
 

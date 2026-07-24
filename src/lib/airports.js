@@ -1,38 +1,40 @@
-// A small starter list of popular city/airport codes so the v1 create-watch
-// form can offer a clean dropdown without a live autocomplete service.
+// Small ILLUSTRATIVE place list used ONLY in mock mode (MOCK_FLIGHTS on), so the
+// autocomplete can be exercised without a live Duffel connection. This is NOT a
+// real dataset — when mock mode is off, places come live from Duffel's Place
+// Suggestions API (see suggestPlaces in src/lib/duffel.js and /api/places).
 //
-// The `iata` values are city codes (Duffel accepts IATA city codes and expands
-// them to the airports serving the city, which is what we want for "Manchester
-// -> Tokyo" style searches). For a fuller list later, swap this for Duffel's
-// Places Suggestions endpoint — see src/lib/duffel.js (resolveCity).
+// Entries mirror the normalised shape suggestPlaces() returns, and mix `city`
+// (metro area covering several airports, e.g. LON) and `airport` types so both
+// render paths get tested.
 
-export const CITIES = [
-  { city: "London", iata: "LON", country: "United Kingdom" },
-  { city: "Manchester", iata: "MAN", country: "United Kingdom" },
-  { city: "Edinburgh", iata: "EDI", country: "United Kingdom" },
-  { city: "Birmingham", iata: "BHX", country: "United Kingdom" },
-  { city: "Bristol", iata: "BRS", country: "United Kingdom" },
-  { city: "Dublin", iata: "DUB", country: "Ireland" },
-  { city: "Paris", iata: "PAR", country: "France" },
-  { city: "Amsterdam", iata: "AMS", country: "Netherlands" },
-  { city: "Barcelona", iata: "BCN", country: "Spain" },
-  { city: "Madrid", iata: "MAD", country: "Spain" },
-  { city: "Lisbon", iata: "LIS", country: "Portugal" },
-  { city: "Rome", iata: "ROM", country: "Italy" },
-  { city: "Berlin", iata: "BER", country: "Germany" },
-  { city: "Reykjavik", iata: "REK", country: "Iceland" },
-  { city: "New York", iata: "NYC", country: "United States" },
-  { city: "Los Angeles", iata: "LAX", country: "United States" },
-  { city: "Toronto", iata: "YTO", country: "Canada" },
-  { city: "Tokyo", iata: "TYO", country: "Japan" },
-  { city: "Bangkok", iata: "BKK", country: "Thailand" },
-  { city: "Singapore", iata: "SIN", country: "Singapore" },
-  { city: "Dubai", iata: "DXB", country: "United Arab Emirates" },
-  { city: "Sydney", iata: "SYD", country: "Australia" },
-  { city: "Cape Town", iata: "CPT", country: "South Africa" },
+export const MOCK_PLACES = [
+  { id: "LON", type: "city", iata: "LON", name: "London", cityName: "London", countryCode: "GB" },
+  { id: "LHR", type: "airport", iata: "LHR", name: "Heathrow", cityName: "London", countryCode: "GB" },
+  { id: "LGW", type: "airport", iata: "LGW", name: "Gatwick", cityName: "London", countryCode: "GB" },
+  { id: "MAN", type: "airport", iata: "MAN", name: "Manchester", cityName: "Manchester", countryCode: "GB" },
+  { id: "EDI", type: "airport", iata: "EDI", name: "Edinburgh", cityName: "Edinburgh", countryCode: "GB" },
+  { id: "PAR", type: "city", iata: "PAR", name: "Paris", cityName: "Paris", countryCode: "FR" },
+  { id: "CDG", type: "airport", iata: "CDG", name: "Charles de Gaulle", cityName: "Paris", countryCode: "FR" },
+  { id: "AMS", type: "airport", iata: "AMS", name: "Amsterdam Schiphol", cityName: "Amsterdam", countryCode: "NL" },
+  { id: "NYC", type: "city", iata: "NYC", name: "New York", cityName: "New York", countryCode: "US" },
+  { id: "JFK", type: "airport", iata: "JFK", name: "John F. Kennedy", cityName: "New York", countryCode: "US" },
+  { id: "TYO", type: "city", iata: "TYO", name: "Tokyo", cityName: "Tokyo", countryCode: "JP" },
+  { id: "HND", type: "airport", iata: "HND", name: "Haneda", cityName: "Tokyo", countryCode: "JP" },
+  { id: "DXB", type: "airport", iata: "DXB", name: "Dubai International", cityName: "Dubai", countryCode: "AE" },
+  { id: "SIN", type: "airport", iata: "SIN", name: "Singapore Changi", cityName: "Singapore", countryCode: "SG" },
 ];
 
-// Look a city up by its IATA code (used to render city names from stored codes).
-export function cityByIata(iata) {
-  return CITIES.find((c) => c.iata === iata?.toUpperCase());
+// Filter the mock list the way Duffel's suggestions endpoint would — matching on
+// place name, city name, or IATA code. Cities sort ahead of their airports.
+export function filterMockPlaces(query, limit = 8) {
+  const q = (query ?? "").trim().toLowerCase();
+  if (q.length < 2) return [];
+  return MOCK_PLACES.filter(
+    (p) =>
+      p.name.toLowerCase().includes(q) ||
+      p.iata.toLowerCase().includes(q) ||
+      (p.cityName && p.cityName.toLowerCase().includes(q))
+  )
+    .sort((a, b) => (a.type === b.type ? 0 : a.type === "city" ? -1 : 1))
+    .slice(0, limit);
 }
