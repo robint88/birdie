@@ -210,11 +210,11 @@ export default function NewWatchForm() {
         )}
 
         {/* Max price */}
-        <div className="sm:max-w-xs">
+        <div>
           <label className={labelClass} htmlFor="price">
             Max price (GBP)
           </label>
-          <div className="relative">
+          <div className="relative sm:max-w-xs">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft">
               £
             </span>
@@ -231,6 +231,11 @@ export default function NewWatchForm() {
               required
             />
           </div>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-ink-soft">
+            Tip: be realistic - a return to Tokyo from London for £50 won't
+            happen, but £450 might. Long-haul return fares are usually a few
+            hundred pounds even at their cheapest.
+          </p>
         </div>
 
         {error && (
