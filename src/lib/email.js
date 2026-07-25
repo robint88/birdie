@@ -9,8 +9,28 @@ function client() {
   return new Resend(key);
 }
 
+// Base URL for links in emails. Comes from NEXT_PUBLIC_APP_URL.
+//
+// ⚠️ NEXT_PUBLIC_* vars are inlined at BUILD time, so this value is baked in when
+// the app is built — if you change it in Vercel you must REDEPLOY for emails to
+// pick it up. Locally, .env should set it to http://localhost:3000.
 function appUrl() {
-  return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const raw = process.env.NEXT_PUBLIC_APP_URL;
+  if (raw && raw.trim()) {
+    return raw.trim().replace(/\/+$/, ""); // drop any trailing slash
+  }
+
+  // Missing/empty — fall back LOUDLY rather than silently shipping a bad link.
+  // localhost is fine for local dev; in production use an obviously-broken host
+  // so a misconfigured link is impossible to miss in testing.
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      "NEXT_PUBLIC_APP_URL is not set at build time — email links will be broken. " +
+        "Set it in Vercel and redeploy."
+    );
+    return "https://app-url-not-configured.invalid";
+  }
+  return "http://localhost:3000";
 }
 
 /**
