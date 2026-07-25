@@ -180,6 +180,7 @@ export default function NewWatchForm() {
                 className={inputClass}
                 value={form.tripDurationDays}
                 onChange={set("tripDurationDays")}
+                onWheel={(e) => e.currentTarget.blur()}
                 required={isReturn}
               />
             </div>
@@ -221,6 +222,10 @@ export default function NewWatchForm() {
               className={`${inputClass} pl-8`}
               value={form.maxPrice}
               onChange={set("maxPrice")}
+              // Stop a mouse-wheel scroll (while focused) from silently
+              // ticking the value up/down — the classic type=number footgun
+              // that let "2000" drift to "1998" before submit.
+              onWheel={(e) => e.currentTarget.blur()}
               required
             />
           </div>

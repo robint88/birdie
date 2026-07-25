@@ -70,10 +70,15 @@ export function validateWatchInput(body) {
     }
   }
 
-  // Targets are whole pounds. We round to a whole pound before converting to
-  // pence so the stored value always matches what formatMoney() displays
-  // (which rounds to 0 decimal places) — no "£550.50 stored, £551 shown" drift.
-  const rawPounds = Number(maxPrice);
+  // Targets are whole pounds. Strip any currency symbol, grouping commas or
+  // stray whitespace first, so "£2,000" / "2,000" parse instead of erroring.
+  // Then round to a whole pound so the stored value always matches what
+  // formatMoney() displays (which rounds to 0 dp) — no "£550.50 → £551" drift.
+  const cleaned =
+    typeof maxPrice === "string"
+      ? maxPrice.replace(/[£,\s]/g, "")
+      : maxPrice;
+  const rawPounds = Number(cleaned);
   if (!Number.isFinite(rawPounds) || rawPounds <= 0) {
     return { error: "Please set a maximum price above £0." };
   }
