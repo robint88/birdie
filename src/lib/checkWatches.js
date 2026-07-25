@@ -55,6 +55,17 @@ async function checkOne(watch) {
       details: result.details ?? null,
     };
 
+    // Append this check to the running price history — every check that found a
+    // price, alert or not (and mock-mode checks too, since they return a normal
+    // result). lastResult above is still updated as the fast "latest" lookup.
+    await prisma.priceCheck.create({
+      data: {
+        watchId: watch.id,
+        pricePence,
+        details: result.details ?? null,
+      },
+    });
+
     const matched = pricePence <= watch.maxPrice;
 
     if (matched) {

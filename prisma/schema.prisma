@@ -38,9 +38,28 @@ model Watch {
   lastResult      Json? // cheapest price/date found on last check
   createdAt       DateTime  @default(now())
   alerts          Alert[]
+  priceChecks     PriceCheck[]
 
   @@index([userId])
   @@index([status])
+}
+
+// One row per daily cron check that returned a price — a running history for
+// trend charts and (later) deal detection. lastResult on Watch is kept as the
+// fast "latest" lookup; this is the full log.
+//
+// NOTE: no retention/cleanup yet — this table grows unbounded (one row per
+// active watch per day). Add pruning or a rollup (e.g. keep raw for N days, then
+// daily-min aggregates) once data volume warrants it.
+model PriceCheck {
+  id         String   @id @default(cuid())
+  watchId    String
+  watch      Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
+  pricePence Int
+  details    Json? // full flight details (same shape as Watch.lastResult.details)
+  checkedAt  DateTime @default(now())
+
+  @@index([watchId, checkedAt])
 }
 
 model Alert {

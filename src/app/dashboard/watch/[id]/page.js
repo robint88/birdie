@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/StatusBadge";
 import WatchActions from "@/components/WatchActions";
 import FlightDetails from "@/components/FlightDetails";
+import PriceHistoryChart from "@/components/PriceHistoryChart";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -22,7 +23,15 @@ export default async function WatchDetailPage({ params }) {
   const watch = user
     ? await prisma.watch.findFirst({
         where: { id, userId: user.id },
-        include: { alerts: { orderBy: { emailedAt: "desc" } } },
+        include: {
+          alerts: { orderBy: { emailedAt: "desc" } },
+          // Chronological history for the price chart. No cap yet — fine at v1
+          // volume; add a range/limit here once histories get long.
+          priceChecks: {
+            orderBy: { checkedAt: "asc" },
+            select: { pricePence: true, checkedAt: true },
+          },
+        },
       })
     : null;
 
@@ -132,6 +141,21 @@ export default async function WatchDetailPage({ params }) {
           </Card>
         </section>
       )}
+
+      {/* Price history */}
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-ink">Price history</h2>
+        <p className="mt-1 mb-4 text-sm text-ink-soft">
+          The cheapest fare Birdie found on each daily check.
+        </p>
+        <Card className="p-5">
+          <PriceHistoryChart
+            checks={watch.priceChecks}
+            maxPrice={watch.maxPrice}
+            currency={watch.currency}
+          />
+        </Card>
+      </section>
 
       {/* Alert history */}
       <h2 className="mt-10 text-xl font-semibold text-ink">Alert history</h2>
