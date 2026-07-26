@@ -256,8 +256,15 @@ async function mapWithConcurrency(items, limit, fn) {
 
 // ---- Offer search ---------------------------------------------------------
 
+const MAX_RETRIES = 3;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // One Duffel Offer Request for a single, fully-fixed itinerary. Returns the
 // cheapest offer object from that request, or null if it returned no offers.
+//
+// Retries on 429 (rate limit) and transient 5xx with exponential backoff +
+// jitter, honouring any Retry-After header — firing many offer requests at once
+// (e.g. the house-route sweep) can otherwise trip Duffel's rate limit.
 //
 // CITY vs AIRPORT codes: `flyFrom`/`flyTo` may be either an airport IATA code
 // (e.g. "LHR") or a city / metropolitan-area code (e.g. "LON", "NYC", "TYO").
@@ -266,7 +273,8 @@ async function mapWithConcurrency(items, limit, fn) {
 // airport ourselves — we pass whatever code the user picked straight through.
 // (Per Duffel docs: origin/destination accept an airport's or a city's IATA
 // code — https://duffel.com/docs/api/offer-requests/create-offer-request .)
-async function requestCheapestOffer({ flyFrom, flyTo, departDate, returnDate, currency, signal }) {
+async function requestCheapestOffer(params, attempt = 0) {
+  const { flyFrom, flyTo, departDate, returnDate, signal } = params;
   const slices = [
     { origin: flyFrom, destination: flyTo, departure_date: departDate },
   ];
@@ -294,10 +302,22 @@ async function requestCheapestOffer({ flyFrom, flyTo, departDate, returnDate, cu
     }
   );
 
+  // Back off and retry on rate limiting / transient server errors.
+  if ((res.status === 429 || res.status >= 500) && attempt < MAX_RETRIES) {
+    const retryAfter = Number(res.headers.get("retry-after"));
+    const baseMs =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : 500 * 2 ** attempt; // 0.5s, 1s, 2s
+    const jitter = Math.floor(baseMs * 0.3 * Math.random());
+    await sleep(Math.min(baseMs + jitter, 8000));
+    return requestCheapestOffer(params, attempt + 1);
+  }
+
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(
-      `Duffel offer request failed (${res.status} ${res.statusText}) for ${flyFrom}->${flyTo} ${departDate}: ${body.slice(0, 300)}`
+      `Duffel offer request failed (${res.status} ${res.statusText})${attempt ? ` after ${attempt} retries` : ""} for ${flyFrom}->${flyTo} ${departDate}: ${body.slice(0, 300)}`
     );
   }
 

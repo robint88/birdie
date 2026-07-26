@@ -18,6 +18,7 @@ function toPence(majorUnits) {
 // lastResult, and alert (email + Alert row + status) when a fare beats target.
 // Never throws — returns a per-watch outcome so one bad watch can't halt the run.
 async function checkOne(watch) {
+  const route = `${watch.departureIata}→${watch.destinationIata}`;
   try {
     // House routes search a rolling "next N days" window (recalculated each run)
     // so they never age out; normal watches use their fixed departureDate window.
@@ -46,7 +47,7 @@ async function checkOne(watch) {
         where: { id: watch.id },
         data: { lastCheckedAt: new Date(), lastResult: { none: true } },
       });
-      return { id: watch.id, outcome: "no-flights" };
+      return { id: watch.id, route, outcome: "no-flights" };
     }
 
     const pricePence = toPence(result.price);
@@ -119,6 +120,7 @@ async function checkOne(watch) {
 
       return {
         id: watch.id,
+        route,
         outcome: "alerted",
         pricePence,
         alertId: alert.id,
@@ -132,8 +134,13 @@ async function checkOne(watch) {
       where: { id: watch.id },
       data: { lastCheckedAt: new Date(), lastResult },
     });
-    return { id: watch.id, outcome: "checked", pricePence };
+    return { id: watch.id, route, outcome: "checked", pricePence };
   } catch (err) {
+    // Surface the real per-route failure in the server logs (Vercel function
+    // logs), not just a count — so we can see WHY a route failed.
+    console.error(
+      `[cron] ${route} (${watch.id})${watch.isHouseRoute ? " [house]" : ""} failed: ${err.message}`
+    );
     // Record the attempt even on failure so lastCheckedAt reflects reality.
     await prisma.watch
       .update({
@@ -141,7 +148,7 @@ async function checkOne(watch) {
         data: { lastCheckedAt: new Date() },
       })
       .catch(() => {});
-    return { id: watch.id, outcome: "error", error: err.message };
+    return { id: watch.id, route, outcome: "error", error: err.message };
   }
 }
 
@@ -162,6 +169,32 @@ function tally(results) {
     checked: results.filter((r) => r.outcome === "checked").length,
     noFlights: results.filter((r) => r.outcome === "no-flights").length,
     errors: results.filter((r) => r.outcome === "error").length,
+  };
+}
+
+// Bucket an error message into a coarse type so the summary shows the CAUSE at a
+// glance (e.g. { "HTTP 429": 35 } = rate limited; "HTTP 422" = bad code).
+function errorType(msg = "") {
+  const status = /\((\d{3})[\s)]/.exec(msg);
+  if (status) return `HTTP ${status[1]}`;
+  if (/API_TOKEN|not set/i.test(msg)) return "config/token";
+  if (/abort|timeout/i.test(msg)) return "aborted/timeout";
+  if (/fetch failed|ENOTFOUND|ECONNRESET|network/i.test(msg)) return "network";
+  return (msg.split(":")[0] || "error").slice(0, 40);
+}
+
+// Surface real error detail in the response: a by-type breakdown plus the full
+// list of failed routes with their messages (not just a count).
+function summarizeErrors(results) {
+  const errs = results.filter((r) => r.outcome === "error");
+  const errorsByType = {};
+  for (const r of errs) {
+    const t = errorType(r.error);
+    errorsByType[t] = (errorsByType[t] || 0) + 1;
+  }
+  return {
+    errorsByType,
+    failures: errs.map((r) => ({ route: r.route, error: r.error })),
   };
 }
 
@@ -193,6 +226,7 @@ export async function checkUserWatches() {
       expired: expired.length,
       checkedNow: live.length,
       ...tally(results),
+      ...summarizeErrors(results),
     },
     results,
   };
@@ -213,6 +247,7 @@ export async function checkHouseRoutes() {
       total: houses.length,
       checkedNow: houses.length,
       ...tally(results),
+      ...summarizeErrors(results),
     },
     results,
   };
