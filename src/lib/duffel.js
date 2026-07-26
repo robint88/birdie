@@ -425,6 +425,8 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
  * @param {Date|string} params.dateTo    End of the outbound departure window
  * @param {number} [params.tripDurationDays]  Nights away (round trip if set)
  * @param {number} [params.durationFlexDays]  ± days on the trip length
+ * @param {number} [params.maxOutboundDates]  Cap on outbound dates sampled across
+ *   the window (fewer = fewer API calls). Defaults to MAX_OUTBOUND_DATES.
  * @param {string} [params.currency]   ISO currency, defaults to GBP
  * @param {AbortSignal} [params.signal]
  * @returns {Promise<null | {
@@ -442,6 +444,7 @@ export async function searchCheapestFlight({
   dateTo,
   tripDurationDays,
   durationFlexDays = 0,
+  maxOutboundDates = MAX_OUTBOUND_DATES,
   currency = "GBP",
   signal,
 }) {
@@ -460,8 +463,8 @@ export async function searchCheapestFlight({
     });
   }
 
-  // Candidate outbound dates across departureDate ± flexDays.
-  const outboundDates = eachDate(dateFrom, dateTo, MAX_OUTBOUND_DATES);
+  // Candidate outbound dates across the window (capped/strided).
+  const outboundDates = eachDate(dateFrom, dateTo, maxOutboundDates);
 
   // Build coupled (outbound, return) pairs. Each outbound date gets its own
   // return window relative to it, so the trip length is always ~tripDurationDays

@@ -36,7 +36,9 @@ export function lastSearchDate(watch) {
 
 // True once that last searchable day is strictly in the past (before today,
 // UTC). On the last day itself the watch is NOT expired — it can still match.
+// House routes use a rolling window and never expire.
 export function isWatchExpired(watch, now = new Date()) {
+  if (watch.isHouseRoute) return false;
   return startOfUtcDay(lastSearchDate(watch)) < startOfUtcDay(now);
 }
 

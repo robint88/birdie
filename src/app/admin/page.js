@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import Logo from "@/components/Logo";
+import Sparkline from "@/components/Sparkline";
+import { formatMoney } from "@/lib/format";
+import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
 // Clerk user id (ADMIN_USER_ID). Everyone else — signed out, or a different
@@ -31,6 +34,10 @@ export default async function AdminPage() {
   const last7 = new Date(now.getTime() - 7 * DAY_MS);
   const last30 = new Date(now.getTime() - 30 * DAY_MS);
 
+  // "Real demand" metrics exclude the seeded house routes and their system user.
+  const realUser = { clerkId: { not: HOUSE_SYSTEM_CLERK_ID } };
+  const realWatch = { isHouseRoute: false };
+
   const [
     totalUsers,
     users7,
@@ -39,24 +46,40 @@ export default async function AdminPage() {
     watchesByStatus,
     routeGroups,
     topDestinations,
+    houseRoutes,
     checksToday,
     checks7,
     checks30,
     checksAll,
   ] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gte: last7 } } }),
-    prisma.user.count({ where: { createdAt: { gte: last30 } } }),
-    prisma.watch.count(),
-    prisma.watch.groupBy({ by: ["status"], _count: { _all: true } }),
-    prisma.watch.groupBy({ by: ["departureIata", "destinationIata"] }),
+    prisma.user.count({ where: realUser }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: last30 } } }),
+    prisma.watch.count({ where: realWatch }),
+    prisma.watch.groupBy({ by: ["status"], where: realWatch, _count: { _all: true } }),
+    prisma.watch.groupBy({ by: ["departureIata", "destinationIata"], where: realWatch }),
     // Most-watched destinations (by city name — reads clearer than IATA).
     prisma.watch.groupBy({
       by: ["destinationCity"],
+      where: realWatch,
       _count: { _all: true },
       orderBy: { _count: { destinationCity: "desc" } },
       take: 10,
     }),
+    // Seeded house routes, with their most recent checks for the sparkline.
+    prisma.watch.findMany({
+      where: { isHouseRoute: true },
+      orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }],
+      include: {
+        priceChecks: {
+          orderBy: { checkedAt: "desc" },
+          take: 7,
+          select: { pricePence: true, checkedAt: true },
+        },
+      },
+    }),
+    // API-call volume counts ALL price checks (house routes really do call the
+    // API), so this reflects true usage/cost rather than user demand.
     prisma.priceCheck.count({ where: { checkedAt: { gte: startOfToday } } }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: last7 } } }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: last30 } } }),
@@ -141,13 +164,66 @@ export default async function AdminPage() {
 
         <Section
           title="API call volume"
-          note="Approximate — counted as one per price check. Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
+          note="Approximate — one per price check (includes house routes, which do call the API). Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
         >
           <Stat label="Today" value={num(checksToday)} />
           <Stat label="Last 7 days" value={num(checks7)} />
           <Stat label="Last 30 days" value={num(checks30)} />
           <Stat label="All-time total" value={num(checksAll)} />
         </Section>
+
+        {/* Seeded house routes — visually separated from the real-demand metrics. */}
+        <section className="mt-12">
+          <div className="rounded-card border-2 border-dashed border-ink/15 bg-ink/3 p-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-xl font-semibold text-ink">House routes</h2>
+              <span className="rounded-full bg-ink/10 px-3 py-1 text-xs font-semibold text-ink-soft">
+                Seeded · not user demand
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-ink-soft">
+              Internal routes tracked daily for price history/content. Excluded
+              from every user-metric above. {houseRoutes.length} route
+              {houseRoutes.length === 1 ? "" : "s"}.
+            </p>
+
+            {houseRoutes.length === 0 ? (
+              <p className="mt-4 text-sm text-ink-soft">
+                None seeded yet — run scripts/seed-house-routes.mjs.
+              </p>
+            ) : (
+              <ul className="mt-4 divide-y divide-ink/5">
+                {houseRoutes.map((r) => {
+                  // priceChecks come newest-first; sparkline wants chronological.
+                  const chrono = [...r.priceChecks].reverse();
+                  const latest =
+                    r.priceChecks[0]?.pricePence ?? r.lastResult?.price ?? null;
+                  return (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between gap-4 py-2.5"
+                    >
+                      <span className="min-w-0 truncate text-sm">
+                        <span className="font-semibold text-ink">
+                          {r.departureIata} → {r.destinationIata}
+                        </span>
+                        <span className="ml-2 text-ink-soft">
+                          {r.departureCity} → {r.destinationCity}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-4">
+                        <Sparkline values={chrono.map((c) => c.pricePence)} />
+                        <span className="w-16 text-right text-sm font-semibold text-ink">
+                          {latest != null ? formatMoney(latest, r.currency) : "—"}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );

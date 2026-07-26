@@ -57,7 +57,8 @@ src/
     page.js                          Landing page
     dashboard/                       Signed-in area (list / new / detail)
     api/watches/                     CRUD for watches (Clerk-gated)
-    api/cron/check-watches/          Daily sweep (secret-gated)
+    api/cron/check-watches/          Daily sweep of real user watches (secret-gated)
+    api/cron/check-house-routes/     Separate daily sweep of seeded house routes
   components/                        UI + shared components
   lib/
     prisma.js                        Prisma client singleton
@@ -194,9 +195,28 @@ MOCK_FLIGHTS=1 node --import ./scripts/alias.register.mjs scripts/test-details.j
 1. Push to a Git repo and import into Vercel.
 2. Add every var from `.env.example` in **Project → Settings → Environment
    Variables** (including `CRON_SECRET`).
-3. `vercel.json` registers the daily cron (08:00 UTC). Vercel automatically
-   attaches `Authorization: Bearer $CRON_SECRET` to the cron request.
+3. `vercel.json` registers two daily crons, deliberately at different times so
+   they run as separate invocations: **user watches at 08:00 UTC**
+   (`/api/cron/check-watches`) and **house routes at 10:00 UTC**
+   (`/api/cron/check-house-routes`). This isolation means a house-route
+   slowdown can never eat into the user-alert run's 60s budget. Vercel
+   automatically attaches `Authorization: Bearer $CRON_SECRET` to both.
+   (Note: Vercel's Hobby plan caps function duration at 60s and limits cron
+   frequency/count — two daily crons is fine there.)
 4. `npm run build` runs `prisma generate` first, so the client is always fresh.
+
+### House routes (seeded internal tracking)
+
+`isHouseRoute` watches are seeded internal routes (owned by a synthetic system
+user) for building price history / content — not real user searches. They're
+**log-only** (never alert/email), search a **rolling 90-day window** sampled to
+`HOUSE_SAMPLE_DATES` dates (kept low so the house cron stays under 60s), **never
+expire**, and are **excluded from all user-facing/admin "real demand" metrics**.
+Seed/refresh them with:
+
+```bash
+node --env-file=.env scripts/seed-house-routes.mjs
+```
 
 ## v2 (not built here)
 

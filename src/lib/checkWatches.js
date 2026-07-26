@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { searchCheapestFlight, searchWindow } from "@/lib/duffel";
 import { sendAlertEmail } from "@/lib/email";
 import { isWatchExpired } from "@/lib/expiry";
+import { houseSearchWindow, HOUSE_SAMPLE_DATES } from "@/lib/houseRoutes";
 
 // How many watches to check at once. Tiny at v1 scale; bump this (or swap for a
 // proper queue) as the number of active watches grows.
@@ -18,7 +19,11 @@ function toPence(majorUnits) {
 // Never throws — returns a per-watch outcome so one bad watch can't halt the run.
 async function checkOne(watch) {
   try {
-    const { from, to } = searchWindow(watch);
+    // House routes search a rolling "next N days" window (recalculated each run)
+    // so they never age out; normal watches use their fixed departureDate window.
+    const { from, to } = watch.isHouseRoute
+      ? houseSearchWindow()
+      : searchWindow(watch);
 
     const result = await searchCheapestFlight({
       flyFrom: watch.departureIata,
@@ -26,9 +31,13 @@ async function checkOne(watch) {
       dateFrom: from,
       dateTo: to,
       // Round trip when the watch has a trip duration; the return date is
-      // computed per outbound date inside searchCheapestFlight.
+      // computed per outbound date inside searchCheapestFlight. House routes are
+      // one-way (tripDurationDays null).
       tripDurationDays: watch.tripDurationDays ?? undefined,
       durationFlexDays: watch.durationFlexDays,
+      // House routes sample fewer dates across their wide 90-day window to keep
+      // their (separate) cron well under the time limit.
+      maxOutboundDates: watch.isHouseRoute ? HOUSE_SAMPLE_DATES : undefined,
       currency: watch.currency,
     });
 
@@ -66,7 +75,9 @@ async function checkOne(watch) {
       },
     });
 
-    const matched = pricePence <= watch.maxPrice;
+    // House routes are log-only: always record the price above, but never
+    // alert/email (there's no user to notify) — so they never "match".
+    const matched = !watch.isHouseRoute && pricePence <= watch.maxPrice;
 
     if (matched) {
       // Create the alert record and email in the same pass, then flip status so
@@ -134,13 +145,36 @@ async function checkOne(watch) {
   }
 }
 
-// Run one full pass over all active watches, in small concurrent batches.
-export async function checkAllWatches() {
-  const active = await prisma.watch.findMany({ where: { status: "active" } });
+// Run a set of watches through checkOne in small concurrent batches.
+async function runBatches(watches) {
+  const results = [];
+  for (let i = 0; i < watches.length; i += CONCURRENCY) {
+    const batch = watches.slice(i, i + CONCURRENCY);
+    const batchResults = await Promise.all(batch.map(checkOne));
+    results.push(...batchResults);
+  }
+  return results;
+}
+
+function tally(results) {
+  return {
+    alerted: results.filter((r) => r.outcome === "alerted").length,
+    checked: results.filter((r) => r.outcome === "checked").length,
+    noFlights: results.filter((r) => r.outcome === "no-flights").length,
+    errors: results.filter((r) => r.outcome === "error").length,
+  };
+}
+
+// Real user watches — the alerting path. Runs in its OWN cron invocation, fully
+// isolated from house routes so a house-route slowdown can never delay or break
+// user alerts.
+export async function checkUserWatches() {
+  const active = await prisma.watch.findMany({
+    where: { status: "active", isHouseRoute: false },
+  });
 
   // Retire any watch whose search window has already passed BEFORE hitting the
-  // API — no point searching for a flight that can no longer exist. These are
-  // flipped to "expired" in one write and never reach Duffel.
+  // API — no point searching for a flight that can no longer exist.
   const expired = active.filter((w) => isWatchExpired(w));
   const live = active.filter((w) => !isWatchExpired(w));
 
@@ -151,22 +185,35 @@ export async function checkAllWatches() {
     });
   }
 
-  const results = [];
-  for (let i = 0; i < live.length; i += CONCURRENCY) {
-    const batch = live.slice(i, i + CONCURRENCY);
-    const batchResults = await Promise.all(batch.map(checkOne));
-    results.push(...batchResults);
-  }
-
-  const summary = {
-    total: active.length,
-    expired: expired.length,
-    checkedNow: live.length,
-    alerted: results.filter((r) => r.outcome === "alerted").length,
-    checked: results.filter((r) => r.outcome === "checked").length,
-    noFlights: results.filter((r) => r.outcome === "no-flights").length,
-    errors: results.filter((r) => r.outcome === "error").length,
+  const results = await runBatches(live);
+  return {
+    summary: {
+      scope: "user",
+      total: active.length,
+      expired: expired.length,
+      checkedNow: live.length,
+      ...tally(results),
+    },
+    results,
   };
+}
 
-  return { summary, results };
+// Seeded house routes — log-only price history. Runs in a SEPARATE cron so its
+// call volume/latency is completely walled off from user alerts. House routes
+// never expire, so there's no expiry pass here.
+export async function checkHouseRoutes() {
+  const houses = await prisma.watch.findMany({
+    where: { status: "active", isHouseRoute: true },
+  });
+
+  const results = await runBatches(houses);
+  return {
+    summary: {
+      scope: "house",
+      total: houses.length,
+      checkedNow: houses.length,
+      ...tally(results),
+    },
+    results,
+  };
 }

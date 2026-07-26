@@ -34,6 +34,7 @@ model Watch {
   maxPrice         Int // stored in pence to avoid float issues
   currency        String    @default("GBP")
   status          String    @default("active") // active | paused | alerted | expired
+  isHouseRoute    Boolean   @default(false) // seeded internal route: log-only, no alerts, never expires
   lastCheckedAt   DateTime?
   lastResult      Json? // cheapest price/date found on last check
   createdAt       DateTime  @default(now())
@@ -42,6 +43,7 @@ model Watch {
 
   @@index([userId])
   @@index([status])
+  @@index([isHouseRoute])
 }
 
 // One row per daily cron check that returned a price — a running history for
