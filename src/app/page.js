@@ -22,7 +22,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "Is this free?",
-    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed. There's a \"buy me a coffee\" link in the footer if you ever fancy chipping in, but Birdie stays free either way.",
+    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed. There's a \"buy me a coffee\" link in the footer if you ever fancy chipping in, but Birdie is free at this moment in time.",
   },
   {
     q: "Do I have to book through Birdie?",
