@@ -306,8 +306,10 @@ function resetDelayMs(res) {
 // without a redeploy) with adaptive backoff when a response says the window is
 // exhausted (remaining <= 0 → pause dispatch until reset).
 //
-// At 5 rps, the ~152-call house sweep (38 routes × ~4 sampled dates) dispatches
-// over ~30s — comfortably inside the 60s cap while staying under the limit.
+// The live Offer Requests limit is ~10 per fixed 60s window: dispatch bursts to
+// the window ceiling, then the remaining<=0 backoff pauses until reset. Over a
+// ~270s run (Fluid Compute, see RUN_BUDGET_MS) that's ~4-5 windows — ~40-50 calls
+// per run. DUFFEL_MAX_RPS only spaces the intra-burst dispatch.
 let throttleNextSlot = 0;
 
 function maxRps() {

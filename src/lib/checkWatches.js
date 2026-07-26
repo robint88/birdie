@@ -13,12 +13,18 @@ import {
 // proper queue) as the number of active watches grows.
 const CONCURRENCY = 5;
 
-// Wall-clock budget for a cron run, safely under Vercel's 60s cap. When Duffel's
-// rate limit means we can't check every watch in time, we process the
+// Wall-clock budget for a cron run, safely under Vercel's function cap (300s on
+// Hobby now that Fluid Compute is enabled; see maxDuration in the cron routes).
+// A run this long spans several of Duffel's fixed 60s rate-limit windows: the
+// dispatch throttle in duffel.js bursts up to the per-window ceiling (~10 offer
+// requests), pauses until the window resets, then bursts again — so one run gets
+// through ~4-5x more calls than the old 50s budget allowed. When the rate limit
+// still means we can't check every watch in time, we process the
 // least-recently-checked first and defer the rest to the next run (rather than
-// timing out and silently starving everyone). The real fix is a higher Duffel
-// rate limit; this just keeps the cron always completing until then.
-const RUN_BUDGET_MS = 50000;
+// timing out and silently starving everyone). The ~30s gap below the 300s cap
+// leaves room to abort in-flight requests and persist results before Vercel
+// hard-kills the function.
+const RUN_BUDGET_MS = 270000;
 
 // Duffel prices come back in whole currency units (e.g. 512.30 GBP). Everything
 // in our DB is pence, so normalise once here.

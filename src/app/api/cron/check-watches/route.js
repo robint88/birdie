@@ -6,7 +6,7 @@ import { isCronAuthorized } from "@/lib/cronAuth";
 // separate cron (see /api/cron/check-house-routes) so their load can never
 // delay or break user alerts. Secret-gated (see cronAuth).
 export const dynamic = "force-dynamic";
-export const maxDuration = 60; // seconds (Vercel function cap)
+export const maxDuration = 300; // seconds — Fluid Compute cap on Hobby (was 60)
 
 async function handle(request) {
   if (!isCronAuthorized(request)) {

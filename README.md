@@ -199,10 +199,11 @@ MOCK_FLIGHTS=1 node --import ./scripts/alias.register.mjs scripts/test-details.j
    they run as separate invocations: **user watches at 08:00 UTC**
    (`/api/cron/check-watches`) and **house routes at 10:00 UTC**
    (`/api/cron/check-house-routes`). This isolation means a house-route
-   slowdown can never eat into the user-alert run's 60s budget. Vercel
+   slowdown can never eat into the user-alert run's ~270s budget. Vercel
    automatically attaches `Authorization: Bearer $CRON_SECRET` to both.
-   (Note: Vercel's Hobby plan caps function duration at 60s and limits cron
-   frequency/count — two daily crons is fine there.)
+   (Note: with Fluid Compute enabled, Vercel's Hobby plan caps function duration
+   at 300s — long enough for a run to span several of Duffel's 60s rate-limit
+   windows; it still limits cron frequency/count, but two daily crons is fine.)
 4. `npm run build` runs `prisma generate` first, so the client is always fresh.
 
 ### House routes (seeded internal tracking)
@@ -220,11 +221,13 @@ node --env-file=.env scripts/seed-house-routes.mjs
 **Rate limiting & batch rotation.** Duffel rate-limits Offer Requests, so
 [duffel.js](src/lib/duffel.js) throttles dispatch to `DUFFEL_MAX_RPS` req/s
 (default 5, read live) and backs off on 429/`RateLimit-*` headers. Even
-throttled, all house routes won't fit one 60s run, so the house cron processes a
-**rotating slice** (`HOUSE_BATCH_SIZE`, ~13 routes) each run. The slice rotates
-**by date** (`floor(daysSinceEpoch) mod batchCount`) — no stored cursor, no
-extra cron jobs — so a single daily cron covers every route over a
-`ceil(total / HOUSE_BATCH_SIZE)`-day cycle (currently 3 days). Pass `?batch=N` to
+throttled, Duffel's ~10-per-60s Offer Requests limit means all house routes still
+won't fit one run, so the house cron processes a **rotating slice**
+(`HOUSE_BATCH_SIZE`, 12 routes — sized so its calls fit the ~4-5 rate-limit
+windows a ~270s Fluid Compute run spans) each run. The slice rotates **by date**
+(`floor(daysSinceEpoch) mod batchCount`) — no stored cursor, no extra cron jobs —
+so a single daily cron covers every route over a
+`ceil(total / HOUSE_BATCH_SIZE)`-day cycle (currently 4 days). Pass `?batch=N` to
 run a specific slice (e.g. if you later add staggered cron times on Pro for
 same-day full coverage).
 
