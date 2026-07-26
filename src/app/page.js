@@ -22,7 +22,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "Is this free?",
-    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed.",
+    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed. There's a \"buy me a coffee\" link in the footer if you ever fancy chipping in, but Birdie stays free either way.",
   },
   {
     q: "Do I have to book through Birdie?",
@@ -220,8 +220,23 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-sky-100 py-8">
-        <div className="mx-auto max-w-6xl px-6 text-center text-sm text-ink-soft">
-          Birdie · flight price alerts · made for wanderers
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            Birdie's free to use, run by one person (me) covering the costs
+            myself. If it finds you a good deal,{" "}
+            <a
+              href="https://buymeacoffee.com/getbirdie"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-sky-600 underline decoration-sky-200 underline-offset-2 hover:text-sky-700"
+            >
+              a coffee's always appreciated
+            </a>{" "}
+            — but no pressure, just glad it's useful. ☕
+          </p>
+          <p className="mt-4 text-sm text-ink-soft">
+            Birdie · flight price alerts · made for wanderers
+          </p>
         </div>
       </footer>
     </main>
