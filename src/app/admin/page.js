@@ -38,6 +38,7 @@ export default async function AdminPage() {
     totalWatches,
     watchesByStatus,
     routeGroups,
+    topDestinations,
     checksToday,
     checks7,
     checks30,
@@ -49,6 +50,13 @@ export default async function AdminPage() {
     prisma.watch.count(),
     prisma.watch.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.watch.groupBy({ by: ["departureIata", "destinationIata"] }),
+    // Most-watched destinations (by city name — reads clearer than IATA).
+    prisma.watch.groupBy({
+      by: ["destinationCity"],
+      _count: { _all: true },
+      orderBy: { _count: { destinationCity: "desc" } },
+      take: 10,
+    }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: startOfToday } } }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: last7 } } }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: last30 } } }),
@@ -97,6 +105,39 @@ export default async function AdminPage() {
             hint="Distinct departure → destination pairs"
           />
         </Section>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold text-ink">
+            Most popular destinations
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Top 10 destinations by number of watches.
+          </p>
+          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+            {topDestinations.length === 0 ? (
+              <p className="text-sm text-ink-soft">No watches yet.</p>
+            ) : (
+              <ol className="divide-y divide-sky-50">
+                {topDestinations.map((d, i) => (
+                  <li
+                    key={d.destinationCity}
+                    className="flex items-center justify-between py-2"
+                  >
+                    <span className="text-ink">
+                      <span className="mr-3 inline-block w-5 text-right text-ink-soft">
+                        {i + 1}.
+                      </span>
+                      {d.destinationCity}
+                    </span>
+                    <span className="font-semibold text-ink">
+                      {num(d._count._all)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
 
         <Section
           title="API call volume"
