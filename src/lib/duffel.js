@@ -259,6 +259,50 @@ async function mapWithConcurrency(items, limit, fn) {
 const MAX_RETRIES = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ---- Global dispatch throttle ---------------------------------------------
+// Duffel rate-limits the Offer Requests endpoint; firing ~20 at once returns
+// 429. Rather than react with retries alone, we cap the DISPATCH RATE so calls
+// leave at a rate the limit allows. Duffel doesn't document one fixed number —
+// it returns RateLimit-* headers per response — so we combine a conservative
+// fixed baseline (DUFFEL_MAX_RPS, default 5, read live so it's tunable in Vercel
+// without a redeploy) with adaptive backoff when a response says the window is
+// exhausted (remaining <= 0 → pause dispatch until reset).
+//
+// At 5 rps, the ~152-call house sweep (38 routes × ~4 sampled dates) dispatches
+// over ~30s — comfortably inside the 60s cap while staying under the limit.
+let throttleNextSlot = 0;
+
+function maxRps() {
+  const v = Number(process.env.DUFFEL_MAX_RPS);
+  return Number.isFinite(v) && v > 0 ? v : 5;
+}
+
+// Reserve the next dispatch slot (spacing calls to ~maxRps/second) and wait for it.
+async function throttleAcquire() {
+  const intervalMs = 1000 / maxRps();
+  const now = Date.now();
+  const start = Math.max(now, throttleNextSlot);
+  throttleNextSlot = start + intervalMs;
+  const wait = start - now;
+  if (wait > 0) await sleep(wait);
+}
+
+// If a response says the rate-limit window is exhausted, push the next slot out
+// to the reset so every in-flight caller backs off together.
+function throttleObserve(res) {
+  const remaining = Number(res.headers.get("ratelimit-remaining"));
+  const reset = Number(res.headers.get("ratelimit-reset")); // delta-seconds
+  if (
+    Number.isFinite(remaining) &&
+    remaining <= 0 &&
+    Number.isFinite(reset) &&
+    reset > 0 &&
+    reset <= 300
+  ) {
+    throttleNextSlot = Math.max(throttleNextSlot, Date.now() + reset * 1000);
+  }
+}
+
 // One Duffel Offer Request for a single, fully-fixed itinerary. Returns the
 // cheapest offer object from that request, or null if it returned no offers.
 //
@@ -286,6 +330,9 @@ async function requestCheapestOffer(params, attempt = 0) {
     });
   }
 
+  // Wait for a dispatch slot so we don't exceed the allowed request rate.
+  await throttleAcquire();
+
   const res = await fetch(
     `${DUFFEL_BASE}/air/offer_requests?return_offers=true&supplier_timeout=15000`,
     {
@@ -301,6 +348,9 @@ async function requestCheapestOffer(params, attempt = 0) {
       }),
     }
   );
+
+  // Adapt to Duffel's rate-limit headers (pause dispatch if the window is spent).
+  throttleObserve(res);
 
   // Back off and retry on rate limiting / transient server errors.
   if ((res.status === 429 || res.status >= 500) && attempt < MAX_RETRIES) {
