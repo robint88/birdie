@@ -257,7 +257,45 @@ async function mapWithConcurrency(items, limit, fn) {
 // ---- Offer search ---------------------------------------------------------
 
 const MAX_RETRIES = 3;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function abortError() {
+  const e = new Error("Aborted (run budget reached)");
+  e.name = "AbortError";
+  return e;
+}
+
+// Sleep that rejects promptly if the (optional) AbortSignal fires — so a request
+// waiting on the throttle or a backoff can be cut off when the run budget is hit.
+const sleep = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(abortError());
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(t);
+        reject(abortError());
+      },
+      { once: true }
+    );
+  });
+
+// Milliseconds until Duffel's rate-limit window resets. Honours Retry-After, and
+// parses RateLimit-Reset whether it's delta-seconds ("42") OR an HTTP date
+// ("Sun, 26 Jul 2026 17:21:00 GMT" — which is what Duffel actually sends).
+function resetDelayMs(res) {
+  const retryAfter = Number(res.headers.get("retry-after"));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return retryAfter * 1000;
+
+  const reset = res.headers.get("ratelimit-reset");
+  if (reset) {
+    const asSeconds = Number(reset);
+    if (Number.isFinite(asSeconds) && asSeconds > 0) return asSeconds * 1000;
+    const ts = Date.parse(reset); // HTTP-date form
+    if (Number.isFinite(ts)) return ts - Date.now();
+  }
+  return 0;
+}
 
 // ---- Global dispatch throttle ---------------------------------------------
 // Duffel rate-limits the Offer Requests endpoint; firing ~20 at once returns
@@ -277,29 +315,27 @@ function maxRps() {
   return Number.isFinite(v) && v > 0 ? v : 5;
 }
 
-// Reserve the next dispatch slot (spacing calls to ~maxRps/second) and wait for it.
-async function throttleAcquire() {
+// Reserve the next dispatch slot (spacing calls to ~maxRps/second) and wait for
+// it. Abortable so a run that hits its time budget stops waiting.
+async function throttleAcquire(signal) {
   const intervalMs = 1000 / maxRps();
   const now = Date.now();
   const start = Math.max(now, throttleNextSlot);
   throttleNextSlot = start + intervalMs;
   const wait = start - now;
-  if (wait > 0) await sleep(wait);
+  if (wait > 0) await sleep(wait, signal);
 }
 
 // If a response says the rate-limit window is exhausted, push the next slot out
-// to the reset so every in-flight caller backs off together.
+// to the reset so every in-flight caller backs off together (clamped so a bad
+// header can't stall dispatch for minutes).
 function throttleObserve(res) {
   const remaining = Number(res.headers.get("ratelimit-remaining"));
-  const reset = Number(res.headers.get("ratelimit-reset")); // delta-seconds
-  if (
-    Number.isFinite(remaining) &&
-    remaining <= 0 &&
-    Number.isFinite(reset) &&
-    reset > 0 &&
-    reset <= 300
-  ) {
-    throttleNextSlot = Math.max(throttleNextSlot, Date.now() + reset * 1000);
+  if (Number.isFinite(remaining) && remaining <= 0) {
+    const delay = Math.min(Math.max(resetDelayMs(res), 0), 120000);
+    if (delay > 0) {
+      throttleNextSlot = Math.max(throttleNextSlot, Date.now() + delay);
+    }
   }
 }
 
@@ -348,7 +384,7 @@ async function requestCheapestOffer(params, attempt = 0) {
   }
 
   // Wait for a dispatch slot so we don't exceed the allowed request rate.
-  await throttleAcquire();
+  await throttleAcquire(signal);
 
   // Log exactly when this request was released (and the gap since the previous
   // dispatch) — this shows whether every request really is being throttled.
@@ -388,19 +424,13 @@ async function requestCheapestOffer(params, attempt = 0) {
   // Adapt to Duffel's rate-limit headers (pause dispatch if the window is spent).
   throttleObserve(res);
 
-  // Back off and retry on rate limiting / transient server errors.
+  // Back off and retry on rate limiting / transient server errors. Wait for the
+  // real window reset when Duffel signals one (capped), else exponential.
   if ((res.status === 429 || res.status >= 500) && attempt < MAX_RETRIES) {
-    const retryAfter = Number(rl.retryAfter);
-    const resetSecs = Number(rl.reset);
-    const hintSecs =
-      Number.isFinite(retryAfter) && retryAfter > 0
-        ? retryAfter
-        : Number.isFinite(resetSecs) && resetSecs > 0
-          ? resetSecs
-          : 0;
-    const baseMs = hintSecs ? hintSecs * 1000 : 500 * 2 ** attempt; // else 0.5s,1s,2s
+    const hintMs = resetDelayMs(res);
+    const baseMs = hintMs > 0 ? hintMs : 500 * 2 ** attempt; // else 0.5s,1s,2s
     const jitter = Math.floor(baseMs * 0.3 * Math.random());
-    await sleep(Math.min(baseMs + jitter, 10000));
+    await sleep(Math.min(baseMs + jitter, 15000), signal);
     return requestCheapestOffer(params, attempt + 1);
   }
 

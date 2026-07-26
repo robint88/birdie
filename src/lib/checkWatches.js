@@ -13,6 +13,13 @@ import {
 // proper queue) as the number of active watches grows.
 const CONCURRENCY = 5;
 
+// Wall-clock budget for a cron run, safely under Vercel's 60s cap. When Duffel's
+// rate limit means we can't check every watch in time, we process the
+// least-recently-checked first and defer the rest to the next run (rather than
+// timing out and silently starving everyone). The real fix is a higher Duffel
+// rate limit; this just keeps the cron always completing until then.
+const RUN_BUDGET_MS = 50000;
+
 // Duffel prices come back in whole currency units (e.g. 512.30 GBP). Everything
 // in our DB is pence, so normalise once here.
 function toPence(majorUnits) {
@@ -22,7 +29,7 @@ function toPence(majorUnits) {
 // Check a single active watch: search the range, always record lastChecked /
 // lastResult, and alert (email + Alert row + status) when a fare beats target.
 // Never throws — returns a per-watch outcome so one bad watch can't halt the run.
-async function checkOne(watch) {
+async function checkOne(watch, signal) {
   const route = `${watch.departureIata}→${watch.destinationIata}`;
   try {
     // House routes search a rolling "next N days" window (recalculated each run)
@@ -45,6 +52,7 @@ async function checkOne(watch) {
       // their (separate) cron well under the time limit.
       maxOutboundDates: watch.isHouseRoute ? HOUSE_SAMPLE_DATES : undefined,
       currency: watch.currency,
+      signal,
     });
 
     if (!result) {
@@ -141,6 +149,11 @@ async function checkOne(watch) {
     });
     return { id: watch.id, route, outcome: "checked", pricePence };
   } catch (err) {
+    // Run budget reached mid-check — leave lastCheckedAt untouched so this watch
+    // sorts to the front (oldest-first) and is prioritised on the next run.
+    if (err?.name === "AbortError") {
+      return { id: watch.id, route, outcome: "deferred" };
+    }
     // Surface the real per-route failure in the server logs (Vercel function
     // logs), not just a count — so we can see WHY a route failed.
     console.error(
@@ -157,15 +170,44 @@ async function checkOne(watch) {
   }
 }
 
-// Run a set of watches through checkOne in small concurrent batches.
-async function runBatches(watches) {
+// Run a set of watches through checkOne in small concurrent batches. When a
+// deadline (ms epoch) and signal are given, stops starting new batches past the
+// deadline and marks the unreached watches "deferred" — the AbortController cuts
+// off any in-flight requests so we never blow the function's time cap.
+async function runBatches(watches, { signal, deadlineMs } = {}) {
   const results = [];
   for (let i = 0; i < watches.length; i += CONCURRENCY) {
+    if (deadlineMs && Date.now() >= deadlineMs) {
+      for (const w of watches.slice(i)) {
+        results.push({
+          id: w.id,
+          route: `${w.departureIata}→${w.destinationIata}`,
+          outcome: "deferred",
+        });
+      }
+      break;
+    }
     const batch = watches.slice(i, i + CONCURRENCY);
-    const batchResults = await Promise.all(batch.map(checkOne));
+    const batchResults = await Promise.all(batch.map((w) => checkOne(w, signal)));
     results.push(...batchResults);
   }
   return results;
+}
+
+// Run watches under the time budget: abort in-flight requests and stop starting
+// new ones near the cap, so a run always completes instead of hitting Vercel's
+// 60s timeout. Used by both crons.
+async function runWithBudget(watches) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RUN_BUDGET_MS);
+  try {
+    return await runBatches(watches, {
+      signal: controller.signal,
+      deadlineMs: Date.now() + RUN_BUDGET_MS,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function tally(results) {
@@ -173,6 +215,7 @@ function tally(results) {
     alerted: results.filter((r) => r.outcome === "alerted").length,
     checked: results.filter((r) => r.outcome === "checked").length,
     noFlights: results.filter((r) => r.outcome === "no-flights").length,
+    deferred: results.filter((r) => r.outcome === "deferred").length,
     errors: results.filter((r) => r.outcome === "error").length,
   };
 }
@@ -209,6 +252,9 @@ function summarizeErrors(results) {
 export async function checkUserWatches() {
   const active = await prisma.watch.findMany({
     where: { status: "active", isHouseRoute: false },
+    // Fair rotation: least-recently-checked (and never-checked) first, so if the
+    // rate limit means we can't finish, the ones waiting longest go first.
+    orderBy: [{ lastCheckedAt: { sort: "asc", nulls: "first" } }],
   });
 
   // Retire any watch whose search window has already passed BEFORE hitting the
@@ -223,7 +269,8 @@ export async function checkUserWatches() {
     });
   }
 
-  const results = await runBatches(live);
+  const results = await runWithBudget(live);
+
   return {
     summary: {
       scope: "user",
@@ -260,7 +307,7 @@ export async function checkHouseRoutes({ batchIndex } = {}) {
   const size = Math.ceil(all.length / batchCount);
   const batch = all.slice(index * size, index * size + size);
 
-  const results = await runBatches(batch);
+  const results = await runWithBudget(batch);
   return {
     summary: {
       scope: "house",
