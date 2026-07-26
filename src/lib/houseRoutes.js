@@ -19,12 +19,10 @@ export const HOUSE_SYSTEM_CLERK_ID = "system-house-routes";
 export const HOUSE_ROLLING_DAYS = 90;
 
 // Dates sampled across that window per house route (one Duffel call each),
-// strided evenly across the 90-day window (see eachDate). Kept at 4 so each
-// route needs a single inner-concurrency round, and the whole (separate)
-// house-route cron finishes comfortably under the 60s cap even across dozens of
-// routes — fewer, reliable data points beats timing out. Bump cautiously
-// (mind Duffel rate limits) if you want denser sampling.
-export const HOUSE_SAMPLE_DATES = 4;
+// strided evenly across the 90-day window (see eachDate). Sized against Duffel's
+// real limit — 10 offer requests per ~60s window — together with HOUSE_BATCH_SIZE
+// so one cron run stays at/under 10 calls: 3 dates × 3 routes = 9 calls/run.
+export const HOUSE_SAMPLE_DATES = 3;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -38,11 +36,12 @@ export function houseSearchWindow(now = new Date()) {
 }
 
 // ---- Batch rotation -------------------------------------------------------
-// Duffel's sustainable request rate is low enough that all house routes can't be
-// checked in one <60s invocation. So each daily run processes only a slice; the
-// slice rotates by DATE (no stored cursor to drift, no extra cron jobs needed on
-// Hobby), covering every route over a full cycle of ceil(total / batch) days.
-export const HOUSE_BATCH_SIZE = 13;
+// Duffel allows only ~10 offer requests per 60s window, and a Hobby cron runs
+// once/day, so each daily run can only afford ~10 Duffel calls. At 3 sampled
+// dates/route that's 3 routes/run (9 calls). The slice rotates by DATE (no stored
+// cursor to drift, no extra cron jobs on Hobby), covering all routes over a full
+// cycle of ceil(total / batch) days — ~13 days for the current 38 routes.
+export const HOUSE_BATCH_SIZE = 3;
 
 export function houseBatchCount(total) {
   return Math.max(1, Math.ceil(total / HOUSE_BATCH_SIZE));
