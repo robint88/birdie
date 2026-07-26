@@ -303,6 +303,23 @@ function throttleObserve(res) {
   }
 }
 
+// ---- Dispatch logging -----------------------------------------------------
+// Verbose per-request logging to the server console (Vercel function logs) so we
+// can SEE when each request was actually released by the throttle and what
+// Duffel's rate-limit headers say. On by default; set DUFFEL_DEBUG=0 to silence.
+let dispatchSeq = 0;
+let lastDispatchAt = 0;
+const duffelDebug = () => process.env.DUFFEL_DEBUG !== "0";
+
+function rateHeaders(res) {
+  return {
+    limit: res.headers.get("ratelimit-limit"),
+    remaining: res.headers.get("ratelimit-remaining"),
+    reset: res.headers.get("ratelimit-reset"),
+    retryAfter: res.headers.get("retry-after"),
+  };
+}
+
 // One Duffel Offer Request for a single, fully-fixed itinerary. Returns the
 // cheapest offer object from that request, or null if it returned no offers.
 //
@@ -333,6 +350,18 @@ async function requestCheapestOffer(params, attempt = 0) {
   // Wait for a dispatch slot so we don't exceed the allowed request rate.
   await throttleAcquire();
 
+  // Log exactly when this request was released (and the gap since the previous
+  // dispatch) — this shows whether every request really is being throttled.
+  const seq = ++dispatchSeq;
+  if (duffelDebug()) {
+    const t = Date.now();
+    const gap = lastDispatchAt ? t - lastDispatchAt : 0;
+    lastDispatchAt = t;
+    console.log(
+      `[duffel] #${seq} dispatch +${gap}ms ${flyFrom}->${flyTo} ${departDate}${attempt ? ` (retry ${attempt})` : ""}`
+    );
+  }
+
   const res = await fetch(
     `${DUFFEL_BASE}/air/offer_requests?return_offers=true&supplier_timeout=15000`,
     {
@@ -349,25 +378,36 @@ async function requestCheapestOffer(params, attempt = 0) {
     }
   );
 
+  const rl = rateHeaders(res);
+  if (duffelDebug()) {
+    console.log(
+      `[duffel] #${seq} <- ${res.status} rl(limit=${rl.limit} remaining=${rl.remaining} reset=${rl.reset} retryAfter=${rl.retryAfter})`
+    );
+  }
+
   // Adapt to Duffel's rate-limit headers (pause dispatch if the window is spent).
   throttleObserve(res);
 
   // Back off and retry on rate limiting / transient server errors.
   if ((res.status === 429 || res.status >= 500) && attempt < MAX_RETRIES) {
-    const retryAfter = Number(res.headers.get("retry-after"));
-    const baseMs =
+    const retryAfter = Number(rl.retryAfter);
+    const resetSecs = Number(rl.reset);
+    const hintSecs =
       Number.isFinite(retryAfter) && retryAfter > 0
-        ? retryAfter * 1000
-        : 500 * 2 ** attempt; // 0.5s, 1s, 2s
+        ? retryAfter
+        : Number.isFinite(resetSecs) && resetSecs > 0
+          ? resetSecs
+          : 0;
+    const baseMs = hintSecs ? hintSecs * 1000 : 500 * 2 ** attempt; // else 0.5s,1s,2s
     const jitter = Math.floor(baseMs * 0.3 * Math.random());
-    await sleep(Math.min(baseMs + jitter, 8000));
+    await sleep(Math.min(baseMs + jitter, 10000));
     return requestCheapestOffer(params, attempt + 1);
   }
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(
-      `Duffel offer request failed (${res.status} ${res.statusText})${attempt ? ` after ${attempt} retries` : ""} for ${flyFrom}->${flyTo} ${departDate}: ${body.slice(0, 300)}`
+      `Duffel offer request failed (${res.status} ${res.statusText})${attempt ? ` after ${attempt} retries` : ""} rl(limit=${rl.limit} remaining=${rl.remaining} reset=${rl.reset}) for ${flyFrom}->${flyTo} ${departDate}: ${body.slice(0, 200)}`
     );
   }
 

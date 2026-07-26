@@ -7,11 +7,11 @@ import { PaperPlane } from "@/components/Logo";
 const STEPS = [
   {
     title: "Tell Birdie your trip",
-    body: "Where from, where to, roughly when — with a few flexible days either side — and the most you'd happily pay.",
+    body: "Where from, where to, roughly when - with a few flexible days either side - and the most you'd happily pay.",
   },
   {
     title: "Birdie watches, daily",
-    body: "Every day we sweep the whole date range for the cheapest fare, so you don't have to keep refreshing tabs.",
+    body: "Every day we sweep the whole date range for the cheapest fare so you don't have to keep refreshing tabs.",
   },
   {
     title: "You get the nudge",
@@ -232,10 +232,10 @@ export default function Home() {
             >
               a coffee's always appreciated
             </a>{" "}
-            — but no pressure, just glad it's useful. ☕
+          - but no pressure, just glad it's useful. ☕
           </p>
           <p className="mt-4 text-sm text-ink-soft">
-            Birdie · flight price alerts · made for wanderers
+            Birdie · Flight price alerts · Made for wanderers
           </p>
         </div>
       </footer>
