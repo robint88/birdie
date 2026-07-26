@@ -210,13 +210,23 @@ MOCK_FLIGHTS=1 node --import ./scripts/alias.register.mjs scripts/test-details.j
 `isHouseRoute` watches are seeded internal routes (owned by a synthetic system
 user) for building price history / content — not real user searches. They're
 **log-only** (never alert/email), search a **rolling 90-day window** sampled to
-`HOUSE_SAMPLE_DATES` dates (kept low so the house cron stays under 60s), **never
-expire**, and are **excluded from all user-facing/admin "real demand" metrics**.
-Seed/refresh them with:
+`HOUSE_SAMPLE_DATES` dates, **never expire**, and are **excluded from all
+user-facing/admin "real demand" metrics**. Seed/refresh them with:
 
 ```bash
 node --env-file=.env scripts/seed-house-routes.mjs
 ```
+
+**Rate limiting & batch rotation.** Duffel rate-limits Offer Requests, so
+[duffel.js](src/lib/duffel.js) throttles dispatch to `DUFFEL_MAX_RPS` req/s
+(default 5, read live) and backs off on 429/`RateLimit-*` headers. Even
+throttled, all house routes won't fit one 60s run, so the house cron processes a
+**rotating slice** (`HOUSE_BATCH_SIZE`, ~13 routes) each run. The slice rotates
+**by date** (`floor(daysSinceEpoch) mod batchCount`) — no stored cursor, no
+extra cron jobs — so a single daily cron covers every route over a
+`ceil(total / HOUSE_BATCH_SIZE)`-day cycle (currently 3 days). Pass `?batch=N` to
+run a specific slice (e.g. if you later add staggered cron times on Pro for
+same-day full coverage).
 
 ## v2 (not built here)
 

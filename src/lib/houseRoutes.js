@@ -36,3 +36,21 @@ export function houseSearchWindow(now = new Date()) {
   const to = new Date(from.getTime() + HOUSE_ROLLING_DAYS * DAY_MS);
   return { from, to };
 }
+
+// ---- Batch rotation -------------------------------------------------------
+// Duffel's sustainable request rate is low enough that all house routes can't be
+// checked in one <60s invocation. So each daily run processes only a slice; the
+// slice rotates by DATE (no stored cursor to drift, no extra cron jobs needed on
+// Hobby), covering every route over a full cycle of ceil(total / batch) days.
+export const HOUSE_BATCH_SIZE = 13;
+
+export function houseBatchCount(total) {
+  return Math.max(1, Math.ceil(total / HOUSE_BATCH_SIZE));
+}
+
+// Which batch to run today: floor(daysSinceEpoch) mod count, so consecutive days
+// cycle 0,1,2,0,1,2,… and every route is covered once per cycle.
+export function houseBatchIndexForDay(count, now = new Date()) {
+  const day = Math.floor(now.getTime() / DAY_MS);
+  return ((day % count) + count) % count;
+}

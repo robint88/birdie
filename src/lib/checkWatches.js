@@ -2,7 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { searchCheapestFlight, searchWindow } from "@/lib/duffel";
 import { sendAlertEmail } from "@/lib/email";
 import { isWatchExpired } from "@/lib/expiry";
-import { houseSearchWindow, HOUSE_SAMPLE_DATES } from "@/lib/houseRoutes";
+import {
+  houseSearchWindow,
+  HOUSE_SAMPLE_DATES,
+  houseBatchCount,
+  houseBatchIndexForDay,
+} from "@/lib/houseRoutes";
 
 // How many watches to check at once. Tiny at v1 scale; bump this (or swap for a
 // proper queue) as the number of active watches grows.
@@ -235,17 +240,35 @@ export async function checkUserWatches() {
 // Seeded house routes — log-only price history. Runs in a SEPARATE cron so its
 // call volume/latency is completely walled off from user alerts. House routes
 // never expire, so there's no expiry pass here.
-export async function checkHouseRoutes() {
-  const houses = await prisma.watch.findMany({
+//
+// Only a rotating SLICE runs each invocation (Duffel's rate is too low to do all
+// of them in one <60s run). By default the slice rotates by date so a daily cron
+// cycles through every route over a few days; pass an explicit batchIndex (e.g.
+// from a ?batch= query param) to run a specific slice instead.
+export async function checkHouseRoutes({ batchIndex } = {}) {
+  // Deterministic order so date-based slicing is stable across runs.
+  const all = await prisma.watch.findMany({
     where: { status: "active", isHouseRoute: true },
+    orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }],
   });
 
-  const results = await runBatches(houses);
+  const batchCount = houseBatchCount(all.length);
+  const index = Number.isInteger(batchIndex)
+    ? ((batchIndex % batchCount) + batchCount) % batchCount
+    : houseBatchIndexForDay(batchCount);
+
+  const size = Math.ceil(all.length / batchCount);
+  const batch = all.slice(index * size, index * size + size);
+
+  const results = await runBatches(batch);
   return {
     summary: {
       scope: "house",
-      total: houses.length,
-      checkedNow: houses.length,
+      total: all.length,
+      batchIndex: index,
+      batchCount,
+      inThisBatch: batch.length,
+      checkedNow: batch.length,
       ...tally(results),
       ...summarizeErrors(results),
     },

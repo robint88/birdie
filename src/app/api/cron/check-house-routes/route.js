@@ -13,9 +13,18 @@ async function handle(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Optional ?batch=N to run a specific slice (scheduled cron omits it and lets
+  // the batch rotate by date). Ignored if not a valid integer.
+  const batchParam = new URL(request.url).searchParams.get("batch");
+  const parsed = Number(batchParam);
+  const opts =
+    batchParam != null && batchParam !== "" && Number.isInteger(parsed)
+      ? { batchIndex: parsed }
+      : {};
+
   const started = new Date();
   try {
-    const { summary, results } = await checkHouseRoutes();
+    const { summary, results } = await checkHouseRoutes(opts);
     return NextResponse.json({
       ok: true,
       ranAt: started.toISOString(),
