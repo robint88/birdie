@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Birdie — flight price alerts",
+  title: "Birdie — Your Eye in the Sky",
   description:
     "Pick a trip and a price. Birdie watches flights daily and emails you the moment they drop below your target.",
 };

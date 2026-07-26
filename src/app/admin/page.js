@@ -1,0 +1,135 @@
+import { notFound } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import { prisma } from "@/lib/prisma";
+import Logo from "@/components/Logo";
+
+// Internal ops dashboard. NOT linked anywhere in the app and gated to a single
+// Clerk user id (ADMIN_USER_ID). Everyone else — signed out, or a different
+// signed-in user — gets a 404 so the route's existence isn't revealed.
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Admin — Birdie" };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const WATCH_STATUSES = ["active", "paused", "alerted", "expired"];
+
+function num(n) {
+  return (n ?? 0).toLocaleString("en-GB");
+}
+
+export default async function AdminPage() {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
+
+  // Fail closed: no admin id configured, or not the admin → pretend it's not here.
+  if (!adminId || userId !== adminId) {
+    notFound();
+  }
+
+  const now = new Date();
+  const startOfToday = new Date(now);
+  startOfToday.setUTCHours(0, 0, 0, 0);
+  const last7 = new Date(now.getTime() - 7 * DAY_MS);
+  const last30 = new Date(now.getTime() - 30 * DAY_MS);
+
+  const [
+    totalUsers,
+    users7,
+    users30,
+    totalWatches,
+    watchesByStatus,
+    routeGroups,
+    checksToday,
+    checks7,
+    checks30,
+    checksAll,
+  ] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { createdAt: { gte: last7 } } }),
+    prisma.user.count({ where: { createdAt: { gte: last30 } } }),
+    prisma.watch.count(),
+    prisma.watch.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.watch.groupBy({ by: ["departureIata", "destinationIata"] }),
+    prisma.priceCheck.count({ where: { checkedAt: { gte: startOfToday } } }),
+    prisma.priceCheck.count({ where: { checkedAt: { gte: last7 } } }),
+    prisma.priceCheck.count({ where: { checkedAt: { gte: last30 } } }),
+    prisma.priceCheck.count(),
+  ]);
+
+  // Normalise status counts so every status shows, even at zero.
+  const statusCounts = Object.fromEntries(WATCH_STATUSES.map((s) => [s, 0]));
+  for (const row of watchesByStatus) {
+    statusCounts[row.status] = row._count._all;
+  }
+  const uniqueRoutes = routeGroups.length;
+
+  return (
+    <main className="bg-sky-wash min-h-dvh">
+      <div className="mx-auto max-w-5xl px-6 py-10">
+        <div className="flex items-center justify-between">
+          <Logo href="/admin" />
+          <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink-soft">
+            Admin · internal
+          </span>
+        </div>
+
+        <h1 className="mt-8 text-3xl font-bold tracking-tight text-ink">
+          Ops dashboard
+        </h1>
+        <p className="mt-1 text-ink-soft">
+          Live operational metrics. Only you can see this page.
+        </p>
+
+        <Section title="Users">
+          <Stat label="Total users" value={num(totalUsers)} />
+          <Stat label="New — last 7 days" value={num(users7)} />
+          <Stat label="New — last 30 days" value={num(users30)} />
+        </Section>
+
+        <Section title="Watches">
+          <Stat label="Total watches" value={num(totalWatches)} />
+          <Stat label="Active" value={num(statusCounts.active)} />
+          <Stat label="Paused" value={num(statusCounts.paused)} />
+          <Stat label="Alerted" value={num(statusCounts.alerted)} />
+          <Stat label="Expired" value={num(statusCounts.expired)} />
+          <Stat
+            label="Unique routes tracked"
+            value={num(uniqueRoutes)}
+            hint="Distinct departure → destination pairs"
+          />
+        </Section>
+
+        <Section
+          title="API call volume"
+          note="Approximate — counted as one per price check. Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
+        >
+          <Stat label="Today" value={num(checksToday)} />
+          <Stat label="Last 7 days" value={num(checks7)} />
+          <Stat label="Last 30 days" value={num(checks30)} />
+          <Stat label="All-time total" value={num(checksAll)} />
+        </Section>
+      </div>
+    </main>
+  );
+}
+
+function Section({ title, note, children }) {
+  return (
+    <section className="mt-10">
+      <h2 className="text-xl font-semibold text-ink">{title}</h2>
+      {note && <p className="mt-1 max-w-2xl text-sm text-ink-soft">{note}</p>}
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Stat({ label, value, hint }) {
+  return (
+    <div className="rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+      <p className="text-xs uppercase tracking-wide text-ink-soft">{label}</p>
+      <p className="mt-1 text-3xl font-bold text-ink">{value}</p>
+      {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
+    </div>
+  );
+}
