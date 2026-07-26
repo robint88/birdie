@@ -76,7 +76,7 @@ export default function Home() {
             <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-ink md:text-6xl">
               Name your price.
               <br />
-              We'll watch the sky.
+              Birdie keeps an eye in the sky.
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-soft">
               Pick a destination, a rough window, and a budget. Birdie checks
@@ -86,7 +86,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <SignedOut>
                 <SignUpButton mode="modal">
-                  <Button size="lg">Start watching — it's free</Button>
+                  <Button size="lg">Start watching - it's free</Button>
                 </SignUpButton>
               </SignedOut>
               <SignedIn>
@@ -142,7 +142,7 @@ export default function Home() {
               />
               <PriceTag
                 city="Reykjavík"
-                price="£88"
+                price="£63"
                 className="bottom-1/3 -left-2"
                 style={{ animationDelay: "2.1s" }}
               />
