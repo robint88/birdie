@@ -73,7 +73,7 @@ export default function Home() {
               <span className="animate-wiggle">🐦</span> Flight price alerts, minus
               the faff
             </span>
-            <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-ink md:text-6xl">
+            <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight md:text-6xl" style={{ fontFamily: "var(--font-fredoka-one)", color: "var(--color-coral)" }}>
               Name your price.
               <br />
               Birdie keeps an eye in the sky.
@@ -157,20 +157,24 @@ export default function Home() {
           Three steps, then forget about it
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <div
-              key={step.title}
-              className="rounded-card border border-sky-50 bg-white p-7 shadow-soft transition-transform hover:-translate-y-1 hover:rotate-1"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-600">
-                {i + 1}
+          {STEPS.map((step, i) => {
+            const bgColors = ["bg-blue-50", "bg-coral/5", "bg-green-50"];
+            const bgColor = bgColors[i % 3];
+            return (
+              <div
+                key={step.title}
+                className={`rounded-card border border-sky-50 ${bgColor} p-7 shadow-soft transition-transform hover:-translate-y-1 hover:rotate-1`}
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-600">
+                  {i + 1}
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-2 leading-relaxed text-ink-soft">{step.body}</p>
               </div>
-              <h3 className="mt-5 text-lg font-semibold text-ink">
-                {step.title}
-              </h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{step.body}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -180,25 +184,29 @@ export default function Home() {
           A few things people ask
         </h2>
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {FAQS.map((item) => (
-            <div
-              key={item.q}
-              className="rounded-card border border-sky-50 bg-white p-6 shadow-soft"
-            >
-              <h3 className="font-semibold text-ink">{item.q}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{item.a}</p>
-            </div>
-          ))}
+          {FAQS.map((item, i) => {
+            const bgColors = ["bg-blue-50", "bg-coral/5", "bg-green-50"];
+            const bgColor = bgColors[i % 3];
+            return (
+              <div
+                key={item.q}
+                className={`rounded-card border border-sky-50 ${bgColor} p-6 shadow-soft`}
+              >
+                <h3 className="font-semibold text-ink">{item.q}</h3>
+                <p className="mt-2 leading-relaxed text-ink-soft">{item.a}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Closing CTA */}
       <section className="mx-auto max-w-6xl px-6 pb-28">
-        <div className="rounded-card bg-gradient-to-br from-sky-500 to-sky-600 px-8 py-16 text-center shadow-lift">
-          <h2 className="text-3xl font-bold text-white md:text-4xl">
+        <div className="rounded-card bg-sky-300 px-8 py-16 text-center shadow-lift">
+          <h2 className="text-3xl font-bold md:text-4xl" style={{ color: "var(--color-cream)" }}>
             Where do you want to go?
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-lg text-sky-50">
+          <p className="mx-auto mt-4 max-w-lg text-lg" style={{ color: "var(--color-cream)" }}>
             Set up your first watch in under a minute. No card, no booking — just
             a heads-up when the price is right.
           </p>

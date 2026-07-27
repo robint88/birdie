@@ -21,7 +21,12 @@
 
   --color-coral: #ff7a5c;
   --color-coral-dark: #f4623f;
+  --color-coral-pale: #ffe4d6;
   --color-sunny: #ffd166;
+  --color-pink-soft: #f8b4c4;
+  --color-green-pastel: #7fc9a3;
+  --color-green-pale: #e8f5ef;
+  --color-blue-pale: #f0f7ff;
 
   --color-ink: #1f2d3d;
   --color-ink-soft: #566579;
@@ -44,6 +49,11 @@ body {
   color: var(--color-ink);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Pastel green color for h2 headings */
+h2 {
+  color: var(--color-green-pastel);
 }
 
 /* Soft sky gradient used behind hero / auth screens */
