@@ -3,11 +3,11 @@
   "crons": [
     {
       "path": "/api/cron/check-watches",
-      "schedule": "0 8 * * *"
+      "schedule": "0 6 * * *"
     },
     {
       "path": "/api/cron/check-house-routes",
-      "schedule": "0 10 * * *"
+      "schedule": "0 7 * * *"
     }
   ]
 }

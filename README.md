@@ -196,8 +196,8 @@ MOCK_FLIGHTS=1 node --import ./scripts/alias.register.mjs scripts/test-details.j
 2. Add every var from `.env.example` in **Project → Settings → Environment
    Variables** (including `CRON_SECRET`).
 3. `vercel.json` registers two daily crons, deliberately at different times so
-   they run as separate invocations: **user watches at 08:00 UTC**
-   (`/api/cron/check-watches`) and **house routes at 10:00 UTC**
+   they run as separate invocations: **user watches at 06:00 UTC**
+   (`/api/cron/check-watches`) and **house routes at 07:00 UTC**
    (`/api/cron/check-house-routes`). This isolation means a house-route
    slowdown can never eat into the user-alert run's ~270s budget. Vercel
    automatically attaches `Authorization: Bearer $CRON_SECRET` to both.
