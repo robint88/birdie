@@ -51,6 +51,7 @@ export default async function AdminPage() {
     checks7,
     checks30,
     checksAll,
+    alertEmails7,
   ] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
@@ -84,6 +85,12 @@ export default async function AdminPage() {
     prisma.priceCheck.count({ where: { checkedAt: { gte: last7 } } }),
     prisma.priceCheck.count({ where: { checkedAt: { gte: last30 } } }),
     prisma.priceCheck.count(),
+    // Alert emails: one Alert row is created per notified user (emailedAt is set
+    // at creation). House routes never alert, but exclude them via the watch
+    // relation anyway, consistent with the real-demand filters above.
+    prisma.alert.count({
+      where: { emailedAt: { gte: last7 }, watch: { isHouseRoute: false } },
+    }),
   ]);
 
   // Normalise status counts so every status shows, even at zero.
@@ -170,6 +177,22 @@ export default async function AdminPage() {
           <Stat label="Last 7 days" value={num(checks7)} />
           <Stat label="Last 30 days" value={num(checks30)} />
           <Stat label="All-time total" value={num(checksAll)} />
+        </Section>
+
+        <Section
+          title="Emails sent — last 7 days"
+          note="Split by type, not blended. Excludes the house-routes system user (house routes never alert, and welcome counts real signups only)."
+        >
+          <Stat
+            label="Alert emails sent"
+            value={num(alertEmails7)}
+            hint="Real users whose watch target price was met"
+          />
+          <Stat
+            label="Welcome emails sent"
+            value={num(users7)}
+            hint="One per new signup"
+          />
         </Section>
 
         {/* Seeded house routes — visually separated from the real-demand metrics. */}
