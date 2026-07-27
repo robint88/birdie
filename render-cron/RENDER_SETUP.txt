@@ -1,0 +1,30 @@
+════════════════════════════════════════════════════════════════════════════════
+RENDER CRON JOB SETUP: birdie-check-watches
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Repo: your-repo (this repo)
+✓ Root Directory: render-cron
+✓ Build Command: npm install
+✓ Start Command: npm start
+
+CRON SCHEDULE: 0 * * * *
+(Means: every hour at minute 0, i.e., 00:00, 01:00, 02:00, etc.)
+
+ENVIRONMENT VARIABLES (set in Render dashboard):
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ BIRDIE_URL = https://www.getbirdie.uk                                       │
+│ CRON_SECRET = <PASTE THE SAME VALUE FROM YOUR MAIN BIRDIE APP>             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+QUICK VERIFICATION AFTER SETUP:
+1. Open your Render cron job detail page
+2. Click "Trigger Cron Job" (top right)
+3. Scroll to Logs
+4. Look for lines like:
+   [2026-07-27T18:53:30.715Z] Triggering https://www.getbirdie.uk/api/cron/check-watches
+   [2026-07-27T18:53:31.267Z] Status: 200
+   [2026-07-27T18:53:31.267Z] Response: {"ok":true,...}
+
+If you see Status: 200 → it's working. If 401 → CRON_SECRET mismatch. If 500 → check main app logs.
+
+════════════════════════════════════════════════════════════════════════════════

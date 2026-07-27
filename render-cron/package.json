@@ -1,0 +1,10 @@
+{
+  "name": "birdie-render-cron",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Render Cron Job: triggers Birdie check-watches endpoint hourly",
+  "scripts": {
+    "start": "node check-watches-cron.js"
+  },
+  "dependencies": {}
+}
