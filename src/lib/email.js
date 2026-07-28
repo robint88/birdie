@@ -33,6 +33,15 @@ function appUrl() {
   return "http://localhost:3000";
 }
 
+// Shared email header with Birdie logo. Used by all email types.
+function emailHeader() {
+  return `<tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;text-align:center;">
+    <a href="https://getbirdie.uk" style="text-decoration:none;display:inline-block;">
+      <span style="color:#ffffff;font-size:24px;font-weight:600;font-family:Fredoka,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:-0.5px;">🐦 Birdie</span>
+    </a>
+  </td></tr>`;
+}
+
 /**
  * Build the price-drop alert email. Deliberately MINIMAL: destination + price +
  * a prompt to log in. It intentionally omits airline, flight numbers, times,
@@ -66,9 +75,7 @@ export function buildAlertEmail({ watch, pricePence }) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
-          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
-            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
-          </td></tr>
+          ${emailHeader()}
           <tr><td style="padding:32px;">
             <p style="margin:0 0 8px;color:#566579;font-size:14px;">The price is right</p>
             <h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;">
@@ -131,9 +138,7 @@ export function buildWelcomeEmail({ name } = {}) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
-          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
-            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
-          </td></tr>
+          ${emailHeader()}
           <tr><td style="padding:32px;">
             <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;">Welcome aboard!</h1>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
@@ -247,9 +252,7 @@ export function buildNoFlightsEmail({ watch }) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
-          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
-            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
-          </td></tr>
+          ${emailHeader()}
           <tr><td style="padding:32px;">
             <p style="margin:0 0 8px;color:#566579;font-size:14px;">Watch paused</p>
             <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">
@@ -358,17 +361,25 @@ export function buildDigestEmail({ name, watches }) {
     "If you want to support Birdie, you can buy me a coffee https://buymeacoffee.com/getbirdie - totally optional, just appreciated.",
   ].join("\n");
 
-  const watchLinesHtml = watchLines.map((line) => `<p>${line}</p>`).join("");
+  const watchLinesHtml = watchLines.map((line) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#f4623f;font-family:Fredoka,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:500;">${line}</p>`).join("");
 
   const html = `<!doctype html>
 <html>
+  <head>
+    <style>
+      @font-face {
+        font-family: 'Fredoka';
+        font-weight: 400;
+        font-display: swap;
+        src: url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap');
+      }
+    </style>
+  </head>
   <body style="margin:0;background:#fdfbf7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
-          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
-            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
-          </td></tr>
+          ${emailHeader()}
           <tr><td style="padding:32px;">
             <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;">How your watches are going</h1>
             <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
