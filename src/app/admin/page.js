@@ -77,7 +77,7 @@ export default async function AdminPage() {
         priceChecks: {
           orderBy: { checkedAt: "desc" },
           take: 7,
-          select: { pricePence: true, checkedAt: true },
+          select: { pricePence: true, checkedAt: true, details: true },
         },
       },
     }),
@@ -291,8 +291,12 @@ export default async function AdminPage() {
                 {houseRoutes.map((r) => {
                   // priceChecks come newest-first; sparkline wants chronological.
                   const chrono = [...r.priceChecks].reverse();
+                  const latestCheck = r.priceChecks[0];
                   const latest =
-                    r.priceChecks[0]?.pricePence ?? r.lastResult?.price ?? null;
+                    latestCheck?.pricePence ?? r.lastResult?.price ?? null;
+                  const latestDate = latestCheck?.details?.slices?.[0]?.departingAt
+                    ? formatDate(new Date(latestCheck.details.slices[0].departingAt))
+                    : null;
                   return (
                     <li
                       key={r.id}
@@ -308,8 +312,15 @@ export default async function AdminPage() {
                       </span>
                       <span className="flex shrink-0 items-center gap-4">
                         <Sparkline values={chrono.map((c) => c.pricePence)} />
-                        <span className="w-16 text-right text-sm font-semibold text-ink">
-                          {latest != null ? formatMoney(latest, r.currency) : "-"}
+                        <span className="text-right text-sm text-ink">
+                          <div className="font-semibold">
+                            {latest != null ? formatMoney(latest, r.currency) : "-"}
+                          </div>
+                          {latestDate && (
+                            <div className="text-xs text-ink-soft">
+                              {latestDate}
+                            </div>
+                          )}
                         </span>
                       </span>
                     </li>
