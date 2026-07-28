@@ -13,6 +13,11 @@ import {
 // proper queue) as the number of active watches grows.
 const CONCURRENCY = 5;
 
+// Minimum interval between checks for a single watch. Targets roughly 2 checks/day
+// per watch (at ~12h intervals). Render triggers hourly but this filter paces
+// eligibility so we don't overwhelm Duffel or waste budget on redundant checks.
+const MIN_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
 // Wall-clock budget for a cron run, safely under Vercel's function cap (300s on
 // Hobby now that Fluid Compute is enabled; see maxDuration in the cron routes).
 // A run this long spans several of Duffel's fixed 60s rate-limit windows: the
@@ -324,14 +329,26 @@ export async function checkUserWatches() {
     });
   }
 
-  const results = await runWithBudget(live);
+  // Apply 12-hour minimum re-check interval: skip watches checked within the last
+  // 12 hours, even if they're next in the fair-rotation order. This targets ~2
+  // checks per watch per day rather than Render's hourly frequency would allow.
+  const now = new Date();
+  const twelveHoursAgo = new Date(now.getTime() - MIN_CHECK_INTERVAL_MS);
+  const eligible = live.filter((w) => {
+    if (!w.lastCheckedAt) return true; // never checked, always eligible
+    return w.lastCheckedAt <= twelveHoursAgo;
+  });
+  const throttled = live.filter((w) => w.lastCheckedAt && w.lastCheckedAt > twelveHoursAgo);
+
+  const results = await runWithBudget(eligible);
 
   return {
     summary: {
       scope: "user",
       total: active.length,
       expired: expired.length,
-      checkedNow: live.length,
+      throttled: throttled.length,
+      checkedNow: eligible.length,
       ...tally(results),
       ...summarizeErrors(results),
     },
