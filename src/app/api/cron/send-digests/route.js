@@ -13,12 +13,20 @@ async function handle(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const url = new URL(request.url);
+  const testEmail = url.searchParams.get("testEmail");
+
+  if (testEmail) {
+    console.log(`[cron] send-digests TEST MODE: restricting to ${testEmail}`);
+  }
+
   const started = new Date();
   try {
-    const results = await sendDigestEmails();
+    const results = await sendDigestEmails({ testEmail });
     return NextResponse.json({
       ok: true,
       ranAt: started.toISOString(),
+      testMode: testEmail ? true : false,
       ...results,
     });
   } catch (err) {

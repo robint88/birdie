@@ -5,12 +5,16 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Find all users with active watches and price history in the last 14 days,
 // then send them a digest email. Logs failures but doesn't crash the whole run.
-export async function sendDigestEmails() {
+// If testEmail is provided, only process that one user (for safe testing).
+export async function sendDigestEmails({ testEmail } = {}) {
   const last14days = new Date(Date.now() - 14 * DAY_MS);
 
-  // Get all users (excluding house routes system user).
+  // Get users (excluding house routes system user). If testEmail is set, only that one.
   const users = await prisma.user.findMany({
-    where: { clerkId: { not: "house-routes-system" } },
+    where: {
+      clerkId: { not: "house-routes-system" },
+      ...(testEmail ? { email: testEmail } : {}),
+    },
     select: { id: true, email: true, clerkId: true },
   });
 
