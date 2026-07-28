@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import Logo from "@/components/Logo";
 import Sparkline from "@/components/Sparkline";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatDate } from "@/lib/format";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
