@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { searchCheapestFlight, searchWindow } from "@/lib/duffel";
-import { sendAlertEmail } from "@/lib/email";
+import { sendAlertEmail, sendNoFlightsEmail } from "@/lib/email";
 import { isWatchExpired } from "@/lib/expiry";
 import {
   houseSearchWindow,
@@ -62,10 +62,49 @@ async function checkOne(watch, signal) {
     });
 
     if (!result) {
+      const nextNoFlightsCount = watch.consecutiveNoFlights + 1;
+      const shouldPause = nextNoFlightsCount >= 5;
+
+      const updates = {
+        lastCheckedAt: new Date(),
+        lastResult: { none: true },
+        consecutiveNoFlights: nextNoFlightsCount,
+      };
+
+      if (shouldPause && !watch.lastNoFlightsAlertSent) {
+        updates.status = "paused";
+        updates.pauseReason = "no-flights";
+        updates.lastNoFlightsAlertSent = new Date();
+      }
+
       await prisma.watch.update({
         where: { id: watch.id },
-        data: { lastCheckedAt: new Date(), lastResult: { none: true } },
+        data: updates,
       });
+
+      if (shouldPause && !watch.lastNoFlightsAlertSent) {
+        let emailed = false;
+        let emailError = null;
+        try {
+          const user = await prisma.user.findUnique({
+            where: { id: watch.userId },
+          });
+          if (user?.email) {
+            await sendNoFlightsEmail({ to: user.email, watch });
+            emailed = true;
+          }
+        } catch (err) {
+          emailError = err.message;
+        }
+        return {
+          id: watch.id,
+          route,
+          outcome: "no-flights-paused",
+          emailed,
+          emailError,
+        };
+      }
+
       return { id: watch.id, route, outcome: "no-flights" };
     }
 
@@ -128,12 +167,15 @@ async function checkOne(watch, signal) {
         emailError = err.message;
       }
 
+      // Reset no-flights counter on any price match (clear pause reason too if set).
       await prisma.watch.update({
         where: { id: watch.id },
         data: {
           status: "alerted",
           lastCheckedAt: new Date(),
           lastResult,
+          consecutiveNoFlights: 0,
+          pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
         },
       });
 
@@ -148,10 +190,16 @@ async function checkOne(watch, signal) {
       };
     }
 
-    // No match — just record the latest cheapest price.
+    // No match — just record the latest cheapest price. Also reset no-flights
+    // counter since we found SOMETHING (even if it's over the target).
     await prisma.watch.update({
       where: { id: watch.id },
-      data: { lastCheckedAt: new Date(), lastResult },
+      data: {
+        lastCheckedAt: new Date(),
+        lastResult,
+        consecutiveNoFlights: 0,
+        pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
+      },
     });
     return { id: watch.id, route, outcome: "checked", pricePence };
   } catch (err) {
@@ -221,6 +269,7 @@ function tally(results) {
     alerted: results.filter((r) => r.outcome === "alerted").length,
     checked: results.filter((r) => r.outcome === "checked").length,
     noFlights: results.filter((r) => r.outcome === "no-flights").length,
+    noFlightsPaused: results.filter((r) => r.outcome === "no-flights-paused").length,
     deferred: results.filter((r) => r.outcome === "deferred").length,
     errors: results.filter((r) => r.outcome === "error").length,
   };

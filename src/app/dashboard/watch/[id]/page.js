@@ -59,7 +59,7 @@ export default async function WatchDetailPage({ params }) {
           <span className="wrap-break-word">{watch.destinationCity}</span>
         </h1>
         <div className="shrink-0">
-          <StatusBadge status={status} />
+          <StatusBadge status={status} pauseReason={watch.pauseReason} />
         </div>
       </div>
 

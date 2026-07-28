@@ -20,26 +20,29 @@ model User {
 }
 
 model Watch {
-  id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  departureCity   String
-  departureIata   String // resolved airport/city code for API calls
-  destinationCity String
-  destinationIata String
-  departureDate    DateTime // single target outbound date
-  flexDays         Int       @default(3) // ± days around departureDate
-  tripDurationDays Int? // null = one-way; set = return (days away)
-  durationFlexDays Int       @default(2) // ± days on the trip length
-  maxPrice         Int // stored in pence to avoid float issues
-  currency        String    @default("GBP")
-  status          String    @default("active") // active | paused | alerted | expired
-  isHouseRoute    Boolean   @default(false) // seeded internal route: log-only, no alerts, never expires
-  lastCheckedAt   DateTime?
-  lastResult      Json? // cheapest price/date found on last check
-  createdAt       DateTime  @default(now())
-  alerts          Alert[]
-  priceChecks     PriceCheck[]
+  id                     String    @id @default(cuid())
+  userId                 String
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departureCity          String
+  departureIata          String // resolved airport/city code for API calls
+  destinationCity        String
+  destinationIata        String
+  departureDate          DateTime // single target outbound date
+  flexDays               Int       @default(3) // ± days around departureDate
+  tripDurationDays       Int? // null = one-way; set = return (days away)
+  durationFlexDays       Int       @default(2) // ± days on the trip length
+  maxPrice               Int // stored in pence to avoid float issues
+  currency               String    @default("GBP")
+  status                 String    @default("active") // active | paused | alerted | expired
+  pauseReason            String? // why this watch is paused, if applicable
+  consecutiveNoFlights   Int       @default(0) // no-flights streak; reset to 0 on price match
+  isHouseRoute           Boolean   @default(false) // seeded internal route: log-only, no alerts, never expires
+  lastCheckedAt          DateTime?
+  lastResult             Json? // cheapest price/date found on last check
+  lastNoFlightsAlertSent DateTime? // prevent duplicate no-flights emails
+  createdAt              DateTime  @default(now())
+  alerts                 Alert[]
+  priceChecks            PriceCheck[]
 
   @@index([userId])
   @@index([status])

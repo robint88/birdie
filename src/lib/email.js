@@ -210,3 +210,100 @@ export async function sendAlertEmail({ to, watch, pricePence }) {
   }
   return data;
 }
+
+/**
+ * Build the no-flights notification email. Sent once after 5 consecutive
+ * checks with no results, to explain the pause and suggest next steps.
+ *
+ * @param {object} args
+ * @param {object} args.watch  the Watch row (departure/destination cities)
+ * @returns {{ subject: string, html: string, text: string }}
+ */
+export function buildNoFlightsEmail({ watch }) {
+  const route = `${watch.departureCity} → ${watch.destinationCity}`;
+  const link = `${appUrl()}/dashboard/watch/${watch.id}`;
+  const subject = `${watch.departureCity} → ${watch.destinationCity}: no flights found`;
+
+  const text = [
+    `Hi,`,
+    ``,
+    `We checked for flights on ${route} 5 times but didn't find any matching your`,
+    `dates and flexibility. To avoid wasting searches, we've paused this watch.`,
+    ``,
+    `Here's what you can try:`,
+    `• Double-check your airports — maybe one is less busy than expected`,
+    `• Widen your travel dates or flexibility window`,
+    `• Look for flights at nearby airports`,
+    ``,
+    `When you've made changes, log in to reactivate the watch:`,
+    link,
+    ``,
+    `— Birdie`,
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;background:#fdfbf7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
+          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
+            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
+          </td></tr>
+          <tr><td style="padding:32px;">
+            <p style="margin:0 0 8px;color:#566579;font-size:14px;">Watch paused</p>
+            <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">
+              No flights found on ${route}
+            </h1>
+            <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
+              After 5 checks, we haven't found any flights matching your dates
+              and flexibility. To save API calls, we've paused this watch.
+            </p>
+            <p style="margin:0 0 16px;font-size:14px;font-weight:600;color:#1f2d3d;">
+              Try these steps:
+            </p>
+            <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.6;color:#566579;">
+              <li>Double-check your airports — maybe one is less busy</li>
+              <li>Widen your travel dates or flexibility window</li>
+              <li>Look for flights at nearby airports</li>
+            </ul>
+            <a href="${link}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">
+              Review your watch
+            </a>
+            <p style="margin:24px 0 0;font-size:13px;color:#8a97a8;">
+              When you make changes, log in to reactivate the watch.
+            </p>
+          </td></tr>
+        </table>
+        <p style="margin:20px 0 0;font-size:12px;color:#8a97a8;">Birdie · flight price alerts</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+
+  return { subject, html, text };
+}
+
+/**
+ * Send the no-flights pause notification via Resend.
+ *
+ * @param {object} args
+ * @param {string} args.to     recipient email
+ * @param {object} args.watch  the Watch row
+ */
+export async function sendNoFlightsEmail({ to, watch }) {
+  const { subject, html, text } = buildNoFlightsEmail({ watch });
+
+  const { data, error } = await client().emails.send({
+    from: process.env.EMAIL_FROM || "Birdie <alerts@birdie.app>",
+    to,
+    subject,
+    html,
+    text,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed: ${error.message || JSON.stringify(error)}`);
+  }
+  return data;
+}

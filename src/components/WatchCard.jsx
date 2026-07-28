@@ -34,7 +34,7 @@ export default function WatchCard({ watch }) {
         </div>
         {/* Badges below the route, wrapping as needed. */}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <StatusBadge status={status} />
+          <StatusBadge status={status} pauseReason={watch.pauseReason} />
           {watch.tripDurationDays != null && (
             <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
               Return
