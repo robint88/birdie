@@ -122,6 +122,18 @@ function isoDuration(mins) {
   return `PT${h}H${m}M`;
 }
 
+// Calculate ISO duration from departure and arrival times (ISO strings).
+// Used as fallback when Duffel doesn't include duration on a slice.
+function calculateDurationISO(departingAtISO, arrivingAtISO) {
+  if (!departingAtISO || !arrivingAtISO) return null;
+  const dep = new Date(departingAtISO);
+  const arr = new Date(arrivingAtISO);
+  if (Number.isNaN(dep.getTime()) || Number.isNaN(arr.getTime())) return null;
+  const mins = Math.round((arr.getTime() - dep.getTime()) / 60000);
+  if (mins <= 0) return null;
+  return isoDuration(mins);
+}
+
 // Assemble a full fake Duffel offer, then normalise it through the SAME code
 // path as a real offer so the stored/displayed shape is guaranteed identical.
 function mockNormalizedOffer({ flyFrom, flyTo, dateFrom, tripDurationDays, currency, isRound }) {
@@ -467,6 +479,8 @@ export function buildFlightDetails(offer, isRound) {
     const segs = slice.segments ?? [];
     const first = segs[0];
     const last = segs[segs.length - 1];
+    const departingAt = first?.departing_at ?? null;
+    const arrivingAt = last?.arriving_at ?? null;
     return {
       origin: slice.origin?.iata_code ?? first?.origin?.iata_code ?? null,
       destination:
@@ -474,9 +488,9 @@ export function buildFlightDetails(offer, isRound) {
       originName: slice.origin?.city_name || slice.origin?.name || null,
       destinationName:
         slice.destination?.city_name || slice.destination?.name || null,
-      durationISO: slice.duration ?? null,
-      departingAt: first?.departing_at ?? null,
-      arrivingAt: last?.arriving_at ?? null,
+      durationISO: slice.duration ?? calculateDurationISO(departingAt, arrivingAt),
+      departingAt,
+      arrivingAt,
       stops: Math.max(0, segs.length - 1),
       segments: segs.map((seg) => {
         const code =
