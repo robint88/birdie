@@ -90,22 +90,20 @@ export default function BookingConfirmation({ alert, onConfirmation }) {
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {showRefInput ? (
           <>
             <Button
               onClick={handleYes}
               disabled={isSubmitting}
-              size="sm"
-              className="bg-sky-600 text-white hover:bg-sky-700"
+              variant="sky"
             >
               {isSubmitting ? "Saving..." : "Confirm"}
             </Button>
             <Button
               onClick={() => setShowRefInput(false)}
               disabled={isSubmitting}
-              size="sm"
-              variant="secondary"
+              variant="ghost"
             >
               Cancel
             </Button>
@@ -115,16 +113,14 @@ export default function BookingConfirmation({ alert, onConfirmation }) {
             <Button
               onClick={() => setShowRefInput(true)}
               disabled={isSubmitting}
-              size="sm"
-              className="bg-coral text-white hover:bg-coral-dark"
+              variant="primary"
             >
               Yes
             </Button>
             <Button
               onClick={handleNo}
               disabled={isSubmitting}
-              size="sm"
-              variant="secondary"
+              variant="ghost"
             >
               No
             </Button>
