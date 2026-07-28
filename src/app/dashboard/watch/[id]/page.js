@@ -7,6 +7,7 @@ import StatusBadge from "@/components/StatusBadge";
 import WatchActions from "@/components/WatchActions";
 import FlightDetails from "@/components/FlightDetails";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
+import BookingConfirmation from "@/components/BookingConfirmation";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -186,6 +187,23 @@ export default async function WatchDetailPage({ params }) {
                   <p className="mt-2 text-sm text-ink-soft">
                     Departing {formatDate(alert.flightDate)}
                   </p>
+                )}
+                {alert.bookingConfirmed === null && (
+                  <div className="mt-4 pt-4 border-t border-sky-50">
+                    <BookingConfirmation alert={alert} />
+                  </div>
+                )}
+                {alert.bookingConfirmed === true && (
+                  <div className="mt-4 pt-4 border-t border-sky-50">
+                    <p className="text-sm text-sky-700 font-medium">
+                      ✓ You confirmed booking this flight
+                      {alert.bookingReference && (
+                        <span className="block text-xs text-ink-soft font-normal mt-1">
+                          Booking reference: <code className="font-mono">{alert.bookingReference}</code>
+                        </span>
+                      )}
+                    </p>
+                  </div>
                 )}
               </Card>
             </li>

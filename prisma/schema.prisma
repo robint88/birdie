@@ -68,13 +68,16 @@ model PriceCheck {
 }
 
 model Alert {
-  id         String   @id @default(cuid())
-  watchId    String
-  watch      Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
-  price      Int
-  flightDate DateTime
-  rawResult  Json?
-  emailedAt  DateTime @default(now())
+  id                  String   @id @default(cuid())
+  watchId             String
+  watch               Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
+  price               Int
+  flightDate          DateTime
+  rawResult           Json?
+  bookingConfirmed    Boolean? // null = not answered yet, true/false = answered
+  bookingReference    String?  // optional booking confirmation number
+  bookingConfirmedAt  DateTime? // when user answered
+  emailedAt           DateTime @default(now())
 
   @@index([watchId])
 }

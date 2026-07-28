@@ -52,6 +52,8 @@ export default async function AdminPage() {
     checks30,
     checksAll,
     alertEmails7,
+    confirmedBookings,
+    confirmedBookingsCount,
   ] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
@@ -90,6 +92,17 @@ export default async function AdminPage() {
     // relation anyway, consistent with the real-demand filters above.
     prisma.alert.count({
       where: { emailedAt: { gte: last7 }, watch: { isHouseRoute: false } },
+    }),
+    // Confirmed bookings — self-reported by users, not verified. Includes optional
+    // booking reference numbers if provided.
+    prisma.alert.findMany({
+      where: { bookingConfirmed: true, watch: { isHouseRoute: false } },
+      orderBy: { bookingConfirmedAt: "desc" },
+      include: { watch: true },
+      take: 50,
+    }),
+    prisma.alert.count({
+      where: { bookingConfirmed: true, watch: { isHouseRoute: false } },
     }),
   ]);
 
@@ -194,6 +207,65 @@ export default async function AdminPage() {
             hint="One per new signup"
           />
         </Section>
+
+        {/* Confirmed bookings — self-reported by users */}
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold text-ink">Confirmed bookings</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Self-reported bookings (users confirmed they booked). Not verified or
+            linked to real booking data.
+          </p>
+          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm font-semibold text-ink">
+                Total: {num(confirmedBookingsCount)}
+              </span>
+              {confirmedBookingsCount > 50 && (
+                <span className="text-xs text-ink-soft">
+                  Showing latest 50
+                </span>
+              )}
+            </div>
+            {confirmedBookings.length === 0 ? (
+              <p className="text-sm text-ink-soft">
+                No confirmed bookings yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-sky-50">
+                    <tr>
+                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Route</th>
+                      <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Price</th>
+                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Booking Ref</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-sky-50">
+                    {confirmedBookings.map((alert) => (
+                      <tr key={alert.id}>
+                        <td className="py-2 px-2 text-ink">
+                          {alert.watch.departureCity} → {alert.watch.destinationCity}
+                        </td>
+                        <td className="py-2 px-2 text-right text-ink font-semibold">
+                          {formatMoney(alert.price, alert.watch.currency)}
+                        </td>
+                        <td className="py-2 px-2 text-ink-soft">
+                          {alert.bookingReference ? (
+                            <code className="bg-ink/5 px-2 py-0.5 rounded text-xs font-mono">
+                              {alert.bookingReference}
+                            </code>
+                          ) : (
+                            <span className="text-xs text-ink-soft/60">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Seeded house routes — visually separated from the real-demand metrics. */}
         <section className="mt-12">
