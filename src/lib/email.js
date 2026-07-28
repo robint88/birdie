@@ -307,3 +307,121 @@ export async function sendNoFlightsEmail({ to, watch }) {
   }
   return data;
 }
+
+/**
+ * Build the fortnightly digest email. Lists all active watches with price
+ * history in the last 14 days, using varied phrasing for each.
+ *
+ * @param {object} args
+ * @param {string|null} args.name  user's first name, if known
+ * @param {Array<object>} args.watches  array of {watch, cheapestPence, currency}
+ * @returns {{ subject: string, html: string, text: string }}
+ */
+export function buildDigestEmail({ name, watches }) {
+  const greeting = name ? `Hey ${name},` : "Hey,";
+
+  const variants = [
+    (dep, dest, price, target) =>
+      `${dep} → ${dest} - cheapest we've seen this fortnight was ${price}. Still a bit above your ${target} target, but we're on it.`,
+    (dep, dest, price, target) =>
+      `${dep} → ${dest} - ${price} was the best price this fortnight. Not quite ${target} yet, but we're watching every day.`,
+    (dep, dest, price, target) =>
+      `${dep} → ${dest} - ${price} this fortnight, still short of your ${target} mark. Keeping an eye on it.`,
+    (dep, dest, price, target) =>
+      `${dep} → ${dest} - the lowest we spotted was ${price}. You're after ${target}, so not there yet, but we'll keep checking.`,
+    (dep, dest, price, target) =>
+      `${dep} → ${dest} - ${price} was as low as it got this fortnight. Your target's ${target}, so close but not quite.`,
+  ];
+
+  const watchLines = watches.map((w) => {
+    const variant = variants[Math.floor(Math.random() * variants.length)];
+    const price = formatMoney(w.cheapestPence, w.currency);
+    const target = formatMoney(w.watch.maxPrice, w.currency);
+    return variant(w.watch.departureCity, w.watch.destinationCity, price, target);
+  });
+
+  const text = [
+    greeting,
+    "",
+    "Quick update on what Birdie's been finding for you.",
+    "",
+    watchLines.join("\n"),
+    "",
+    "Still checking daily. You'll hear from us properly the second one of these hits your number.",
+    "",
+    "If Birdie's been useful, it'd mean a lot if you told a friend or two about it.",
+    "",
+    "Thanks for using Birdie.",
+    "",
+    "Robin",
+    "",
+    "If you want to support Birdie, you can buy me a coffee https://buymeacoffee.com/getbirdie - totally optional, just appreciated.",
+  ].join("\n");
+
+  const watchLinesHtml = watchLines.map((line) => `<p>${line}</p>`).join("");
+
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;background:#fdfbf7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
+          <tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;">
+            <span style="color:#ffffff;font-size:20px;font-weight:700;">🐦 Birdie</span>
+          </td></tr>
+          <tr><td style="padding:32px;">
+            <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;">How your watches are going</h1>
+            <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
+              Quick update on what Birdie's been finding for you.
+            </p>
+            ${watchLinesHtml}
+            <p style="margin:24px 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Still checking daily. You'll hear from us properly the second one of these hits your number.
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              If Birdie's been useful, it'd mean a lot if you told a friend or two about it.
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Thanks for using Birdie.
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Robin
+            </p>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#8a97a8;">
+              If you want to support Birdie, you can <a href="https://buymeacoffee.com/getbirdie" style="color:#3a8ad6;text-decoration:none;font-weight:600;">buy me a coffee</a> - totally optional, just appreciated.
+            </p>
+          </td></tr>
+        </table>
+        <p style="margin:20px 0 0;font-size:12px;color:#8a97a8;">Birdie · flight price alerts</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+
+  return { subject: "How your watches are going", html, text };
+}
+
+/**
+ * Send the fortnightly digest email via Resend.
+ *
+ * @param {object} args
+ * @param {string} args.to           recipient email
+ * @param {string|null} args.name    user's first name, if known
+ * @param {Array<object>} args.watches array of {watch, cheapestPence, currency}
+ */
+export async function sendDigestEmail({ to, name, watches }) {
+  const { subject, html, text } = buildDigestEmail({ name, watches });
+
+  const { data, error } = await client().emails.send({
+    from: process.env.EMAIL_FROM || "Birdie <alerts@birdie.app>",
+    to,
+    subject,
+    html,
+    text,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed: ${error.message || JSON.stringify(error)}`);
+  }
+  return data;
+}
