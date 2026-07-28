@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { suggestPlaces, isMockEnabled } from "@/lib/duffel";
 import { filterMockPlaces } from "@/lib/airports";
 
-// GET /api/places?query=... — proxies Duffel's Place Suggestions API so the
+// GET /api/places?query=... - proxies Duffel's Place Suggestions API so the
 // Duffel token stays server-side. Returns { places: [...] } (airports + cities).
 // In mock mode (MOCK_FLIGHTS) it serves the small local list instead, so the
 // autocomplete works without a Duffel token. Auth-gated via middleware.

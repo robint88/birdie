@@ -22,7 +22,7 @@ function defaultDepartureDate() {
 export default function NewWatchForm() {
   const router = useRouter();
 
-  // Selected places (airport or city). Start empty — the user types to search.
+  // Selected places (airport or city). Start empty - the user types to search.
   // null whenever a field is edited but not yet picked from the suggestions.
   const [fromPlace, setFromPlace] = useState(null);
   const [toPlace, setToPlace] = useState(null);
@@ -111,7 +111,7 @@ export default function NewWatchForm() {
           ))}
         </div>
 
-        {/* Route — live autocomplete: pick a city (all airports) or a specific
+        {/* Route - live autocomplete: pick a city (all airports) or a specific
             airport for each end. */}
         <div className="grid gap-5 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
           <PlaceAutocomplete
@@ -223,7 +223,7 @@ export default function NewWatchForm() {
               value={form.maxPrice}
               onChange={set("maxPrice")}
               // Stop a mouse-wheel scroll (while focused) from silently
-              // ticking the value up/down — the classic type=number footgun
+              // ticking the value up/down - the classic type=number footgun
               // that let "2000" drift to "1998" before submit.
               onWheel={(e) => e.currentTarget.blur()}
               required

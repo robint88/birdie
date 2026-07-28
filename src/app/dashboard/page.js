@@ -15,7 +15,7 @@ export default async function DashboardPage() {
       })
     : [];
 
-  // Count only watches actively being checked — expired ones don't count toward
+  // Count only watches actively being checked - expired ones don't count toward
   // "keeping an eye on N". Sort expired watches to the bottom of the grid.
   const activeCount = watches.filter(
     (w) => effectiveStatus(w) === "active"

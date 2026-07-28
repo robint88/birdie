@@ -1,10 +1,10 @@
-// Tiny inline-SVG sparkline — a single thin line, no axes/labels. For the admin
+// Tiny inline-SVG sparkline - a single thin line, no axes/labels. For the admin
 // house-routes list. `values` are numbers in chronological order (e.g. pence);
 // renders a dash when there aren't enough points to draw a line.
 export default function Sparkline({ values, width = 96, height = 24 }) {
   const pts = (values ?? []).filter((v) => typeof v === "number");
   if (pts.length < 2) {
-    return <span className="text-xs text-ink-soft">—</span>;
+    return <span className="text-xs text-ink-soft">-</span>;
   }
 
   const min = Math.min(...pts);

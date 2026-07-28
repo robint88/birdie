@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useId } from "react";
 import { filterMockPlaces } from "@/lib/airports";
 
 // When mock mode is on for the client, filter the small local list instead of
-// calling Duffel — so the autocomplete works with no token. (The server search
+// calling Duffel - so the autocomplete works with no token. (The server search
 // uses MOCK_FLIGHTS; this public mirror lets the browser skip the /api/places
 // round-trip. Set both for a fully offline local run.)
 const MOCK =
@@ -203,7 +203,7 @@ export default function PlaceAutocomplete({
                     </span>
                     <span className="block truncate text-xs text-ink-soft">
                       {p.type === "city"
-                        ? "City — searches all airports"
+                        ? "City - searches all airports"
                         : [p.cityName, p.countryCode]
                             .filter(Boolean)
                             .join(" · ")}

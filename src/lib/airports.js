@@ -1,6 +1,6 @@
 // Small ILLUSTRATIVE place list used ONLY in mock mode (MOCK_FLIGHTS on), so the
 // autocomplete can be exercised without a live Duffel connection. This is NOT a
-// real dataset — when mock mode is off, places come live from Duffel's Place
+// real dataset - when mock mode is off, places come live from Duffel's Place
 // Suggestions API (see suggestPlaces in src/lib/duffel.js and /api/places).
 //
 // Entries mirror the normalised shape suggestPlaces() returns, and mix `city`
@@ -24,7 +24,7 @@ export const MOCK_PLACES = [
   { id: "SIN", type: "airport", iata: "SIN", name: "Singapore Changi", cityName: "Singapore", countryCode: "SG" },
 ];
 
-// Filter the mock list the way Duffel's suggestions endpoint would — matching on
+// Filter the mock list the way Duffel's suggestions endpoint would - matching on
 // place name, city name, or IATA code. Cities sort ahead of their airports.
 export function filterMockPlaces(query, limit = 8) {
   const q = (query ?? "").trim().toLowerCase();

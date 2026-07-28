@@ -1,4 +1,4 @@
-// Shared constants/helpers for "house routes" — seeded internal watches used to
+// Shared constants/helpers for "house routes" - seeded internal watches used to
 // build price history / content, NOT real user searches. Kept dependency-free
 // so both the app (via @/ alias) and one-off scripts (via relative import) can
 // use it.
@@ -20,7 +20,7 @@ export const HOUSE_ROLLING_DAYS = 90;
 
 // Dates sampled across that window per house route (one Duffel call each),
 // strided evenly across the 90-day window (see eachDate). Multiplied by
-// HOUSE_BATCH_SIZE this sets the offer-request calls per run — see below.
+// HOUSE_BATCH_SIZE this sets the offer-request calls per run - see below.
 export const HOUSE_SAMPLE_DATES = 3;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export function houseSearchWindow(now = new Date()) {
 // ---- Batch rotation -------------------------------------------------------
 // Duffel allows only ~10 offer requests per fixed 60s window. With Fluid Compute
 // a cron run lasts ~270s (see RUN_BUDGET_MS in checkWatches.js), spanning ~4-5 of
-// those windows — the duffel.js throttle bursts to the per-window ceiling, waits
+// those windows - the duffel.js throttle bursts to the per-window ceiling, waits
 // for the reset, then bursts again. So a run can afford ~4 windows × 10 = ~40
 // calls; we target a conservative 36, leaving ~a window of headroom so runs
 // finish cleanly instead of deferring the tail to 429 retries.
@@ -46,7 +46,7 @@ export const HOUSE_CALLS_PER_RUN = 36;
 // One daily run covers HOUSE_CALLS_PER_RUN / HOUSE_SAMPLE_DATES routes: at 36
 // calls / 3 dates = 12 routes/run, the 38 house routes cycle fully in
 // ceil(38/12) = 4 days (was ~13 days at 3 routes/run). The slice rotates by DATE
-// (floor(daysSinceEpoch) mod count) — no stored cursor to drift, no extra cron
+// (floor(daysSinceEpoch) mod count) - no stored cursor to drift, no extra cron
 // jobs on Hobby.
 export const HOUSE_BATCH_SIZE = Math.floor(HOUSE_CALLS_PER_RUN / HOUSE_SAMPLE_DATES);
 

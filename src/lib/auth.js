@@ -6,7 +6,7 @@ import { sendWelcomeEmail } from "@/lib/email";
 // it on first sight. We key on Clerk's user id and keep the email in sync.
 // Returns null if there is no signed-in user.
 //
-// First creation doubles as our "just signed up" signal — we fire a one-time
+// First creation doubles as our "just signed up" signal - we fire a one-time
 // welcome email here (best-effort; never blocks or breaks the page). Because a
 // row is only ever created once per clerkId, the welcome can't be sent twice.
 export async function getOrCreateUser() {
@@ -31,7 +31,7 @@ export async function getOrCreateUser() {
     return existing;
   }
 
-  // First sighting of this user — create the row and welcome them.
+  // First sighting of this user - create the row and welcome them.
   try {
     const user = await prisma.user.create({
       data: { clerkId: userId, email },
@@ -46,7 +46,7 @@ export async function getOrCreateUser() {
     }
     return user;
   } catch (err) {
-    // A concurrent request already created the row — just return it, and don't
+    // A concurrent request already created the row - just return it, and don't
     // send a second welcome email.
     if (err.code === "P2002") {
       return prisma.user.findUnique({ where: { clerkId: userId } });

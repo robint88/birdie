@@ -2,7 +2,7 @@ import Link from "next/link";
 import NewWatchForm from "@/components/NewWatchForm";
 
 export const metadata = {
-  title: "New Watch — Birdie",
+  title: "New Watch - Birdie",
 };
 
 export default function NewWatchPage() {

@@ -1,6 +1,6 @@
 // Watch expiry.
 //
-// A watch stops being useful once its last searchable date has passed — there's
+// A watch stops being useful once its last searchable date has passed - there's
 // no future date left for a flight to match, so checking it daily just burns API
 // calls. This module is the single source of truth for "has this watch's window
 // passed?", shared by the cron sweep and the UI so they always agree.
@@ -35,7 +35,7 @@ export function lastSearchDate(watch) {
 }
 
 // True once that last searchable day is strictly in the past (before today,
-// UTC). On the last day itself the watch is NOT expired — it can still match.
+// UTC). On the last day itself the watch is NOT expired - it can still match.
 // House routes use a rolling window and never expire.
 export function isWatchExpired(watch, now = new Date()) {
   if (watch.isHouseRoute) return false;

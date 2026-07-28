@@ -1,7 +1,7 @@
 import Nav from "@/components/Nav";
 
 export const metadata = {
-  title: "Your Watches — Birdie",
+  title: "Your Watches - Birdie",
 };
 
 export default function DashboardLayout({ children }) {

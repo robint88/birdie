@@ -1,14 +1,14 @@
 // Duffel flight search client.
 //
 // Duffel replaces Kiwi.com Tequila (which is invitation-only for new devs).
-// Duffel's Offer Requests API does NOT support a single-call date-range search —
+// Duffel's Offer Requests API does NOT support a single-call date-range search -
 // one request = one fixed departure date (and one fixed return date for round
 // trips). So to honour a Birdie watch's flexible window we *loop*: enumerate the
 // candidate outbound dates across departureDate ± flexDays, fire an Offer Request
 // per date (per date pair for round trips), and keep the cheapest.
 //
-// For round trips the return date is COUPLED to each outbound date — computed as
-// `outbound + tripDurationDays ± durationFlexDays` — never searched as an
+// For round trips the return date is COUPLED to each outbound date - computed as
+// `outbound + tripDurationDays ± durationFlexDays` - never searched as an
 // independent range. That keeps the trip length close to what the user asked for
 // and cuts the number of API calls versus two independent windows.
 //
@@ -62,7 +62,7 @@ export function toDuffelDate(date) {
 
 // ---- Mock mode ------------------------------------------------------------
 // Set MOCK_FLIGHTS=1 to skip the live Duffel API entirely and return a
-// deterministic, plausible fake offer — including full flight details (airline,
+// deterministic, plausible fake offer - including full flight details (airline,
 // flight number, times, aircraft, cabin) so the dashboard/detail UI can be
 // exercised without a real Duffel connection. Handy for testing the full
 // create -> cron -> alert -> email loop locally before Duffel access is live.
@@ -73,7 +73,7 @@ export function isMockEnabled() {
 }
 
 // Cheap stable string hash so the same route+dates always yield the same fare
-// (no Math.random — keeps tests reproducible).
+// (no Math.random - keeps tests reproducible).
 function hashCode(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) {
@@ -276,7 +276,7 @@ function abortError() {
   return e;
 }
 
-// Sleep that rejects promptly if the (optional) AbortSignal fires — so a request
+// Sleep that rejects promptly if the (optional) AbortSignal fires - so a request
 // waiting on the throttle or a backoff can be cut off when the run budget is hit.
 const sleep = (ms, signal) =>
   new Promise((resolve, reject) => {
@@ -294,7 +294,7 @@ const sleep = (ms, signal) =>
 
 // Milliseconds until Duffel's rate-limit window resets. Honours Retry-After, and
 // parses RateLimit-Reset whether it's delta-seconds ("42") OR an HTTP date
-// ("Sun, 26 Jul 2026 17:21:00 GMT" — which is what Duffel actually sends).
+// ("Sun, 26 Jul 2026 17:21:00 GMT" - which is what Duffel actually sends).
 function resetDelayMs(res) {
   const retryAfter = Number(res.headers.get("retry-after"));
   if (Number.isFinite(retryAfter) && retryAfter > 0) return retryAfter * 1000;
@@ -312,15 +312,15 @@ function resetDelayMs(res) {
 // ---- Global dispatch throttle ---------------------------------------------
 // Duffel rate-limits the Offer Requests endpoint; firing ~20 at once returns
 // 429. Rather than react with retries alone, we cap the DISPATCH RATE so calls
-// leave at a rate the limit allows. Duffel doesn't document one fixed number —
-// it returns RateLimit-* headers per response — so we combine a conservative
+// leave at a rate the limit allows. Duffel doesn't document one fixed number -
+// it returns RateLimit-* headers per response - so we combine a conservative
 // fixed baseline (DUFFEL_MAX_RPS, default 5, read live so it's tunable in Vercel
 // without a redeploy) with adaptive backoff when a response says the window is
 // exhausted (remaining <= 0 → pause dispatch until reset).
 //
 // The live Offer Requests limit is ~10 per fixed 60s window: dispatch bursts to
 // the window ceiling, then the remaining<=0 backoff pauses until reset. Over a
-// ~270s run (Fluid Compute, see RUN_BUDGET_MS) that's ~4-5 windows — ~40-50 calls
+// ~270s run (Fluid Compute, see RUN_BUDGET_MS) that's ~4-5 windows - ~40-50 calls
 // per run. DUFFEL_MAX_RPS only spaces the intra-burst dispatch.
 let throttleNextSlot = 0;
 
@@ -374,16 +374,16 @@ function rateHeaders(res) {
 // cheapest offer object from that request, or null if it returned no offers.
 //
 // Retries on 429 (rate limit) and transient 5xx with exponential backoff +
-// jitter, honouring any Retry-After header — firing many offer requests at once
+// jitter, honouring any Retry-After header - firing many offer requests at once
 // (e.g. the house-route sweep) can otherwise trip Duffel's rate limit.
 //
 // CITY vs AIRPORT codes: `flyFrom`/`flyTo` may be either an airport IATA code
 // (e.g. "LHR") or a city / metropolitan-area code (e.g. "LON", "NYC", "TYO").
 // Duffel's Offer Request accepts BOTH and, for a city code, automatically
 // searches across every airport in that metro area. So we do NOT loop per
-// airport ourselves — we pass whatever code the user picked straight through.
+// airport ourselves - we pass whatever code the user picked straight through.
 // (Per Duffel docs: origin/destination accept an airport's or a city's IATA
-// code — https://duffel.com/docs/api/offer-requests/create-offer-request .)
+// code - https://duffel.com/docs/api/offer-requests/create-offer-request .)
 async function requestCheapestOffer(params, attempt = 0) {
   const { flyFrom, flyTo, departDate, returnDate, signal } = params;
   const slices = [
@@ -401,7 +401,7 @@ async function requestCheapestOffer(params, attempt = 0) {
   await throttleAcquire(signal);
 
   // Log exactly when this request was released (and the gap since the previous
-  // dispatch) — this shows whether every request really is being throttled.
+  // dispatch) - this shows whether every request really is being throttled.
   const seq = ++dispatchSeq;
   if (duffelDebug()) {
     const t = Date.now();
@@ -464,7 +464,7 @@ async function requestCheapestOffer(params, attempt = 0) {
   );
 }
 
-// Extract the full, structured flight details from a Duffel offer — the shape a
+// Extract the full, structured flight details from a Duffel offer - the shape a
 // future booking flow needs, so we never throw away data we'd have to re-fetch.
 // Stored verbatim on the watch's lastResult and on the Alert record.
 //
@@ -555,7 +555,7 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
     cityTo: outbound?.destinationName ?? outbound?.destination ?? null,
     airlines: [...carriers],
     tripType: isRound ? "return" : "oneway",
-    // Full structured details — stored and displayed; a booking flow's shape.
+    // Full structured details - stored and displayed; a booking flow's shape.
     details,
     raw: {
       id: offer.id,
@@ -606,7 +606,7 @@ export async function searchCheapestFlight({
 }) {
   const isRound = tripDurationDays != null && tripDurationDays > 0;
 
-  // Offline/testing shortcut — see mockNormalizedOffer(). For round trips the
+  // Offline/testing shortcut - see mockNormalizedOffer(). For round trips the
   // fake return is coupled to the outbound + duration, same as the real search.
   if (isMockEnabled()) {
     return mockNormalizedOffer({
@@ -624,7 +624,7 @@ export async function searchCheapestFlight({
 
   // Build coupled (outbound, return) pairs. Each outbound date gets its own
   // return window relative to it, so the trip length is always ~tripDurationDays
-  // — never two loosely-related date ranges.
+  // - never two loosely-related date ranges.
   let pairs = [];
   if (isRound) {
     for (const out of outboundDates) {

@@ -11,7 +11,7 @@ async function ownedWatch(watchId, userId) {
   return watch;
 }
 
-// GET /api/watches/:id — a single watch plus its alert history.
+// GET /api/watches/:id - a single watch plus its alert history.
 export async function GET(_request, { params }) {
   const { id } = await params;
   const user = await getOrCreateUser();
@@ -31,7 +31,7 @@ export async function GET(_request, { params }) {
   return NextResponse.json({ watch });
 }
 
-// PATCH /api/watches/:id — status transitions via { action }.
+// PATCH /api/watches/:id - status transitions via { action }.
 //   pause  -> stop checking
 //   resume -> start checking again
 //   reset  -> after an alert, keep watching for an even better price
@@ -71,7 +71,7 @@ export async function PATCH(request, { params }) {
   return NextResponse.json({ watch });
 }
 
-// DELETE /api/watches/:id — remove a watch (and its alerts, via cascade).
+// DELETE /api/watches/:id - remove a watch (and its alerts, via cascade).
 export async function DELETE(_request, { params }) {
   const { id } = await params;
   const user = await getOrCreateUser();

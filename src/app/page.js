@@ -207,7 +207,7 @@ export default function Home() {
             Where do you want to go?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-lg" style={{ color: "var(--color-cream)" }}>
-            Set up your first watch in under a minute. No card, no booking — just
+            Set up your first watch in under a minute. No card, no booking - just
             a heads-up when the price is right.
           </p>
           <div className="mt-8 flex justify-center">

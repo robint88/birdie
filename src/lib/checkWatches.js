@@ -17,7 +17,7 @@ const CONCURRENCY = 5;
 // Hobby now that Fluid Compute is enabled; see maxDuration in the cron routes).
 // A run this long spans several of Duffel's fixed 60s rate-limit windows: the
 // dispatch throttle in duffel.js bursts up to the per-window ceiling (~10 offer
-// requests), pauses until the window resets, then bursts again — so one run gets
+// requests), pauses until the window resets, then bursts again - so one run gets
 // through ~4-5x more calls than the old 50s budget allowed. When the rate limit
 // still means we can't check every watch in time, we process the
 // least-recently-checked first and defer the rest to the next run (rather than
@@ -34,7 +34,7 @@ function toPence(majorUnits) {
 
 // Check a single active watch: search the range, always record lastChecked /
 // lastResult, and alert (email + Alert row + status) when a fare beats target.
-// Never throws — returns a per-watch outcome so one bad watch can't halt the run.
+// Never throws - returns a per-watch outcome so one bad watch can't halt the run.
 async function checkOne(watch, signal) {
   const route = `${watch.departureIata}→${watch.destinationIata}`;
   try {
@@ -119,11 +119,11 @@ async function checkOne(watch, signal) {
       tripType: result.tripType,
       airlines: result.airlines,
       // Full structured flight details (airline, flight numbers, times,
-      // airports, cabin, offer id/expiry) — booking-flow shape.
+      // airports, cabin, offer id/expiry) - booking-flow shape.
       details: result.details ?? null,
     };
 
-    // Append this check to the running price history — every check that found a
+    // Append this check to the running price history - every check that found a
     // price, alert or not (and mock-mode checks too, since they return a normal
     // result). lastResult above is still updated as the fast "latest" lookup.
     await prisma.priceCheck.create({
@@ -135,7 +135,7 @@ async function checkOne(watch, signal) {
     });
 
     // House routes are log-only: always record the price above, but never
-    // alert/email (there's no user to notify) — so they never "match".
+    // alert/email (there's no user to notify) - so they never "match".
     const matched = !watch.isHouseRoute && pricePence <= watch.maxPrice;
 
     if (matched) {
@@ -158,8 +158,8 @@ async function checkOne(watch, signal) {
           where: { id: watch.userId },
         });
         if (user?.email) {
-          // Email is deliberately minimal — destination + price only, no flight
-          // specifics — to drive the click-through back to Birdie.
+          // Email is deliberately minimal - destination + price only, no flight
+          // specifics - to drive the click-through back to Birdie.
           await sendAlertEmail({ to: user.email, watch, pricePence });
           emailed = true;
         }
@@ -190,7 +190,7 @@ async function checkOne(watch, signal) {
       };
     }
 
-    // No match — just record the latest cheapest price. Also reset no-flights
+    // No match - just record the latest cheapest price. Also reset no-flights
     // counter since we found SOMETHING (even if it's over the target).
     await prisma.watch.update({
       where: { id: watch.id },
@@ -203,13 +203,13 @@ async function checkOne(watch, signal) {
     });
     return { id: watch.id, route, outcome: "checked", pricePence };
   } catch (err) {
-    // Run budget reached mid-check — leave lastCheckedAt untouched so this watch
+    // Run budget reached mid-check - leave lastCheckedAt untouched so this watch
     // sorts to the front (oldest-first) and is prioritised on the next run.
     if (err?.name === "AbortError") {
       return { id: watch.id, route, outcome: "deferred" };
     }
     // Surface the real per-route failure in the server logs (Vercel function
-    // logs), not just a count — so we can see WHY a route failed.
+    // logs), not just a count - so we can see WHY a route failed.
     console.error(
       `[cron] ${route} (${watch.id})${watch.isHouseRoute ? " [house]" : ""} failed: ${err.message}`
     );
@@ -226,7 +226,7 @@ async function checkOne(watch, signal) {
 
 // Run a set of watches through checkOne in small concurrent batches. When a
 // deadline (ms epoch) and signal are given, stops starting new batches past the
-// deadline and marks the unreached watches "deferred" — the AbortController cuts
+// deadline and marks the unreached watches "deferred" - the AbortController cuts
 // off any in-flight requests so we never blow the function's time cap.
 async function runBatches(watches, { signal, deadlineMs } = {}) {
   const results = [];
@@ -301,7 +301,7 @@ function summarizeErrors(results) {
   };
 }
 
-// Real user watches — the alerting path. Runs in its OWN cron invocation, fully
+// Real user watches - the alerting path. Runs in its OWN cron invocation, fully
 // isolated from house routes so a house-route slowdown can never delay or break
 // user alerts.
 export async function checkUserWatches() {
@@ -313,7 +313,7 @@ export async function checkUserWatches() {
   });
 
   // Retire any watch whose search window has already passed BEFORE hitting the
-  // API — no point searching for a flight that can no longer exist.
+  // API - no point searching for a flight that can no longer exist.
   const expired = active.filter((w) => isWatchExpired(w));
   const live = active.filter((w) => !isWatchExpired(w));
 
@@ -339,7 +339,7 @@ export async function checkUserWatches() {
   };
 }
 
-// Seeded house routes — log-only price history. Runs in a SEPARATE cron so its
+// Seeded house routes - log-only price history. Runs in a SEPARATE cron so its
 // call volume/latency is completely walled off from user alerts. House routes
 // never expire, so there's no expiry pass here.
 //

@@ -26,7 +26,7 @@ export default async function WatchDetailPage({ params }) {
         where: { id, userId: user.id },
         include: {
           alerts: { orderBy: { emailedAt: "desc" } },
-          // Chronological history for the price chart. No cap yet — fine at v1
+          // Chronological history for the price chart. No cap yet - fine at v1
           // volume; add a range/limit here once histories get long.
           priceChecks: {
             orderBy: { checkedAt: "asc" },
@@ -66,7 +66,7 @@ export default async function WatchDetailPage({ params }) {
 
       {isExpired && (
         <div className="mt-5 rounded-card border border-ink/10 bg-ink/5 px-5 py-4 text-sm text-ink-soft">
-          This watch has <strong className="text-ink">expired</strong> — its
+          This watch has <strong className="text-ink">expired</strong> - its
           travel window passed on {formatDate(lastSearchDate(watch))}, so Birdie
           is no longer checking prices for it. Your alert history is kept below.
           To watch this trip again, create a new watch with future dates.
@@ -108,7 +108,7 @@ export default async function WatchDetailPage({ params }) {
                 {formatMoney(foundPence, watch.currency)}
               </span>
             ) : (
-              "—"
+              "-"
             )}
           </Detail>
           <Detail label="Last checked">
@@ -124,7 +124,7 @@ export default async function WatchDetailPage({ params }) {
         </div>
       </Card>
 
-      {/* Latest flight found — full details from the last check */}
+      {/* Latest flight found - full details from the last check */}
       {watch.lastResult?.details && (
         <section className="mt-10">
           <h2 className="text-xl font-semibold text-ink">
@@ -133,7 +133,7 @@ export default async function WatchDetailPage({ params }) {
           <p className="mt-1 mb-4 text-sm text-ink-soft">
             The cheapest matching flight from the last check
             {foundPence != null
-              ? ` — ${formatMoney(foundPence, watch.currency)}`
+              ? ` - ${formatMoney(foundPence, watch.currency)}`
               : ""}
             .
           </p>

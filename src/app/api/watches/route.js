@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/auth";
 import { validateWatchInput } from "@/lib/validation";
 
-// GET /api/watches — list the signed-in user's watches, newest first.
+// GET /api/watches - list the signed-in user's watches, newest first.
 export async function GET() {
   const user = await getOrCreateUser();
   if (!user) {
@@ -18,7 +18,7 @@ export async function GET() {
   return NextResponse.json({ watches });
 }
 
-// POST /api/watches — create a new watch for the signed-in user.
+// POST /api/watches - create a new watch for the signed-in user.
 export async function POST(request) {
   const user = await getOrCreateUser();
   if (!user) {

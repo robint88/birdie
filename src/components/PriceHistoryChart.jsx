@@ -1,6 +1,6 @@
 import { formatMoney, formatDate } from "@/lib/format";
 
-// Lightweight price-history line chart — plain inline SVG, no charting library
+// Lightweight price-history line chart - plain inline SVG, no charting library
 // (the app doesn't use one, and this keeps it dependency-free). Single series
 // (the watch's price over time) so no legend is needed; the section title names
 // it. A dashed coral line marks the user's target; any check at or below target
@@ -11,7 +11,7 @@ export default function PriceHistoryChart({ checks, maxPrice, currency = "GBP" }
   if (!checks || checks.length === 0) {
     return (
       <p className="text-sm text-ink-soft">
-        No price history yet — it builds up as Birdie checks each day.
+        No price history yet - it builds up as Birdie checks each day.
       </p>
     );
   }
@@ -138,7 +138,7 @@ export default function PriceHistoryChart({ checks, maxPrice, currency = "GBP" }
         strokeLinecap="round"
       />
 
-      {/* points — coral when at/below target (a "deal"), sky otherwise */}
+      {/* points - coral when at/below target (a "deal"), sky otherwise */}
       {points.map((p, i) => (
         <circle
           key={i}

@@ -6,11 +6,11 @@ import { isCronAuthorized } from "@/lib/cronAuth";
 // separate cron (see /api/cron/check-house-routes) so their load can never
 // delay or break user alerts. Secret-gated (see cronAuth).
 export const dynamic = "force-dynamic";
-export const maxDuration = 300; // seconds — Fluid Compute cap on Hobby (was 60)
+export const maxDuration = 300; // seconds - Fluid Compute cap on Hobby (was 60)
 
 async function handle(request) {
   // Log every invocation BEFORE auth, so "did the cron fire?" is answerable from
-  // logs alone — a 401 line still proves Vercel triggered it (vs. never firing).
+  // logs alone - a 401 line still proves Vercel triggered it (vs. never firing).
   console.log(`[cron] check-watches invoked (${request.method}) ${new Date().toISOString()}`);
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

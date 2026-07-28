@@ -17,7 +17,7 @@ const fredoka = Fredoka({
 });
 
 export const metadata = {
-  title: "Birdie — Your Eye In The Sky ✈️",
+  title: "Birdie - Your Eye In The Sky ✈️",
   description:
     "Pick a trip and a price. Birdie watches flights daily and emails you the moment they drop below your target.",
 };

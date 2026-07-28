@@ -42,7 +42,7 @@ export function validateWatchInput(body) {
   const flex = clampFlex(flexDays);
 
   // `departure` comes from a date-only string ("2026-07-28"), which parses to
-  // UTC midnight — so compare against UTC midnight today, consistent with how
+  // UTC midnight - so compare against UTC midnight today, consistent with how
   // searchWindow() does its date math. Reject only if the *whole* outbound
   // window (departureDate + flexDays) is already in the past.
   const today = new Date();
@@ -73,7 +73,7 @@ export function validateWatchInput(body) {
   // Targets are whole pounds. Strip any currency symbol, grouping commas or
   // stray whitespace first, so "£2,000" / "2,000" parse instead of erroring.
   // Then round to a whole pound so the stored value always matches what
-  // formatMoney() displays (which rounds to 0 dp) — no "£550.50 → £551" drift.
+  // formatMoney() displays (which rounds to 0 dp) - no "£550.50 → £551" drift.
   const cleaned =
     typeof maxPrice === "string"
       ? maxPrice.replace(/[£,\s]/g, "")

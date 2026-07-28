@@ -12,7 +12,7 @@ function client() {
 // Base URL for links in emails. Comes from NEXT_PUBLIC_APP_URL.
 //
 // ⚠️ NEXT_PUBLIC_* vars are inlined at BUILD time, so this value is baked in when
-// the app is built — if you change it in Vercel you must REDEPLOY for emails to
+// the app is built - if you change it in Vercel you must REDEPLOY for emails to
 // pick it up. Locally, .env should set it to http://localhost:3000.
 function appUrl() {
   const raw = process.env.NEXT_PUBLIC_APP_URL;
@@ -20,12 +20,12 @@ function appUrl() {
     return raw.trim().replace(/\/+$/, ""); // drop any trailing slash
   }
 
-  // Missing/empty — fall back LOUDLY rather than silently shipping a bad link.
+  // Missing/empty - fall back LOUDLY rather than silently shipping a bad link.
   // localhost is fine for local dev; in production use an obviously-broken host
   // so a misconfigured link is impossible to miss in testing.
   if (process.env.NODE_ENV === "production") {
     console.error(
-      "NEXT_PUBLIC_APP_URL is not set at build time — email links will be broken. " +
+      "NEXT_PUBLIC_APP_URL is not set at build time - email links will be broken. " +
         "Set it in Vercel and redeploy."
     );
     return "https://app-url-not-configured.invalid";
@@ -48,7 +48,7 @@ function emailHeader() {
 /**
  * Build the price-drop alert email. Deliberately MINIMAL: destination + price +
  * a prompt to log in. It intentionally omits airline, flight numbers, times,
- * dates and every other flight specific — those live only on the platform, to
+ * dates and every other flight specific - those live only on the platform, to
  * drive the click-through back to Birdie (and set up booking later). Keep it
  * that way: do not add flight details here.
  *
@@ -64,12 +64,12 @@ export function buildAlertEmail({ watch, pricePence }) {
   const subject = `🐦 We found ${dest} for ${price}`;
 
   const text = [
-    `Good news — we found a flight to ${dest} for ${price}, below your target.`,
+    `Good news - we found a flight to ${dest} for ${price}, below your target.`,
     ``,
-    `Log in to Birdie to see the full flight details — airline, times and dates:`,
+    `Log in to Birdie to see the full flight details - airline, times and dates:`,
     link,
     ``,
-    `— Birdie`,
+    `- Birdie`,
   ].join("\n");
 
   const html = `<!doctype html>
@@ -86,14 +86,14 @@ export function buildAlertEmail({ watch, pricePence }) {
             </h1>
             <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
               We found a flight to <strong>${dest}</strong> below your target
-              price. Log in to Birdie to see the full details — airline, times
-              and dates — and to keep watching for something even cheaper.
+              price. Log in to Birdie to see the full details - airline, times
+              and dates - and to keep watching for something even cheaper.
             </p>
             <a href="${link}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">
               See the flight on Birdie
             </a>
             <p style="margin:24px 0 0;font-size:13px;color:#8a97a8;">
-              Prices move fast — log in to see the specifics while they last.
+              Prices move fast - log in to see the specifics while they last.
             </p>
           </td></tr>
         </table>
@@ -122,17 +122,17 @@ export function buildWelcomeEmail({ name } = {}) {
   const text = [
     greeting,
     ``,
-    `Welcome to Birdie — flight price alerts without the faff.`,
+    `Welcome to Birdie - flight price alerts without the faff.`,
     ``,
     `Here's the idea: pick a destination, a rough travel date and the most you'd`,
     `happily pay. Birdie checks fares every day and emails you the moment they`,
-    `drop below your target — so you can stop refreshing tabs.`,
+    `drop below your target - so you can stop refreshing tabs.`,
     ``,
     `Set up your first watch here:`,
     link,
     ``,
     `Happy travels,`,
-    `— Birdie`,
+    `- Birdie`,
   ].join("\n");
 
   const html = `<!doctype html>
@@ -145,13 +145,13 @@ export function buildWelcomeEmail({ name } = {}) {
           <tr><td style="padding:32px;">
             <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;">Welcome aboard!</h1>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
-              ${greeting} thanks for joining Birdie — flight price alerts without
+              ${greeting} thanks for joining Birdie - flight price alerts without
               the faff.
             </p>
             <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
               Pick a destination, a rough travel date and the most you'd happily
               pay. We'll check fares every day and email you the moment they drop
-              below your target — no more refreshing tabs.
+              below your target - no more refreshing tabs.
             </p>
             <a href="${link}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">
               Create your first watch
@@ -239,14 +239,14 @@ export function buildNoFlightsEmail({ watch }) {
     `dates and flexibility. To avoid wasting searches, we've paused this watch.`,
     ``,
     `Here's what you can try:`,
-    `• Double-check your airports — maybe one is less busy than expected`,
+    `• Double-check your airports - maybe one is less busy than expected`,
     `• Widen your travel dates or flexibility window`,
     `• Look for flights at nearby airports`,
     ``,
     `When you've made changes, log in to reactivate the watch:`,
     link,
     ``,
-    `— Birdie`,
+    `- Birdie`,
   ].join("\n");
 
   const html = `<!doctype html>
@@ -269,7 +269,7 @@ export function buildNoFlightsEmail({ watch }) {
               Try these steps:
             </p>
             <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.6;color:#566579;">
-              <li>Double-check your airports — maybe one is less busy</li>
+              <li>Double-check your airports - maybe one is less busy</li>
               <li>Widen your travel dates or flexibility window</li>
               <li>Look for flights at nearby airports</li>
             </ul>

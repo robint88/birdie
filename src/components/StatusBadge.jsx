@@ -6,7 +6,7 @@ const STYLES = {
 };
 
 const PAUSE_REASON_LABELS = {
-  "no-flights": "Paused — no flights found",
+  "no-flights": "Paused - no flights found",
 };
 
 export default function StatusBadge({ status, pauseReason }) {

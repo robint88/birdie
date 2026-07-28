@@ -7,10 +7,10 @@ import { formatMoney } from "@/lib/format";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
-// Clerk user id (ADMIN_USER_ID). Everyone else — signed out, or a different
-// signed-in user — gets a 404 so the route's existence isn't revealed.
+// Clerk user id (ADMIN_USER_ID). Everyone else - signed out, or a different
+// signed-in user - gets a 404 so the route's existence isn't revealed.
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin — Birdie" };
+export const metadata = { title: "Admin - Birdie" };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WATCH_STATUSES = ["active", "paused", "alerted", "expired"];
@@ -61,7 +61,7 @@ export default async function AdminPage() {
     prisma.watch.count({ where: realWatch }),
     prisma.watch.groupBy({ by: ["status"], where: realWatch, _count: { _all: true } }),
     prisma.watch.groupBy({ by: ["departureIata", "destinationIata"], where: realWatch }),
-    // Most-watched destinations (by city name — reads clearer than IATA).
+    // Most-watched destinations (by city name - reads clearer than IATA).
     prisma.watch.groupBy({
       by: ["destinationCity"],
       where: realWatch,
@@ -93,7 +93,7 @@ export default async function AdminPage() {
     prisma.alert.count({
       where: { emailedAt: { gte: last7 }, watch: { isHouseRoute: false } },
     }),
-    // Confirmed bookings — self-reported by users, not verified. Includes optional
+    // Confirmed bookings - self-reported by users, not verified. Includes optional
     // booking reference numbers if provided.
     prisma.alert.findMany({
       where: { bookingConfirmed: true, watch: { isHouseRoute: false } },
@@ -132,8 +132,8 @@ export default async function AdminPage() {
 
         <Section title="Users">
           <Stat label="Total users" value={num(totalUsers)} />
-          <Stat label="New — last 7 days" value={num(users7)} />
-          <Stat label="New — last 30 days" value={num(users30)} />
+          <Stat label="New - last 7 days" value={num(users7)} />
+          <Stat label="New - last 30 days" value={num(users30)} />
         </Section>
 
         <Section title="Watches">
@@ -184,7 +184,7 @@ export default async function AdminPage() {
 
         <Section
           title="API call volume"
-          note="Approximate — one per price check (includes house routes, which do call the API). Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
+          note="Approximate - one per price check (includes house routes, which do call the API). Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
         >
           <Stat label="Today" value={num(checksToday)} />
           <Stat label="Last 7 days" value={num(checks7)} />
@@ -193,7 +193,7 @@ export default async function AdminPage() {
         </Section>
 
         <Section
-          title="Emails sent — last 7 days"
+          title="Emails sent - last 7 days"
           note="Split by type, not blended. Excludes the house-routes system user (house routes never alert, and welcome counts real signups only)."
         >
           <Stat
@@ -208,7 +208,7 @@ export default async function AdminPage() {
           />
         </Section>
 
-        {/* Confirmed bookings — self-reported by users */}
+        {/* Confirmed bookings - self-reported by users */}
         <section className="mt-10">
           <h2 className="text-xl font-semibold text-ink">Confirmed bookings</h2>
           <p className="mt-1 text-sm text-ink-soft">
@@ -255,7 +255,7 @@ export default async function AdminPage() {
                               {alert.bookingReference}
                             </code>
                           ) : (
-                            <span className="text-xs text-ink-soft/60">—</span>
+                            <span className="text-xs text-ink-soft/60">-</span>
                           )}
                         </td>
                       </tr>
@@ -267,7 +267,7 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        {/* Seeded house routes — visually separated from the real-demand metrics. */}
+        {/* Seeded house routes - visually separated from the real-demand metrics. */}
         <section className="mt-12">
           <div className="rounded-card border-2 border-dashed border-ink/15 bg-ink/3 p-6">
             <div className="flex flex-wrap items-center gap-3">
@@ -284,7 +284,7 @@ export default async function AdminPage() {
 
             {houseRoutes.length === 0 ? (
               <p className="mt-4 text-sm text-ink-soft">
-                None seeded yet — run scripts/seed-house-routes.mjs.
+                None seeded yet - run scripts/seed-house-routes.mjs.
               </p>
             ) : (
               <ul className="mt-4 divide-y divide-ink/5">
@@ -309,7 +309,7 @@ export default async function AdminPage() {
                       <span className="flex shrink-0 items-center gap-4">
                         <Sparkline values={chrono.map((c) => c.pricePence)} />
                         <span className="w-16 text-right text-sm font-semibold text-ink">
-                          {latest != null ? formatMoney(latest, r.currency) : "—"}
+                          {latest != null ? formatMoney(latest, r.currency) : "-"}
                         </span>
                       </span>
                     </li>
