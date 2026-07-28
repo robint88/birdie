@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import Logo from "@/components/Logo";
 import Sparkline from "@/components/Sparkline";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
@@ -77,7 +77,7 @@ export default async function AdminPage() {
         priceChecks: {
           orderBy: { checkedAt: "desc" },
           take: 7,
-          select: { pricePence: true, checkedAt: true, details: true },
+          select: { pricePence: true, checkedAt: true },
         },
       },
     }),
@@ -291,12 +291,8 @@ export default async function AdminPage() {
                 {houseRoutes.map((r) => {
                   // priceChecks come newest-first; sparkline wants chronological.
                   const chrono = [...r.priceChecks].reverse();
-                  const latestCheck = r.priceChecks[0];
                   const latest =
-                    latestCheck?.pricePence ?? r.lastResult?.price ?? null;
-                  const latestDate = latestCheck?.details?.slices?.[0]?.departingAt
-                    ? formatDate(new Date(latestCheck.details.slices[0].departingAt))
-                    : null;
+                    r.priceChecks[0]?.pricePence ?? r.lastResult?.price ?? null;
                   return (
                     <li
                       key={r.id}
@@ -312,15 +308,8 @@ export default async function AdminPage() {
                       </span>
                       <span className="flex shrink-0 items-center gap-4">
                         <Sparkline values={chrono.map((c) => c.pricePence)} />
-                        <span className="text-right text-sm text-ink">
-                          <div className="font-semibold">
-                            {latest != null ? formatMoney(latest, r.currency) : "-"}
-                          </div>
-                          {latestDate && (
-                            <div className="text-xs text-ink-soft">
-                              {latestDate}
-                            </div>
-                          )}
+                        <span className="w-16 text-right text-sm font-semibold text-ink">
+                          {latest != null ? formatMoney(latest, r.currency) : "-"}
                         </span>
                       </span>
                     </li>
