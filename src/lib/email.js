@@ -34,10 +34,13 @@ function appUrl() {
 }
 
 // Shared email header with Birdie logo. Used by all email types.
+// Note: Gmail and other email clients don't support @font-face, so the Fredoka
+// font-family declaration is included as a best-effort; clients will fall back
+// to the system fonts listed. The coral color will render consistently.
 function emailHeader() {
-  return `<tr><td style="background:linear-gradient(135deg,#3a8ad6,#2b6fb5);padding:28px 32px;text-align:center;">
+  return `<tr><td style="background:#ffffff;padding:28px 32px;text-align:center;border-bottom:1px solid #f0f0f0;">
     <a href="https://getbirdie.uk" style="text-decoration:none;display:inline-block;">
-      <span style="color:#ffffff;font-size:24px;font-weight:600;font-family:Fredoka,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:-0.5px;">🐦 Birdie</span>
+      <span style="color:#f4623f;font-size:24px;font-weight:600;font-family:Fredoka,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:-0.5px;">🐦 Birdie</span>
     </a>
   </td></tr>`;
 }
