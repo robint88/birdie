@@ -35,7 +35,6 @@ const ROUTES = [
   ["LHR", "Sydney", "SYD"], ["LHR", "Auckland", "AKL"],
 
   ["LPL", "Barcelona", "BCN"], ["LPL", "Rome", "ROM"], ["LPL", "Amsterdam", "AMS"],
-  ["LPL", "Istanbul", "IST"],
 
   ["LGW", "Barcelona", "BCN"], ["LGW", "Rome", "ROM"], ["LGW", "Amsterdam", "AMS"],
   ["LGW", "Istanbul", "IST"],
