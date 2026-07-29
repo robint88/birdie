@@ -44,6 +44,10 @@ const FAQS = [
     q: "Can I watch more than one trip?",
     a: "Yep! Set up as many watches as you like, each with its own destination, dates, and price.",
   },
+  {
+    q: "Which airlines does Birdie search?",
+    a: "We search hundreds of airlines worldwide through our flight data partner. If a specific route shows no results, that's usually because live pricing data for that route/date combination hasn't been made available to us, not something on Birdie's end.",
+  },
 ];
 
 export default function Home() {

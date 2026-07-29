@@ -56,6 +56,7 @@ export default async function AdminPage() {
     confirmedBookingsCount,
     allUsers,
     allAlerts,
+    routeAverages,
   ] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
@@ -115,6 +116,10 @@ export default async function AdminPage() {
       where: { watch: { isHouseRoute: false } },
       select: { watchId: true, emailedAt: true, watch: { select: { userId: true } } },
       orderBy: { emailedAt: "asc" },
+    }),
+    // Route averages: all routes with running average prices.
+    prisma.routeAverage.findMany({
+      orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }, { tripType: "asc" }],
     }),
   ]);
 
@@ -185,13 +190,25 @@ export default async function AdminPage() {
           Live operational metrics. Only you can see this page.
         </p>
 
-        <Section title="Users">
+        <nav className="mt-6 flex flex-wrap gap-2 border-b border-sky-100 pb-4">
+          <NavLink href="#users">Users</NavLink>
+          <NavLink href="#watches">Watches</NavLink>
+          <NavLink href="#time-to-alert">Time to Alert</NavLink>
+          <NavLink href="#destinations">Destinations</NavLink>
+          <NavLink href="#api-volume">API Volume</NavLink>
+          <NavLink href="#emails">Emails</NavLink>
+          <NavLink href="#bookings">Bookings</NavLink>
+          <NavLink href="#house-routes">House Routes</NavLink>
+          <NavLink href="#route-averages">Route Averages</NavLink>
+        </nav>
+
+        <Section title="Users" id="users">
           <Stat label="Total users" value={num(totalUsers)} />
           <Stat label="New - last 7 days" value={num(users7)} />
           <Stat label="New - last 30 days" value={num(users30)} />
         </Section>
 
-        <Section title="Watches">
+        <Section title="Watches" id="watches">
           <Stat label="Total watches" value={num(totalWatches)} />
           <Stat label="Active" value={num(statusCounts.active)} />
           <Stat label="Paused" value={num(statusCounts.paused)} />
@@ -206,6 +223,7 @@ export default async function AdminPage() {
 
         <Section
           title="Time to first alert"
+          id="time-to-alert"
           note="How long users waited for their first alert after signing up. Mutually exclusive buckets."
         >
           <Stat
@@ -240,7 +258,7 @@ export default async function AdminPage() {
           />
         </Section>
 
-        <section className="mt-10">
+        <section id="destinations" className="mt-10">
           <h2 className="text-xl font-semibold text-ink">
             Most popular destinations
           </h2>
@@ -275,6 +293,7 @@ export default async function AdminPage() {
 
         <Section
           title="API call volume"
+          id="api-volume"
           note="Approximate - one per price check (includes house routes, which do call the API). Return-trip watches make several Duffel calls per check, so real usage is somewhat higher."
         >
           <Stat label="Today" value={num(checksToday)} />
@@ -285,6 +304,7 @@ export default async function AdminPage() {
 
         <Section
           title="Emails sent - last 7 days"
+          id="emails"
           note="Split by type, not blended. Excludes the house-routes system user (house routes never alert, and welcome counts real signups only)."
         >
           <Stat
@@ -300,7 +320,7 @@ export default async function AdminPage() {
         </Section>
 
         {/* Confirmed bookings - self-reported by users */}
-        <section className="mt-10">
+        <section id="bookings" className="mt-10">
           <h2 className="text-xl font-semibold text-ink">Confirmed bookings</h2>
           <p className="mt-1 text-sm text-ink-soft">
             Self-reported bookings (users confirmed they booked). Not verified or
@@ -359,7 +379,7 @@ export default async function AdminPage() {
         </section>
 
         {/* Seeded house routes - visually separated from the real-demand metrics. */}
-        <section className="mt-12">
+        <section id="house-routes" className="mt-12">
           <div className="rounded-card border-2 border-dashed border-ink/15 bg-ink/3 p-6">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-xl font-semibold text-ink">House routes</h2>
@@ -410,14 +430,71 @@ export default async function AdminPage() {
             )}
           </div>
         </section>
+
+        {/* Route averages - running averages across all searches */}
+        <section id="route-averages" className="mt-12">
+          <h2 className="text-xl font-semibold text-ink">Route averages</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Running average price by route and trip type, across all searches (user watches + house routes).
+          </p>
+          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+            {routeAverages.length === 0 ? (
+              <p className="text-sm text-ink-soft">
+                No route data yet - averages will populate as price checks run.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-sky-50">
+                    <tr>
+                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Route</th>
+                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Trip Type</th>
+                      <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Avg Price</th>
+                      <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Data Points</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-sky-50">
+                    {routeAverages.map((route) => (
+                      <tr key={`${route.departureIata}-${route.destinationIata}-${route.tripType}`}>
+                        <td className="py-2 px-2 text-ink font-medium">
+                          {route.departureIata} → {route.destinationIata}
+                        </td>
+                        <td className="py-2 px-2 text-ink">
+                          {route.tripType === "return" ? "Round-trip" : "One-way"}
+                        </td>
+                        <td className="py-2 px-2 text-right text-ink font-semibold">
+                          {formatMoney(route.averagePricePence, "GBP")}
+                        </td>
+                        <td className="py-2 px-2 text-right text-ink-soft">
+                          {num(route.count)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );
 }
 
-function Section({ title, note, children }) {
+function NavLink({ href, children }) {
   return (
-    <section className="mt-10">
+    <a
+      href={href}
+      className="text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+    >
+      {children}
+    </a>
+  );
+}
+
+function Section({ title, note, id, children }) {
+  return (
+    <section id={id} className="mt-10">
       <h2 className="text-xl font-semibold text-ink">{title}</h2>
       {note && <p className="mt-1 max-w-2xl text-sm text-ink-soft">{note}</p>}
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
