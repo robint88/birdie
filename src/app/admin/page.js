@@ -482,10 +482,19 @@ export default async function AdminPage() {
 }
 
 function NavLink({ href, children }) {
+  // Alternate between green-pale and coral-pale backgrounds for visual variety
+  const sections = ["users", "watches", "time-to-alert", "destinations", "api-volume", "emails", "bookings", "house-routes", "route-averages"];
+  const index = sections.findIndex(s => href.includes(s));
+  const isGreen = index % 2 === 0;
+
   return (
     <a
       href={href}
-      className="text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+        isGreen
+          ? "bg-green-pale text-green-pastel hover:bg-green-pastel hover:text-white"
+          : "bg-coral-pale text-coral-dark hover:bg-coral-dark hover:text-white"
+      }`}
     >
       {children}
     </a>
