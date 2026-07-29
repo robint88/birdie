@@ -81,3 +81,20 @@ model Alert {
 
   @@index([watchId])
 }
+
+// Running average price by route and trip type, across all searches (user watches
+// + house routes). Updated every time a PriceCheck is created. Enables route-level
+// price trend analysis and market understanding, purely aggregate (never
+// attributed to individual users).
+model RouteAverage {
+  id                String   @id @default(cuid())
+  departureIata     String
+  destinationIata   String
+  tripType          String   @default("one-way") // "one-way" | "return"
+  averagePricePence Int      // running average price in pence
+  count             Int      // number of PriceChecks that fed into this average
+  updatedAt         DateTime @updatedAt
+
+  @@unique([departureIata, destinationIata, tripType])
+  @@index([departureIata, destinationIata])
+}

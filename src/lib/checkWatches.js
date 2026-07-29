@@ -37,6 +37,53 @@ function toPence(majorUnits) {
   return Math.round(majorUnits * 100);
 }
 
+// Update the running average price for a route (keyed by departure, destination,
+// and trip type). Called every time a PriceCheck is created, from both user
+// watches and house routes. Purely aggregate — never attributed to individuals.
+async function updateRouteAverage(watch, pricePence) {
+  const tripType = watch.tripDurationDays ? "return" : "one-way";
+
+  const existing = await prisma.routeAverage.findUnique({
+    where: {
+      departureIata_destinationIata_tripType: {
+        departureIata: watch.departureIata,
+        destinationIata: watch.destinationIata,
+        tripType,
+      },
+    },
+  });
+
+  if (existing) {
+    const newCount = existing.count + 1;
+    const newAverage = Math.round(
+      (existing.averagePricePence * existing.count + pricePence) / newCount
+    );
+    await prisma.routeAverage.update({
+      where: {
+        departureIata_destinationIata_tripType: {
+          departureIata: watch.departureIata,
+          destinationIata: watch.destinationIata,
+          tripType,
+        },
+      },
+      data: {
+        averagePricePence: newAverage,
+        count: newCount,
+      },
+    });
+  } else {
+    await prisma.routeAverage.create({
+      data: {
+        departureIata: watch.departureIata,
+        destinationIata: watch.destinationIata,
+        tripType,
+        averagePricePence: pricePence,
+        count: 1,
+      },
+    });
+  }
+}
+
 // Check a single active watch: search the range, always record lastChecked /
 // lastResult, and alert (email + Alert row + status) when a fare beats target.
 // Never throws - returns a per-watch outcome so one bad watch can't halt the run.
@@ -138,6 +185,10 @@ async function checkOne(watch, signal) {
         details: result.details ?? null,
       },
     });
+
+    // Update the route-level running average (shared across all searches,
+    // from both user watches and house routes).
+    await updateRouteAverage(watch, pricePence);
 
     // House routes are log-only: always record the price above, but never
     // alert/email (there's no user to notify) - so they never "match".
