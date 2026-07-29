@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import Logo from "@/components/Logo";
 import Sparkline from "@/components/Sparkline";
 import { formatMoney } from "@/lib/format";
+import RouteAveragesTable from "@/components/RouteAveragesTable";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
@@ -443,36 +444,7 @@ export default async function AdminPage() {
                 No route data yet - averages will populate as price checks run.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="border-b border-sky-50">
-                    <tr>
-                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Route</th>
-                      <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Trip Type</th>
-                      <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Avg Price</th>
-                      <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">Data Points</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-sky-50">
-                    {routeAverages.map((route) => (
-                      <tr key={`${route.departureIata}-${route.destinationIata}-${route.tripType}`}>
-                        <td className="py-2 px-2 text-ink font-medium">
-                          {route.departureIata} → {route.destinationIata}
-                        </td>
-                        <td className="py-2 px-2 text-ink">
-                          {route.tripType === "return" ? "Round-trip" : "One-way"}
-                        </td>
-                        <td className="py-2 px-2 text-right text-ink font-semibold">
-                          {formatMoney(route.averagePricePence, "GBP")}
-                        </td>
-                        <td className="py-2 px-2 text-right text-ink-soft">
-                          {num(route.count)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <RouteAveragesTable routeAverages={routeAverages} />
             )}
           </div>
         </section>
