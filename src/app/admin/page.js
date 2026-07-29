@@ -54,8 +54,6 @@ export default async function AdminPage() {
     alertEmails7,
     confirmedBookings,
     confirmedBookingsCount,
-    allUsers,
-    allAlerts,
   ] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
@@ -106,16 +104,6 @@ export default async function AdminPage() {
     prisma.alert.count({
       where: { bookingConfirmed: true, watch: { isHouseRoute: false } },
     }),
-    // Time to first alert: fetch all real users and their earliest alert (if any).
-    prisma.user.findMany({
-      where: realUser,
-      select: { id: true, createdAt: true },
-    }),
-    prisma.alert.findMany({
-      where: { watch: { isHouseRoute: false } },
-      select: { watchId: true, emailedAt: true, watch: { select: { userId: true } } },
-      orderBy: { emailedAt: "asc" },
-    }),
   ]);
 
   // Normalise status counts so every status shows, even at zero.
@@ -124,50 +112,6 @@ export default async function AdminPage() {
     statusCounts[row.status] = row._count._all;
   }
   const uniqueRoutes = routeGroups.length;
-
-  // Time to first alert: group alerts by user, find earliest per user, bucket by time elapsed.
-  const alertsByUser = {};
-  for (const alert of allAlerts) {
-    const userId = alert.watch.userId;
-    if (!alertsByUser[userId]) {
-      alertsByUser[userId] = alert.emailedAt;
-    }
-  }
-
-  const timeBuckets = {
-    within24h: 0,
-    day1to3: 0,
-    day3to7: 0,
-    day7to30: 0,
-    over30d: 0,
-    noAlert: 0,
-  };
-
-  const HOUR_MS = 60 * 60 * 1000;
-  const DAY_MS = 24 * HOUR_MS;
-
-  for (const user of allUsers) {
-    if (!alertsByUser[user.id]) {
-      timeBuckets.noAlert += 1;
-      continue;
-    }
-
-    const firstAlertTime = new Date(alertsByUser[user.id]).getTime();
-    const signupTime = new Date(user.createdAt).getTime();
-    const elapsedMs = firstAlertTime - signupTime;
-
-    if (elapsedMs <= 24 * HOUR_MS) {
-      timeBuckets.within24h += 1;
-    } else if (elapsedMs <= 3 * DAY_MS) {
-      timeBuckets.day1to3 += 1;
-    } else if (elapsedMs <= 7 * DAY_MS) {
-      timeBuckets.day3to7 += 1;
-    } else if (elapsedMs <= 30 * DAY_MS) {
-      timeBuckets.day7to30 += 1;
-    } else {
-      timeBuckets.over30d += 1;
-    }
-  }
 
   return (
     <main className="bg-sky-wash min-h-dvh">
@@ -202,42 +146,6 @@ export default async function AdminPage() {
             label="Unique routes tracked"
             value={num(uniqueRoutes)}
             hint="Distinct departure → destination pairs"
-          />
-        </Section>
-
-        <Section
-          title="Time to first alert"
-          note="How long users waited for their first alert after signing up. Mutually exclusive buckets."
-        >
-          <Stat
-            label="Within 24 hours"
-            value={num(timeBuckets.within24h)}
-            hint="Same-day conversion"
-          />
-          <Stat
-            label="1-3 days"
-            value={num(timeBuckets.day1to3)}
-            hint="Early engagers"
-          />
-          <Stat
-            label="3-7 days"
-            value={num(timeBuckets.day3to7)}
-            hint="First week"
-          />
-          <Stat
-            label="7-30 days"
-            value={num(timeBuckets.day7to30)}
-            hint="First month"
-          />
-          <Stat
-            label="30+ days"
-            value={num(timeBuckets.over30d)}
-            hint="Patient (or inactive)"
-          />
-          <Stat
-            label="No alert yet"
-            value={num(timeBuckets.noAlert)}
-            hint="Still waiting or bounced"
           />
         </Section>
 
