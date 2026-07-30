@@ -38,6 +38,19 @@ export default async function WatchDetailPage({ params }) {
 
   if (!watch) notFound();
 
+  // Mark all alerts for this watch as read when user visits the detail page
+  if (watch.alerts.length > 0) {
+    await prisma.alert.updateMany({
+      where: {
+        watchId: watch.id,
+        isRead: false,
+      },
+      data: {
+        isRead: true,
+      },
+    });
+  }
+
   // lastResult.price and alert.price are both stored in pence, like maxPrice.
   const foundPence = watch.lastResult?.price ?? null;
   // Reflect expiry immediately, even before the cron flips the DB status.

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   SignedIn,
   SignedOut,
@@ -12,6 +15,29 @@ import Button from "@/components/ui/Button";
 // sign in / get started when logged out; dashboard + new-watch links + avatar
 // when logged in.
 export default function Nav() {
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchUnreadCount() {
+      try {
+        const res = await fetch("/api/alerts/unread-count");
+        if (res.ok) {
+          const data = await res.json();
+          setUnreadCount(data.count);
+        }
+      } catch (error) {
+        console.error("Failed to fetch unread alert count:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchUnreadCount();
+  }, []);
+
+  const displayCount = unreadCount > 9 ? "9+" : unreadCount;
+
   return (
     <header className="w-full">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -30,9 +56,16 @@ export default function Nav() {
             </SignUpButton>
           </SignedOut>
           <SignedIn>
-            <Button href="/dashboard" variant="ghost" size="md">
-              Dashboard
-            </Button>
+            <div className="relative">
+              <Button href="/dashboard" variant="ghost" size="md">
+                Dashboard
+              </Button>
+              {unreadCount > 0 && (
+                <div className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-coral text-xs font-bold text-white shadow-md">
+                  {displayCount}
+                </div>
+              )}
+            </div>
             {/* New watch: full label on wider screens, compact "+" on mobile so
                 the nav doesn't overflow. */}
             <Button href="/dashboard/new" size="md" aria-label="New watch">

@@ -74,6 +74,7 @@ model Alert {
   price               Int
   flightDate          DateTime
   rawResult           Json?
+  isRead              Boolean  @default(false)
   bookingConfirmed    Boolean? // null = not answered yet, true/false = answered
   bookingReference    String?  // optional booking confirmation number
   bookingConfirmedAt  DateTime? // when user answered
