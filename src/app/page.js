@@ -6,46 +6,42 @@ import { BirdieHero } from "@/components/birdie-hero";
 const STEPS = [
   {
     title: "Tell Birdie your trip",
-    body: "Where from, where to, roughly when - with a few flexible days either side - and the most you'd happily pay.",
+    body: "Where from, where to, roughly when, and the top price you're willing to pay. Give us the goods, we'll take it from there.",
   },
   {
-    title: "Birdie watches, daily",
-    body: "Every day we sweep the whole date range for the cheapest fare so you don't have to keep refreshing tabs.",
+    title: "Birdie does the boring bit",
+    body: "Every single day, we check the cheapest flight prices for your dates so you don't have to keep refreshing tabs like it's a part-time job.",
   },
   {
     title: "You get the nudge",
-    body: "The moment a fare slips under your target, a friendly email lands with the dates and price. That's it.",
+    body: "The second a price drops under your number, we'll email you. No faff, no fine print, just the dates and the price.",
   },
 ];
 
 const FAQS = [
   {
-    q: "Is this free?",
-    a: "Yes. Right now Birdie's completely free to use while we're getting started. No card needed. There's a \"buy me a coffee\" link in the footer if you ever fancy chipping in, but Birdie is free at this moment in time.",
+    q: "Is Birdie free?",
+    a: "Yes, while we're just getting started. No card, no catch.",
   },
   {
     q: "Do I have to book through Birdie?",
-    a: "Not at all. We'll email you the destination and price - you're free to book wherever you like. (Booking through Birdie directly is coming soon.)",
+    a: "Nope. We'll email you the destination and price, and you're free to book wherever you fancy. (In-app booking's on its way, so watch this space.)",
   },
   {
-    q: "How is this different from just checking Google Flights myself?",
-    a: "You'd have to remember to check, every day, for weeks. Birdie does that bit for you. Just set your price once, then forget about it until we email you.",
+    q: "Why not just check Google Flights myself?",
+    a: "You could, if you enjoy checking the same search every day for weeks. Birdie's a flight price alert built for people who don't. Set your price once, forget about it, we'll shout when it's time.",
   },
   {
     q: "Isn't this just another deals newsletter?",
-    a: "Not really - those send you whatever's cheap that week, wherever it happens to be going. Birdie only ever watches the exact trip you asked for.",
+    a: "Not quite. Those blast you with whatever's cheap that week, wherever it's going. Birdie only ever watches the exact cheap flights you actually asked for, on the dates you actually want to go.",
   },
   {
-    q: "Will I get spammed?",
-    a: "No. One alert per watch, only when the price is actually right. No daily digests, no \"deals you might like.\"",
+    q: "Will you spam me?",
+    a: "Never. We'll only ever email you when there's something worth saying, whether that's a genuine price match or a quick fortnightly nudge on how your watch is getting on. No daily digests, no 'deals you might like' nonsense.",
   },
   {
     q: "Can I watch more than one trip?",
-    a: "Yep! Set up as many watches as you like, each with its own destination, dates, and price.",
-  },
-  {
-    q: "Which airlines does Birdie search?",
-    a: "We search hundreds of airlines worldwide through our flight data partner. If a specific route shows no results, that's usually because live pricing data for that route/date combination hasn't been made available to us, not something on Birdie's end.",
+    a: "Go for it.",
   },
 ];
 
