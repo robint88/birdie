@@ -93,14 +93,14 @@ export function BirdieHero() {
       </svg>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-10 hidden text-coral sm:block"
+        className="pointer-events-none absolute left-0 top-0 z-10 text-coral"
         style={{
           offsetPath:
             "path('M-20 120 C 200 20, 420 20, 620 90 S 1020 150, 1240 40')",
           animation: "birdie-glide 14s ease-in-out infinite",
         }}
       >
-        <PaperPlane className="h-6 w-6 -rotate-12" />
+        <PaperPlane className="h-4 w-4 sm:h-6 sm:w-6 -rotate-12" />
       </div>
 
       {/* Real Nav overlaid on hero top band */}
