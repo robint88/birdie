@@ -25,10 +25,10 @@ export default function WatchCard({ watch }) {
     >
       <div>
         {/* Route on its own line so long place names get the full width. */}
-        <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink-soft">
+        <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground">
           <span className="truncate">{watch.departureCity}</span>
           <PaperPlane className="h-4 w-4 shrink-0" />
-          <span className="truncate font-semibold text-ink">
+          <span className="truncate font-semibold text-foreground">
             {watch.destinationCity}
           </span>
         </div>
@@ -36,7 +36,7 @@ export default function WatchCard({ watch }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusBadge status={status} pauseReason={watch.pauseReason} />
           {watch.tripDurationDays != null && (
-            <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+            <span className="rounded-full bg-sky/20 px-2 py-0.5 text-[11px] font-semibold text-sky">
               Return
             </span>
           )}
@@ -45,21 +45,21 @@ export default function WatchCard({ watch }) {
 
       <div className="mt-5 flex items-end justify-between">
         <div>
-          <p className="text-xs uppercase tracking-wide text-ink-soft">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">
             Target price
           </p>
-          <p className="text-2xl font-bold text-ink">
+          <p className="text-2xl font-bold text-foreground">
             {formatMoney(watch.maxPrice, watch.currency)}
           </p>
         </div>
         {foundPence != null && (
           <div className="text-right">
-            <p className="text-xs uppercase tracking-wide text-ink-soft">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Cheapest seen
             </p>
             <p
               className={`text-lg font-semibold ${
-                foundPence <= watch.maxPrice ? "text-coral-dark" : "text-ink"
+                foundPence <= watch.maxPrice ? "text-coral" : "text-foreground"
               }`}
             >
               {formatMoney(foundPence, watch.currency)}
@@ -71,7 +71,7 @@ export default function WatchCard({ watch }) {
       {/* Key flight details from the last result (airline + times). */}
       <FlightSummary details={details} />
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-sky-50 pt-4 text-xs text-ink-soft">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
         <span className="min-w-0">
           {formatDate(watch.departureDate)} · ±{watch.flexDays}d
           {watch.tripDurationDays != null && (

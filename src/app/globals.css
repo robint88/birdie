@@ -1,38 +1,42 @@
 @import "tailwindcss";
 
 /*
-  Birdie design tokens — "open sky, not spreadsheet."
-  Sky blues + warm cream background + a coral accent.
-  Tailwind v4: tokens declared here are available as utilities,
-  e.g. bg-sky-500, text-coral, rounded-card, shadow-soft.
+  Birdie design tokens v0 — oklch-based palette.
+  Cream, sky blue, coral, ocean, land, with custom animations.
+  Tailwind v4: tokens declared here are available as utilities.
 */
 @theme {
-  --color-cream: #fdfbf7;
-  --color-cream-deep: #f6f1e7;
-
-  --color-sky-50: #f0f7ff;
-  --color-sky-100: #dcecfb;
-  --color-sky-200: #bcdcf7;
-  --color-sky-300: #8ec5f0;
-  --color-sky-400: #5aa7e6;
-  --color-sky-500: #3a8ad6;
-  --color-sky-600: #2b6fb5;
-  --color-sky-700: #255a91;
-
-  --color-coral: #ff7a5c;
-  --color-coral-dark: #f4623f;
-  --color-coral-pale: #ffe4d6;
-  --color-sunny: #ffd166;
-  --color-pink-soft: #f8b4c4;
-  --color-green-pastel: #7fc9a3;
-  --color-green-pale: #e8f5ef;
-  --color-blue-pale: #f0f7ff;
+  --color-background: oklch(0.976 0.018 85);
+  --color-foreground: oklch(0.29 0.045 245);
+  --color-card: oklch(0.995 0.008 90);
+  --color-card-foreground: oklch(0.29 0.045 245);
+  --color-popover: oklch(0.995 0.008 90);
+  --color-popover-foreground: oklch(0.29 0.045 245);
+  --color-primary: oklch(0.7 0.13 235);
+  --color-primary-foreground: oklch(0.99 0.01 235);
+  --color-secondary: oklch(0.94 0.03 85);
+  --color-secondary-foreground: oklch(0.32 0.05 245);
+  --color-muted: oklch(0.945 0.02 85);
+  --color-muted-foreground: oklch(0.55 0.03 245);
+  --color-accent: oklch(0.72 0.15 30);
+  --color-accent-foreground: oklch(0.99 0.01 30);
+  --color-coral: oklch(0.72 0.15 30);
+  --color-coral-foreground: oklch(0.99 0.01 30);
+  --color-sky: oklch(0.7 0.13 235);
+  --color-cream: oklch(0.976 0.018 85);
+  --color-land: oklch(0.68 0.14 150);
+  --color-ocean: oklch(0.62 0.13 235);
+  --color-destructive: oklch(0.68 0.16 27.325);
+  --color-border: oklch(0.89 0.025 85);
+  --color-input: oklch(0.89 0.025 85);
+  --color-ring: oklch(0.7 0.13 235);
 
   --color-ink: #1f2d3d;
   --color-ink-soft: #566579;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
+  --font-display: var(--font-fredoka), serif;
 
   --radius-card: 1.25rem;
 
@@ -45,15 +49,10 @@ html {
 }
 
 body {
-  background-color: var(--color-cream);
-  color: var(--color-ink);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
-}
-
-/* Pastel green color for h2 headings */
-h2 {
-  color: var(--color-green-pastel);
 }
 
 /* Soft sky gradient used behind hero / auth screens */
@@ -61,88 +60,173 @@ h2 {
   background:
     radial-gradient(
       120% 80% at 50% -10%,
-      var(--color-sky-100) 0%,
-      var(--color-cream) 55%
+      oklch(0.7 0.13 235 / 0.12) 0%,
+      var(--color-background) 55%
     );
+}
+
+/* --- Birdie whimsy --- */
+@keyframes birdie-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-1.5deg);
+  }
 }
 
 @keyframes birdie-float {
   0%,
   100% {
-    transform: translateY(0) rotate(-4deg);
+    transform: translateY(0) rotate(var(--tw-rotate, 0));
   }
   50% {
-    transform: translateY(-10px) rotate(2deg);
+    transform: translateY(-10px) rotate(var(--tw-rotate, 0));
   }
 }
 
-.animate-float {
-  animation: birdie-float 5s ease-in-out infinite;
-}
-
-/* Slow horizontal drift for clouds. Small amplitude so nothing overflows. */
 @keyframes birdie-drift {
-  from {
-    transform: translateX(-10px);
+  0% {
+    transform: translateX(0);
   }
-  to {
-    transform: translateX(10px);
+  100% {
+    transform: translateX(40px);
   }
 }
 
-.animate-drift {
-  animation: birdie-drift 9s ease-in-out infinite alternate;
-}
-
-/* Gentle vertical bob for floating price tags. */
-@keyframes birdie-bob {
+@keyframes birdie-twinkle {
   0%,
   100% {
-    transform: translateY(0);
+    opacity: 0.25;
+    transform: scale(0.7);
   }
   50% {
-    transform: translateY(-8px);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-.animate-bob {
-  animation: birdie-bob 4.5s ease-in-out infinite;
-}
-
-/* Cheeky little wiggle for the bird emoji. */
 @keyframes birdie-wiggle {
   0%,
   100% {
     transform: rotate(0deg);
   }
-  20% {
-    transform: rotate(-14deg);
-  }
-  60% {
+  25% {
     transform: rotate(12deg);
   }
+  75% {
+    transform: rotate(-12deg);
+  }
 }
 
-.animate-wiggle {
-  display: inline-block;
-  transform-origin: 70% 70%;
-  animation: birdie-wiggle 2.8s ease-in-out infinite;
-}
-
-/* Marching dashes along the flight path, so the plane looks like it's moving. */
 @keyframes birdie-dash {
   to {
     stroke-dashoffset: -160;
   }
 }
 
+@keyframes birdie-glide {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes birdie-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes birdie-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-birdie-bob {
+  animation: birdie-bob 5s ease-in-out infinite;
+}
+.animate-birdie-float {
+  animation: birdie-float 4.5s ease-in-out infinite;
+}
+.animate-birdie-float-slow {
+  animation: birdie-float 6.5s ease-in-out infinite;
+}
+.animate-birdie-drift {
+  animation: birdie-drift 9s ease-in-out infinite alternate;
+}
+.animate-birdie-twinkle {
+  animation: birdie-twinkle 3s ease-in-out infinite;
+}
+.animate-birdie-wiggle {
+  animation: birdie-wiggle 2.5s ease-in-out infinite;
+}
+.animate-birdie-dash {
+  animation: birdie-dash 8s linear infinite;
+}
+.animate-birdie-spin-slow {
+  animation: birdie-spin 24s linear infinite;
+}
+.animate-birdie-orbit {
+  animation: birdie-spin 18s linear infinite;
+}
+.animate-birdie-orbit-slow {
+  animation: birdie-spin 28s linear infinite;
+}
+.animate-birdie-orbit-rev {
+  animation: birdie-spin-rev 22s linear infinite;
+}
+/* keep orbiting icons upright by counter-rotating them */
+.animate-birdie-orbit-icon {
+  animation: birdie-spin-rev 18s linear infinite;
+}
+.animate-birdie-orbit-slow-icon {
+  animation: birdie-spin-rev 28s linear infinite;
+}
+.animate-birdie-orbit-rev-icon {
+  animation: birdie-spin 22s linear infinite;
+}
+
+/* Backward compatibility: old class names */
+.animate-float {
+  animation: birdie-float 4.5s ease-in-out infinite;
+}
+.animate-drift {
+  animation: birdie-drift 9s ease-in-out infinite alternate;
+}
+.animate-bob {
+  animation: birdie-bob 4.5s ease-in-out infinite;
+}
+.animate-wiggle {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: birdie-wiggle 2.5s ease-in-out infinite;
+}
 .flight-dash {
   stroke-dasharray: 6 12;
-  animation: birdie-dash 5s linear infinite;
+  animation: birdie-dash 8s linear infinite;
 }
 
 /* Respect users who prefer less motion — keep it calm for them. */
 @media (prefers-reduced-motion: reduce) {
+  .animate-birdie-bob,
+  .animate-birdie-float,
+  .animate-birdie-float-slow,
+  .animate-birdie-drift,
+  .animate-birdie-twinkle,
+  .animate-birdie-wiggle,
+  .animate-birdie-dash,
+  .animate-birdie-spin-slow,
+  .animate-birdie-orbit,
+  .animate-birdie-orbit-slow,
+  .animate-birdie-orbit-rev,
+  .animate-birdie-orbit-icon,
+  .animate-birdie-orbit-slow-icon,
+  .animate-birdie-orbit-rev-icon,
   .animate-float,
   .animate-drift,
   .animate-bob,

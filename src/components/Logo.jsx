@@ -30,7 +30,7 @@ export default function Logo({ floating = false, href = "/" }) {
           floating ? "animate-float" : ""
         }`}
       />
-      <span className="text-xl font-semibold tracking-tight" style={{ fontFamily: "var(--font-fredoka-one)", color: "var(--color-coral)" }}>
+      <span className="text-xl font-semibold tracking-tight font-display" style={{ color: "var(--color-coral)" }}>
         Birdie
       </span>
     </Link>

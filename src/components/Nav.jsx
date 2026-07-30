@@ -19,12 +19,14 @@ export default function Nav() {
         <div className="flex items-center gap-2 sm:gap-3">
           <SignedOut>
             <SignInButton mode="modal">
-              <button className="text-sm font-semibold text-ink-soft hover:text-ink">
+              <button className="text-sm font-semibold text-muted-foreground hover:text-foreground">
                 Sign in
               </button>
             </SignInButton>
             <SignUpButton mode="modal">
-              <Button size="md">Get started</Button>
+              <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-sm bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
+                Get started
+              </button>
             </SignUpButton>
           </SignedOut>
           <SignedIn>

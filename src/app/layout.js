@@ -1,18 +1,19 @@
-import { Inter, Fredoka } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const inter = Inter({
+const fredoka = Fredoka({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-fredoka",
+  weight: "600",
   display: "swap",
 });
 
-const fredoka = Fredoka({
+const nunito = Nunito({
   subsets: ["latin"],
-  variable: "--font-fredoka-one",
-  weight: "600",
+  variable: "--font-nunito",
+  weight: ["400", "600"],
   display: "swap",
 });
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }) {
       signInFallbackRedirectUrl="/dashboard"
       signUpFallbackRedirectUrl="/dashboard"
     >
-      <html lang="en" className={`${inter.variable} ${fredoka.variable}`}>
+      <html lang="en" className={`${fredoka.variable} ${nunito.variable}`}>
         <body className="font-sans antialiased">
           {children}
           <Analytics />

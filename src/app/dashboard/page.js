@@ -30,10 +30,10 @@ export default async function DashboardPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
             Your watches
           </h1>
-          <p className="mt-1 text-ink-soft">
+          <p className="mt-1 text-muted-foreground">
             {watches.length === 0
               ? "Set a trip and a price, and we'll do the watching."
               : activeCount > 0
@@ -63,14 +63,14 @@ export default async function DashboardPage() {
 
 function EmptyState() {
   return (
-    <div className="mt-10 flex flex-col items-center rounded-card border border-dashed border-sky-200 bg-white/60 px-6 py-20 text-center">
-      <div className="relative mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-sky-100">
-        <PaperPlane className="animate-float h-12 w-12" />
+    <div className="mt-10 flex flex-col items-center rounded-card border border-dashed border-border bg-card/60 px-6 py-20 text-center">
+      <div className="relative mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-sky/20">
+        <PaperPlane className="animate-birdie-float h-12 w-12 text-coral" />
       </div>
-      <h2 className="text-xl font-semibold text-ink">
+      <h2 className="font-display text-xl font-semibold text-foreground">
         No trips being watched yet
       </h2>
-      <p className="mt-2 max-w-sm text-ink-soft">
+      <p className="mt-2 max-w-sm text-muted-foreground">
         Where do you want to go? Tell Birdie the where, when and how much, and
         we'll email you when the price is right.
       </p>

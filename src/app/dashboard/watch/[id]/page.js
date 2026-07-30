@@ -127,10 +127,10 @@ export default async function WatchDetailPage({ params }) {
       {/* Latest flight found - full details from the last check */}
       {watch.lastResult?.details && (
         <section className="mt-10">
-          <h2 className="text-xl font-semibold text-ink">
+          <h2 className="font-display text-xl font-semibold text-foreground">
             Latest flight found
           </h2>
-          <p className="mt-1 mb-4 text-sm text-ink-soft">
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
             The cheapest matching flight from the last check
             {foundPence != null
               ? ` - ${formatMoney(foundPence, watch.currency)}`
@@ -145,8 +145,8 @@ export default async function WatchDetailPage({ params }) {
 
       {/* Price history */}
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-ink">Price history</h2>
-        <p className="mt-1 mb-4 text-sm text-ink-soft">
+        <h2 className="font-display text-xl font-semibold text-foreground">Price history</h2>
+        <p className="mt-1 mb-4 text-sm text-muted-foreground">
           The cheapest fare Birdie found on each daily check.
         </p>
         <Card className="p-5">
@@ -159,7 +159,7 @@ export default async function WatchDetailPage({ params }) {
       </section>
 
       {/* Alert history */}
-      <h2 className="mt-10 text-xl font-semibold text-ink">Alert history</h2>
+      <h2 className="font-display mt-10 text-xl font-semibold text-foreground">Alert history</h2>
       {watch.alerts.length === 0 ? (
         <p className="mt-3 text-ink-soft">
           No alerts yet. When a fare drops below{" "}
