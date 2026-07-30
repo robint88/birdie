@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import Sparkline from "@/components/Sparkline";
 import { formatMoney } from "@/lib/format";
 import RouteAveragesTable from "@/components/RouteAveragesTable";
+import CollapsibleSection from "@/components/CollapsibleSection";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
@@ -380,15 +381,14 @@ export default async function AdminPage() {
         </section>
 
         {/* Seeded house routes - visually separated from the real-demand metrics. */}
-        <section id="house-routes" className="mt-12">
+        <CollapsibleSection id="house-routes" title="House routes" className="mt-12">
           <div className="rounded-card border-2 border-dashed border-ink/15 bg-ink/3 p-6">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl font-semibold text-ink">House routes</h2>
               <span className="rounded-full bg-ink/10 px-3 py-1 text-xs font-semibold text-ink-soft">
                 Seeded · not user demand
               </span>
             </div>
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Internal routes tracked daily for price history/content. Excluded
               from every user-metric above. {houseRoutes.length} route
               {houseRoutes.length === 1 ? "" : "s"}.
@@ -430,12 +430,11 @@ export default async function AdminPage() {
               </ul>
             )}
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* Route averages - running averages across all searches */}
-        <section id="route-averages" className="mt-12">
-          <h2 className="text-xl font-semibold text-ink">Route averages</h2>
-          <p className="mt-1 text-sm text-ink-soft">
+        <CollapsibleSection id="route-averages" title="Route averages" className="mt-12">
+          <p className="text-sm text-ink-soft">
             Running average price by route and trip type, across all searches (user watches + house routes).
           </p>
           <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
@@ -447,7 +446,7 @@ export default async function AdminPage() {
               <RouteAveragesTable routeAverages={routeAverages} />
             )}
           </div>
-        </section>
+        </CollapsibleSection>
       </div>
     </main>
   );
