@@ -13,6 +13,7 @@ const variants = {
     "bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
   ghost: "text-foreground hover:bg-accent/10",
   danger: "bg-destructive text-foreground hover:bg-destructive/90",
+  success: "bg-land text-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
 };
 
 // Renders an <a> (via next/link) when `href` is provided, otherwise a <button>.

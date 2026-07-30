@@ -58,17 +58,17 @@ export default function WatchActions({ watch, status = watch.status }) {
         {/* Expired watches can't be checked anymore, so only offer Delete. */}
         {status !== "expired" &&
           (status === "paused" ? (
-            <Button variant="sky" onClick={() => act("resume")} disabled={busy}>
+            <Button variant="primary" onClick={() => act("resume")} disabled={busy}>
               Resume watching
             </Button>
           ) : (
-            <Button variant="ghost" onClick={() => act("pause")} disabled={busy}>
+            <Button variant="primary" onClick={() => act("pause")} disabled={busy}>
               Pause
             </Button>
           ))}
 
         {status === "alerted" && (
-          <Button variant="sky" onClick={() => act("reset")} disabled={busy}>
+          <Button variant="success" onClick={() => act("reset")} disabled={busy}>
             Keep watching for cheaper
           </Button>
         )}
