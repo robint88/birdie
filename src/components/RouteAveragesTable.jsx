@@ -7,6 +7,24 @@ function num(n) {
   return (n ?? 0).toLocaleString("en-GB");
 }
 
+function calculateSummary(routes) {
+  if (routes.length === 0) {
+    return { avgOfAvgs: 0, avgOfLowest: 0, savingsPence: 0, savingsPercent: 0 };
+  }
+
+  const totalAvg = routes.reduce((sum, r) => sum + r.averagePricePence, 0);
+  const avgOfAvgs = Math.round(totalAvg / routes.length);
+
+  const totalLowest = routes.reduce((sum, r) => sum + (r.lowestPricePence ?? 0), 0);
+  const avgOfLowest = Math.round(totalLowest / routes.length);
+
+  const savingsPence = avgOfAvgs - avgOfLowest;
+  const savingsPercent =
+    avgOfAvgs > 0 ? Math.round((savingsPence / avgOfAvgs) * 10000) / 100 : 0;
+
+  return { avgOfAvgs, avgOfLowest, savingsPence, savingsPercent };
+}
+
 export default function RouteAveragesTable({ routeAverages }) {
   const [filter, setFilter] = useState("all");
 
@@ -55,44 +73,96 @@ export default function RouteAveragesTable({ routeAverages }) {
           No route data for this trip type.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-sky-50">
-              <tr>
-                <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
-                  Route
-                </th>
-                <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
-                  Trip Type
-                </th>
-                <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
-                  Avg Price
-                </th>
-                <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
-                  Data Points
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sky-50">
-              {filtered.map((route) => (
-                <tr key={`${route.departureIata}-${route.destinationIata}-${route.tripType}`}>
-                  <td className="py-2 px-2 text-ink font-medium">
-                    {route.departureIata} → {route.destinationIata}
-                  </td>
-                  <td className="py-2 px-2 text-ink">
-                    {route.tripType === "return" ? "Round-trip" : "One-way"}
-                  </td>
-                  <td className="py-2 px-2 text-right text-ink font-semibold">
-                    {formatMoney(route.averagePricePence, "GBP")}
-                  </td>
-                  <td className="py-2 px-2 text-right text-ink-soft">
-                    {num(route.count)}
-                  </td>
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-sky-50">
+                <tr>
+                  <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Route
+                  </th>
+                  <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Trip Type
+                  </th>
+                  <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Lowest Price
+                  </th>
+                  <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Avg Price
+                  </th>
+                  <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Data Points
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-sky-50">
+                {filtered.map((route) => (
+                  <tr key={`${route.departureIata}-${route.destinationIata}-${route.tripType}`}>
+                    <td className="py-2 px-2 text-ink font-medium">
+                      {route.departureIata} → {route.destinationIata}
+                    </td>
+                    <td className="py-2 px-2 text-ink">
+                      {route.tripType === "return" ? "Round-trip" : "One-way"}
+                    </td>
+                    <td className="py-2 px-2 text-right text-ink font-semibold">
+                      {route.lowestPricePence
+                        ? formatMoney(route.lowestPricePence, "GBP")
+                        : "-"}
+                    </td>
+                    <td className="py-2 px-2 text-right text-ink font-semibold">
+                      {formatMoney(route.averagePricePence, "GBP")}
+                    </td>
+                    <td className="py-2 px-2 text-right text-ink-soft">
+                      {num(route.count)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {(() => {
+            const summary = calculateSummary(filtered);
+            return (
+              <div className="mt-6 rounded-card bg-sky-50 p-4">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase text-ink-soft">
+                      Avg of Lowest
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-ink">
+                      {formatMoney(summary.avgOfLowest, "GBP")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase text-ink-soft">
+                      Avg of Averages
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-ink">
+                      {formatMoney(summary.avgOfAvgs, "GBP")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase text-ink-soft">
+                      Avg Savings
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-green-pastel">
+                      {formatMoney(summary.savingsPence, "GBP")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase text-ink-soft">
+                      Savings %
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-green-pastel">
+                      {summary.savingsPercent}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </>
       )}
     </>
   );

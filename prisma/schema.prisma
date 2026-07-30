@@ -87,13 +87,14 @@ model Alert {
 // price trend analysis and market understanding, purely aggregate (never
 // attributed to individual users).
 model RouteAverage {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   departureIata     String
   destinationIata   String
-  tripType          String   @default("one-way") // "one-way" | "return"
-  averagePricePence Int      // running average price in pence
-  count             Int      // number of PriceChecks that fed into this average
-  updatedAt         DateTime @updatedAt
+  tripType          String    @default("one-way") // "one-way" | "return"
+  averagePricePence Int       // running average price in pence
+  lowestPricePence  Int?      // lowest price ever recorded for this route, null if not yet set
+  count             Int       // number of PriceChecks that fed into this average
+  updatedAt         DateTime  @updatedAt
 
   @@unique([departureIata, destinationIata, tripType])
   @@index([departureIata, destinationIata])

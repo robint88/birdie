@@ -58,6 +58,11 @@ async function updateRouteAverage(watch, pricePence) {
     const newAverage = Math.round(
       (existing.averagePricePence * existing.count + pricePence) / newCount
     );
+    // Track lowest price: only update if new price is lower (or if lowest not yet set)
+    const newLowest =
+      existing.lowestPricePence === null || pricePence < existing.lowestPricePence
+        ? pricePence
+        : existing.lowestPricePence;
     await prisma.routeAverage.update({
       where: {
         departureIata_destinationIata_tripType: {
@@ -68,6 +73,7 @@ async function updateRouteAverage(watch, pricePence) {
       },
       data: {
         averagePricePence: newAverage,
+        lowestPricePence: newLowest,
         count: newCount,
       },
     });
@@ -78,6 +84,7 @@ async function updateRouteAverage(watch, pricePence) {
         destinationIata: watch.destinationIata,
         tripType,
         averagePricePence: pricePence,
+        lowestPricePence: pricePence,
         count: 1,
       },
     });
