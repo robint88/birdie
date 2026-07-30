@@ -233,20 +233,21 @@ export function buildNoFlightsEmail({ watch }) {
   const subject = `${watch.departureCity} → ${watch.destinationCity}: no flights found`;
 
   const text = [
-    `Hi,`,
+    `Hey,`,
     ``,
-    `We checked for flights on ${route} 5 times but didn't find any matching your`,
-    `dates and flexibility. To avoid wasting searches, we've paused this watch.`,
+    `We've checked ${route} a few times now and haven't found any flights showing`,
+    `up. That can happen with certain routes or date combinations.`,
     ``,
-    `Here's what you can try:`,
-    `• Double-check your airports - maybe one is less busy than expected`,
-    `• Widen your travel dates or flexibility window`,
-    `• Look for flights at nearby airports`,
+    `Rather than keep checking with no results to show you, we've paused this`,
+    `watch for now. Worth double-checking the airports you picked, since sometimes`,
+    `connecting flights use different airports than expected, which we can't always`,
+    `cover. Or try a wider date range, then just reactivate the watch whenever`,
+    `you're ready.`,
     ``,
-    `When you've made changes, log in to reactivate the watch:`,
+    `When you're ready, log in to reactivate:`,
     link,
     ``,
-    `- Birdie`,
+    `Robin`,
   ].join("\n");
 
   const html = `<!doctype html>
@@ -261,23 +262,22 @@ export function buildNoFlightsEmail({ watch }) {
             <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;">
               No flights found on ${route}
             </h1>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              We've checked ${route} a few times now and haven't found any flights
+              showing up. That can happen with certain routes or date combinations.
+            </p>
             <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#566579;">
-              After 5 checks, we haven't found any flights matching your dates
-              and flexibility. To save API calls, we've paused this watch.
+              Rather than keep checking with no results to show you, we've paused
+              this watch for now. Worth double-checking the airports you picked,
+              since sometimes connecting flights use different airports than expected,
+              which we can't always cover. Or try a wider date range, then just
+              reactivate the watch whenever you're ready.
             </p>
-            <p style="margin:0 0 16px;font-size:14px;font-weight:600;color:#1f2d3d;">
-              Try these steps:
-            </p>
-            <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.6;color:#566579;">
-              <li>Double-check your airports - maybe one is less busy</li>
-              <li>Widen your travel dates or flexibility window</li>
-              <li>Look for flights at nearby airports</li>
-            </ul>
             <a href="${link}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;">
-              Review your watch
+              Reactivate your watch
             </a>
             <p style="margin:24px 0 0;font-size:13px;color:#8a97a8;">
-              When you make changes, log in to reactivate the watch.
+              You can make changes and reactivate whenever you're ready.
             </p>
           </td></tr>
         </table>
