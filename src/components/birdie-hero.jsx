@@ -119,7 +119,7 @@ export function BirdieHero() {
               </span>
               Searching hundreds of airlines worldwide
             </span>
-            <h1 className="mt-6 font-display text-5xl font-black leading-tight tracking-tight text-foreground sm:text-6xl lg:text-7xl" style={{ fontWeight: 900 }}>
+            <h1 className="mt-6 font-display text-5xl leading-tight tracking-tight text-foreground sm:text-6xl lg:text-7xl" style={{ fontWeight: 700 }}>
               Name your price, and{" "}
               <span className="relative inline-block text-sky">
                 a little birdie

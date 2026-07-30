@@ -6,7 +6,7 @@ import "./globals.css";
 const fredoka = Fredoka({
   subsets: ["latin"],
   variable: "--font-fredoka",
-  weight: "600",
+  weight: ["600", "700"],
   display: "swap",
 });
 

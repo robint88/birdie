@@ -92,9 +92,12 @@ export function BirdieGlobe({ className }) {
         {/* orbiting price card: London → Seoul £309 */}
         <div className="animate-birdie-orbit-rev absolute inset-[4%]">
           <div className="animate-birdie-orbit-rev-icon absolute right-[-4%] top-1/2 -translate-y-1/2 rounded-2xl border border-coral/20 bg-card px-3.5 py-3 shadow-md">
-            <div className="leading-tight">
-              <p className="text-xs font-semibold text-muted-foreground">LHR → ICN</p>
-              <p className="font-display text-sm font-bold text-foreground">£309</p>
+            <div className="leading-tight flex items-center gap-1.5">
+              <span className="text-sm">✈️</span>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground">LHR → ICN</p>
+                <p className="font-display text-sm font-bold text-foreground">£309</p>
+              </div>
             </div>
           </div>
         </div>
@@ -102,9 +105,12 @@ export function BirdieGlobe({ className }) {
         {/* orbiting price card: Birmingham → Barcelona £27 */}
         <div className="animate-birdie-orbit absolute inset-[6%]">
           <div className="animate-birdie-orbit-icon absolute left-[-6%] top-1/2 -translate-y-1/2 rounded-2xl border border-sky/20 bg-card px-3.5 py-3 shadow-md">
-            <div className="leading-tight">
-              <p className="text-xs font-semibold text-muted-foreground">BHX → BCN</p>
-              <p className="font-display text-sm font-bold text-foreground">£27</p>
+            <div className="leading-tight flex items-center gap-1.5">
+              <span className="text-sm">✈️</span>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground">BHX → BCN</p>
+                <p className="font-display text-sm font-bold text-foreground">£27</p>
+              </div>
             </div>
           </div>
         </div>
@@ -112,9 +118,12 @@ export function BirdieGlobe({ className }) {
         {/* orbiting price card: Manchester → Tokyo £430 */}
         <div className="animate-birdie-orbit-slow absolute inset-[3%]">
           <div className="animate-birdie-orbit-slow-icon absolute top-[-3%] left-1/2 -translate-x-1/2 rounded-2xl border border-coral/20 bg-card px-3.5 py-3 shadow-md">
-            <div className="leading-tight">
-              <p className="text-xs font-semibold text-muted-foreground">MAN → NRT</p>
-              <p className="font-display text-sm font-bold text-foreground">£430</p>
+            <div className="leading-tight flex items-center gap-1.5">
+              <span className="text-sm">✈️</span>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground">MAN → NRT</p>
+                <p className="font-display text-sm font-bold text-foreground">£430</p>
+              </div>
             </div>
           </div>
         </div>
