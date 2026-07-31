@@ -47,7 +47,7 @@ const CITY_NAMES = {
   IBZ: "Balearic Islands",
   ZAG: "Zagreb",
   IST: "Istanbul",
-  THL: "Prague",
+  PRG: "Prague",
   BUD: "Budapest",
   WAW: "Warsaw",
   ATH: "Athens",
