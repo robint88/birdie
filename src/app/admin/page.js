@@ -8,6 +8,31 @@ import RouteAveragesTable from "@/components/RouteAveragesTable";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
+// Same city-to-airport mapping as checkWatches.js for consistent normalization
+const AIRPORT_TO_CITY = {
+  LHR: "LON", LGW: "LON", STN: "LON", LTN: "LON", LCY: "LON",
+  CDG: "PAR", ORY: "PAR", BVA: "PAR",
+  FCO: "ROM", CIA: "ROM",
+  MXP: "MIL", LIN: "MIL",
+  HHN: "FRA", TXL: "BER", BER: "BER",
+  EIN: "AMS", SWO: "IST", PRG: "THL",
+  ICN: "SEL", GMP: "SEL",
+  NRT: "TYO", HND: "TYO",
+  DMK: "BKK", PVG: "SHA", SHA: "SHA",
+  JFK: "NYC", LGA: "NYC", EWR: "NYC",
+  ORD: "CHI", MDW: "CHI",
+  DFW: "DAL", DAL: "DAL",
+  IAH: "HOU", HOU: "HOU",
+  YYZ: "TOR", YTZ: "TOR", YVR: "VAC",
+  GIG: "RIO", SDU: "RIO",
+  GRU: "SAO", CGH: "SAO",
+  EZE: "BUE", AEP: "BUE",
+};
+
+function normalizeDestination(iata) {
+  return AIRPORT_TO_CITY[iata] || iata;
+}
+
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
 // Clerk user id (ADMIN_USER_ID). Everyone else - signed out, or a different
 // signed-in user - gets a 404 so the route's existence isn't revealed.
@@ -66,13 +91,12 @@ export default async function AdminPage() {
     prisma.watch.count({ where: realWatch }),
     prisma.watch.groupBy({ by: ["status"], where: realWatch, _count: { _all: true } }),
     prisma.watch.groupBy({ by: ["departureIata", "destinationIata"], where: realWatch }),
-    // Most-watched destinations (by city name - reads clearer than IATA).
+    // Most-watched destinations (grouped by normalized destination IATA to avoid
+    // fragmentation between city codes like SEL and specific airports like ICN).
     prisma.watch.groupBy({
-      by: ["destinationCity"],
+      by: ["destinationIata", "destinationCity"],
       where: realWatch,
       _count: { _all: true },
-      orderBy: { _count: { destinationCity: "desc" } },
-      take: 10,
     }),
     // Seeded house routes, with their most recent checks for the sparkline.
     prisma.watch.findMany({
@@ -124,6 +148,26 @@ export default async function AdminPage() {
       orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }, { tripType: "asc" }],
     }),
   ]);
+
+  // Normalize destinations: group by city code instead of raw airport codes.
+  // This consolidates SEL + ICN into one "Seoul" entry, etc.
+  const destinationsByNormalizedCode = {};
+  for (const dest of topDestinations) {
+    const normalizedCode = normalizeDestination(dest.destinationIata);
+    if (!destinationsByNormalizedCode[normalizedCode]) {
+      destinationsByNormalizedCode[normalizedCode] = {
+        destinationIata: normalizedCode,
+        destinationCity: dest.destinationCity,
+        _count: { _all: 0 },
+      };
+    }
+    destinationsByNormalizedCode[normalizedCode]._count._all += dest._count._all;
+  }
+
+  // Convert back to array, sort by count, take top 10
+  const normalizedTopDestinations = Object.values(destinationsByNormalizedCode)
+    .sort((a, b) => b._count._all - a._count._all)
+    .slice(0, 10);
 
   // Normalise status counts so every status shows, even at zero.
   const statusCounts = Object.fromEntries(WATCH_STATUSES.map((s) => [s, 0]));
@@ -265,23 +309,23 @@ export default async function AdminPage() {
             Most popular destinations
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Top 10 destinations by number of watches.
+            Top 10 destinations by number of watches (normalized by city code).
           </p>
           <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
-            {topDestinations.length === 0 ? (
+            {normalizedTopDestinations.length === 0 ? (
               <p className="text-sm text-ink-soft">No watches yet.</p>
             ) : (
               <ol className="divide-y divide-sky-50">
-                {topDestinations.map((d, i) => (
+                {normalizedTopDestinations.map((d, i) => (
                   <li
-                    key={d.destinationCity}
+                    key={d.destinationIata}
                     className="flex items-center justify-between py-2"
                   >
                     <span className="text-ink">
                       <span className="mr-3 inline-block w-5 text-right text-ink-soft">
                         {i + 1}.
                       </span>
-                      {d.destinationCity}
+                      {d.destinationCity} <span className="text-xs text-ink-soft">({d.destinationIata})</span>
                     </span>
                     <span className="font-semibold text-ink">
                       {num(d._count._all)}
