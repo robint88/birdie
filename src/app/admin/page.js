@@ -33,6 +33,65 @@ function normalizeDestination(iata) {
   return AIRPORT_TO_CITY[iata] || iata;
 }
 
+// City code to canonical city name mapping (for consistent display)
+const CITY_NAMES = {
+  LON: "London",
+  PAR: "Paris",
+  ROM: "Rome",
+  MIL: "Milan",
+  FRA: "Frankfurt",
+  BER: "Berlin",
+  AMS: "Amsterdam",
+  VIE: "Vienna",
+  MAD: "Madrid",
+  IBZ: "Balearic Islands",
+  ZAG: "Zagreb",
+  IST: "Istanbul",
+  THL: "Prague",
+  BUD: "Budapest",
+  WAW: "Warsaw",
+  ATH: "Athens",
+  ZRH: "Zurich",
+  GVA: "Geneva",
+  LIS: "Lisbon",
+  BCN: "Barcelona",
+  SVQ: "Seville",
+  AGP: "Málaga",
+  SEL: "Seoul",
+  TYO: "Tokyo",
+  BKK: "Bangkok",
+  HKG: "Hong Kong",
+  SHA: "Shanghai",
+  PEK: "Beijing",
+  MNL: "Manila",
+  SIN: "Singapore",
+  KUL: "Kuala Lumpur",
+  SYD: "Sydney",
+  MEL: "Melbourne",
+  BNE: "Brisbane",
+  NYC: "New York",
+  LAX: "Los Angeles",
+  CHI: "Chicago",
+  SFO: "San Francisco",
+  DEN: "Denver",
+  DAL: "Dallas",
+  HOU: "Houston",
+  TOR: "Toronto",
+  VAC: "Vancouver",
+  MEX: "Mexico City",
+  RIO: "Rio de Janeiro",
+  SAO: "São Paulo",
+  BUE: "Buenos Aires",
+  CPH: "Copenhagen",
+  PMI: "Palma de Mallorca",
+  MAN: "Manchester",
+  BNA: "Nashville",
+};
+
+function getCityName(cityCode) {
+  return CITY_NAMES[cityCode] || cityCode;
+}
+
 // Internal ops dashboard. NOT linked anywhere in the app and gated to a single
 // Clerk user id (ADMIN_USER_ID). Everyone else - signed out, or a different
 // signed-in user - gets a 404 so the route's existence isn't revealed.
@@ -151,13 +210,14 @@ export default async function AdminPage() {
 
   // Normalize destinations: group by city code instead of raw airport codes.
   // This consolidates SEL + ICN into one "Seoul" entry, etc.
+  // Use canonical city names from CITY_NAMES mapping for consistent display.
   const destinationsByNormalizedCode = {};
   for (const dest of topDestinations) {
     const normalizedCode = normalizeDestination(dest.destinationIata);
     if (!destinationsByNormalizedCode[normalizedCode]) {
       destinationsByNormalizedCode[normalizedCode] = {
         destinationIata: normalizedCode,
-        destinationCity: dest.destinationCity,
+        destinationCity: getCityName(normalizedCode),
         _count: { _all: 0 },
       };
     }
