@@ -99,16 +99,18 @@ function toPence(majorUnits) {
 // Update the running average price for a route (keyed by departure, destination,
 // and trip type). Called every time a PriceCheck is created, from both user
 // watches and house routes. Purely aggregate — never attributed to individuals.
-// Destination IATA is normalized to parent city code (e.g., ICN → SEL) to prevent
-// data fragmentation between city-code and specific-airport-code searches.
+// Both departure and destination IATA are normalized to parent city codes
+// (e.g., ICN → SEL, LHR → LON) to prevent data fragmentation between city-code
+// and specific-airport-code searches.
 async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
   const tripType = watch.tripDurationDays ? "return" : "one-way";
+  const normalizedDeparture = normalizeDestination(watch.departureIata);
   const normalizedDestination = normalizeDestination(watch.destinationIata);
 
   const existing = await prisma.routeAverage.findUnique({
     where: {
       departureIata_destinationIata_tripType: {
-        departureIata: watch.departureIata,
+        departureIata: normalizedDeparture,
         destinationIata: normalizedDestination,
         tripType,
       },
@@ -134,7 +136,7 @@ async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
     await prisma.routeAverage.update({
       where: {
         departureIata_destinationIata_tripType: {
-          departureIata: watch.departureIata,
+          departureIata: normalizedDeparture,
           destinationIata: normalizedDestination,
           tripType,
         },
@@ -154,7 +156,7 @@ async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
 
     await prisma.routeAverage.create({
       data: {
-        departureIata: watch.departureIata,
+        departureIata: normalizedDeparture,
         destinationIata: normalizedDestination,
         tripType,
         averagePricePence: pricePence,
