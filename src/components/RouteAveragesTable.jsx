@@ -3,6 +3,16 @@
 import { useState } from "react";
 import { formatMoney } from "@/lib/format";
 
+function formatTravelDates(dates) {
+  if (!dates || !dates.startDate) return "-";
+  const start = new Date(dates.startDate);
+  const startStr = start.toLocaleDateString("en-GB", { year: "2-digit", month: "2-digit", day: "2-digit" });
+  if (!dates.endDate) return startStr;
+  const end = new Date(dates.endDate);
+  const endStr = end.toLocaleDateString("en-GB", { year: "2-digit", month: "2-digit", day: "2-digit" });
+  return `${startStr} - ${endStr}`;
+}
+
 function num(n) {
   return (n ?? 0).toLocaleString("en-GB");
 }
@@ -87,6 +97,9 @@ export default function RouteAveragesTable({ routeAverages }) {
                   <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
                     Lowest Price
                   </th>
+                  <th className="text-left py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Lowest Price Travel Dates
+                  </th>
                   <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
                     Avg Price
                   </th>
@@ -108,6 +121,9 @@ export default function RouteAveragesTable({ routeAverages }) {
                       {route.lowestPricePence
                         ? formatMoney(route.lowestPricePence, "GBP")
                         : "-"}
+                    </td>
+                    <td className="py-2 px-2 text-left text-ink-soft text-sm">
+                      {formatTravelDates(route.lowestPriceTravelDates)}
                     </td>
                     <td className="py-2 px-2 text-right text-ink font-semibold">
                       {formatMoney(route.averagePricePence, "GBP")}

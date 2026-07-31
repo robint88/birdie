@@ -40,7 +40,7 @@ function toPence(majorUnits) {
 // Update the running average price for a route (keyed by departure, destination,
 // and trip type). Called every time a PriceCheck is created, from both user
 // watches and house routes. Purely aggregate — never attributed to individuals.
-async function updateRouteAverage(watch, pricePence) {
+async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
   const tripType = watch.tripDurationDays ? "return" : "one-way";
 
   const existing = await prisma.routeAverage.findUnique({
@@ -59,10 +59,16 @@ async function updateRouteAverage(watch, pricePence) {
       (existing.averagePricePence * existing.count + pricePence) / newCount
     );
     // Track lowest price: only update if new price is lower (or if lowest not yet set)
-    const newLowest =
-      existing.lowestPricePence === null || pricePence < existing.lowestPricePence
-        ? pricePence
-        : existing.lowestPricePence;
+    const isNewLowest =
+      existing.lowestPricePence === null || pricePence < existing.lowestPricePence;
+    const newLowest = isNewLowest ? pricePence : existing.lowestPricePence;
+
+    // Store travel dates when a new lowest price is found
+    const travelDates = isNewLowest && departDate ? {
+      startDate: departDate,
+      endDate: returnDate || null,
+    } : undefined;
+
     await prisma.routeAverage.update({
       where: {
         departureIata_destinationIata_tripType: {
@@ -74,10 +80,16 @@ async function updateRouteAverage(watch, pricePence) {
       data: {
         averagePricePence: newAverage,
         lowestPricePence: newLowest,
+        ...(travelDates && { lowestPriceTravelDates: travelDates }),
         count: newCount,
       },
     });
   } else {
+    const travelDates = departDate ? {
+      startDate: departDate,
+      endDate: returnDate || null,
+    } : null;
+
     await prisma.routeAverage.create({
       data: {
         departureIata: watch.departureIata,
@@ -85,6 +97,7 @@ async function updateRouteAverage(watch, pricePence) {
         tripType,
         averagePricePence: pricePence,
         lowestPricePence: pricePence,
+        lowestPriceTravelDates: travelDates,
         count: 1,
       },
     });
@@ -194,8 +207,8 @@ async function checkOne(watch, signal) {
     });
 
     // Update the route-level running average (shared across all searches,
-    // from both user watches and house routes).
-    await updateRouteAverage(watch, pricePence);
+    // from both user watches and house routes). Pass travel dates for the lowest price.
+    await updateRouteAverage(watch, pricePence, result.departDate, result.returnDate);
 
     // House routes are log-only: always record the price above, but never
     // alert/email (there's no user to notify) - so they never "match".
