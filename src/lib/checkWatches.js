@@ -9,6 +9,65 @@ import {
   houseBatchIndexForDay,
 } from "@/lib/houseRoutes";
 
+// City-to-airport mappings for route average normalization.
+// Any specific airport code is normalized to its parent city code so that
+// searches via city code and specific airport code contribute to the same
+// route average, preventing data fragmentation.
+const AIRPORT_TO_CITY = {
+  // Europe
+  LHR: "LON", // London Heathrow
+  LGW: "LON", // Gatwick
+  STN: "LON", // Stansted
+  LTN: "LON", // Luton
+  LCY: "LON", // City
+  CDG: "PAR", // Paris Charles de Gaulle
+  ORY: "PAR", // Orly
+  BVA: "PAR", // Beauvais
+  FCO: "ROM", // Rome Fiumicino
+  CIA: "ROM", // Ciampino
+  MXP: "MIL", // Milan Malpensa
+  LIN: "MIL", // Linate
+  HHN: "FRA", // Frankfurt Hahn
+  TXL: "BER", // Berlin Tegel
+  BER: "BER", // Berlin Brandenburg
+  EIN: "AMS", // Eindhoven
+  SWO: "IST", // Sabiha Gokcen (Istanbul)
+  PRG: "THL", // Prague
+
+  // Asia
+  ICN: "SEL", // Seoul Incheon
+  GMP: "SEL", // Seoul Gimpo
+  NRT: "TYO", // Tokyo Narita
+  HND: "TYO", // Tokyo Haneda
+  DMK: "BKK", // Bangkok Don Mueang
+  PVG: "SHA", // Shanghai Pudong
+  SHA: "SHA", // Shanghai Hongqiao
+
+  // Americas
+  JFK: "NYC", // New York JFK
+  LGA: "NYC", // LaGuardia
+  EWR: "NYC", // Newark
+  ORD: "CHI", // Chicago O'Hare
+  MDW: "CHI", // Chicago Midway
+  DFW: "DAL", // Dallas Fort Worth
+  DAL: "DAL", // Dallas Love Field
+  IAH: "HOU", // Houston Bush
+  HOU: "HOU", // Houston Hobby
+  YYZ: "TOR", // Toronto Pearson
+  YTZ: "TOR", // Toronto Island
+  YVR: "VAC", // Vancouver
+  GIG: "RIO", // Rio de Janeiro Galeão
+  SDU: "RIO", // Rio de Janeiro Santos Dumont
+  GRU: "SAO", // São Paulo Guarulhos
+  CGH: "SAO", // São Paulo Congonhas
+  EZE: "BUE", // Buenos Aires Ezeiza
+  AEP: "BUE", // Buenos Aires Aeroparque
+};
+
+function normalizeDestination(iata) {
+  return AIRPORT_TO_CITY[iata] || iata;
+}
+
 // How many watches to check at once. Tiny at v1 scale; bump this (or swap for a
 // proper queue) as the number of active watches grows.
 const CONCURRENCY = 5;
@@ -40,14 +99,17 @@ function toPence(majorUnits) {
 // Update the running average price for a route (keyed by departure, destination,
 // and trip type). Called every time a PriceCheck is created, from both user
 // watches and house routes. Purely aggregate — never attributed to individuals.
+// Destination IATA is normalized to parent city code (e.g., ICN → SEL) to prevent
+// data fragmentation between city-code and specific-airport-code searches.
 async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
   const tripType = watch.tripDurationDays ? "return" : "one-way";
+  const normalizedDestination = normalizeDestination(watch.destinationIata);
 
   const existing = await prisma.routeAverage.findUnique({
     where: {
       departureIata_destinationIata_tripType: {
         departureIata: watch.departureIata,
-        destinationIata: watch.destinationIata,
+        destinationIata: normalizedDestination,
         tripType,
       },
     },
@@ -73,7 +135,7 @@ async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
       where: {
         departureIata_destinationIata_tripType: {
           departureIata: watch.departureIata,
-          destinationIata: watch.destinationIata,
+          destinationIata: normalizedDestination,
           tripType,
         },
       },
@@ -93,7 +155,7 @@ async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
     await prisma.routeAverage.create({
       data: {
         departureIata: watch.departureIata,
-        destinationIata: watch.destinationIata,
+        destinationIata: normalizedDestination,
         tripType,
         averagePricePence: pricePence,
         lowestPricePence: pricePence,
