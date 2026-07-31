@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { db } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
 
 export async function PATCH(req, { params }) {
   const { userId } = await auth();
@@ -10,7 +10,7 @@ export async function PATCH(req, { params }) {
   const { id } = params;
 
   try {
-    const alert = await db.alert.findUnique({
+    const alert = await prisma.alert.findUnique({
       where: { id },
       include: { watch: true },
     });
@@ -23,7 +23,7 @@ export async function PATCH(req, { params }) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const updated = await db.alert.update({
+    const updated = await prisma.alert.update({
       where: { id },
       data: { isRead: true },
     });

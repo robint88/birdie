@@ -21,7 +21,7 @@ export default function Nav() {
   useEffect(() => {
     async function fetchUnreadCount() {
       try {
-        const res = await fetch("/api/alerts/unread-count");
+        const res = await fetch("/api/alerts/unread-count", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           setUnreadCount(data.count);
@@ -33,7 +33,20 @@ export default function Nav() {
       }
     }
 
+    // Fetch immediately on mount
     fetchUnreadCount();
+
+    // Poll every 15 seconds to catch new alerts
+    const interval = setInterval(fetchUnreadCount, 15000);
+
+    // Also refetch when window regains focus (user switches tabs)
+    const handleFocus = () => fetchUnreadCount();
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, []);
 
   const displayCount = unreadCount > 9 ? "9+" : unreadCount;
