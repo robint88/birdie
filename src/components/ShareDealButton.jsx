@@ -7,9 +7,10 @@ export default function ShareDealButton({ departure, destination, price, currenc
   const [sharing, setSharing] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
   const sharableText = `I found a flight from ${departure} to ${destination} for ${formatMoney(price, currency)} on Birdie! 🐦`;
-  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/dashboard/watch/${watchId}`;
+  const shareUrl = "https://getbirdie.uk";
   const cardUrl = `/api/deals/share-card?from=${encodeURIComponent(departure)}&to=${encodeURIComponent(destination)}&price=${formatMoney(price, currency)}&currency=${currency}`;
 
   const handleShare = async () => {
@@ -18,15 +19,9 @@ export default function ShareDealButton({ departure, destination, price, currenc
     try {
       // Try Web Share API first (mobile devices)
       if (navigator.share) {
-        // Fetch the SVG as an image blob
-        const response = await fetch(cardUrl);
-        const blob = await response.blob();
-        const file = new File([blob], "birdie-deal.svg", { type: "image/svg+xml" });
-
         await navigator.share({
           title: "Found a great deal on Birdie!",
           text: sharableText,
-          files: [file],
           url: shareUrl,
         });
 
@@ -37,7 +32,7 @@ export default function ShareDealButton({ departure, destination, price, currenc
       // Fallback for desktop/unsupported browsers
       setShowFallback(true);
     } catch (err) {
-      // If share fails, show fallback
+      // If share fails, show fallback (but not if user cancelled)
       if (err.name !== "AbortError") {
         setShowFallback(true);
       }
@@ -53,16 +48,23 @@ export default function ShareDealButton({ departure, destination, price, currenc
   };
 
   const handleDownloadImage = async () => {
-    const response = await fetch(cardUrl);
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `birdie-deal-${departure}-${destination}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
+    try {
+      const response = await fetch(cardUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `birdie-deal-${departure}-${destination}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      setDownloaded(true);
+      setTimeout(() => setDownloaded(false), 2000);
+    } catch (err) {
+      console.error("Failed to download image:", err);
+    }
   };
 
   return (
@@ -78,33 +80,33 @@ export default function ShareDealButton({ departure, destination, price, currenc
 
       {showFallback && (
         <div className="mt-3 p-3 rounded-card bg-sky-50 border border-sky-100 space-y-3">
-          <p className="text-sm text-ink-soft">Choose how to share:</p>
+          <p className="text-sm text-ink-soft font-medium">Share this deal:</p>
 
           <div className="flex flex-wrap gap-2">
             <button
               onClick={handleCopyLink}
               className="text-sm font-medium px-3 py-2 rounded-full bg-white border border-sky-100 hover:bg-sky-50 transition-colors"
             >
-              {copied ? "✓ Copied!" : "Copy link"}
+              {copied ? "✓ Copied link!" : "Copy link"}
             </button>
 
             <button
               onClick={handleDownloadImage}
               className="text-sm font-medium px-3 py-2 rounded-full bg-white border border-sky-100 hover:bg-sky-50 transition-colors"
             >
-              Download card
+              {downloaded ? "✓ Downloaded!" : "Download card"}
             </button>
 
             <button
               onClick={() => setShowFallback(false)}
-              className="text-sm font-medium px-3 py-2 rounded-full bg-white border border-sky-100 hover:bg-sky-50 transition-colors"
+              className="text-sm font-medium px-3 py-2 rounded-full text-ink-soft hover:text-ink transition-colors"
             >
-              Close
+              ✕
             </button>
           </div>
 
           <p className="text-xs text-ink-soft">
-            Share the link on social media or download the card to share directly.
+            Copy the link to share getbirdie.uk, or download the card image.
           </p>
         </div>
       )}
