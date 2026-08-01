@@ -19,11 +19,33 @@ export default function ShareDealButton({ departure, destination, price, currenc
     try {
       // Try Web Share API first (mobile devices)
       if (navigator.share) {
-        await navigator.share({
-          title: "Found a great deal on Birdie!",
-          text: sharableText,
-          url: shareUrl,
+        // Fetch the SVG card image
+        const response = await fetch(cardUrl);
+        const blob = await response.blob();
+        const file = new File([blob], `birdie-deal-${departure}-${destination}.svg`, {
+          type: "image/svg+xml",
         });
+
+        // Check if browser supports sharing files
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          // Share with the image attached
+          await navigator.share({
+            title: "Found a great deal on Birdie!",
+            text: sharableText,
+            url: shareUrl,
+            files: [file],
+          });
+        } else {
+          // Browser doesn't support file sharing, share text/link only
+          await navigator.share({
+            title: "Found a great deal on Birdie!",
+            text: sharableText,
+            url: shareUrl,
+          });
+
+          // Show message that image needs manual download
+          setShowFallback(true);
+        }
 
         setSharing(false);
         return;
