@@ -226,7 +226,6 @@ export default async function WatchDetailPage({ params }) {
                     destination={watch.destinationCity}
                     price={alert.price}
                     currency={watch.currency}
-                    watchId={watch.id}
                   />
                 </div>
               </Card>
