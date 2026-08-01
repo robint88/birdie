@@ -119,6 +119,9 @@ export default function RouteAveragesTable({ routeAverages }) {
                     Avg Price
                   </th>
                   <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
+                    Savings %
+                  </th>
+                  <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
                     Data Points
                   </th>
                 </tr>
@@ -142,6 +145,20 @@ export default function RouteAveragesTable({ routeAverages }) {
                     </td>
                     <td className="py-2 px-2 text-right text-ink font-semibold">
                       {formatMoney(route.averagePricePence, "GBP")}
+                    </td>
+                    <td className="py-2 px-2 text-right text-ink font-semibold">
+                      {(() => {
+                        const lowestPrice = route.lowestPricePence ?? route.averagePricePence;
+                        const savingsPercent =
+                          route.averagePricePence > 0
+                            ? Math.round(
+                                ((route.averagePricePence - lowestPrice) /
+                                  route.averagePricePence) *
+                                  1000
+                              ) / 10
+                            : 0;
+                        return savingsPercent.toFixed(1) + "%";
+                      })()}
                     </td>
                     <td className="py-2 px-2 text-right text-ink-soft">
                       {num(route.count)}
