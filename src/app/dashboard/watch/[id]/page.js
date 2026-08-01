@@ -8,6 +8,7 @@ import WatchActions from "@/components/WatchActions";
 import FlightDetails from "@/components/FlightDetails";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
 import BookingConfirmation from "@/components/BookingConfirmation";
+import ShareDealButton from "@/components/ShareDealButton";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -218,6 +219,16 @@ export default async function WatchDetailPage({ params }) {
                     </p>
                   </div>
                 )}
+
+                <div className="mt-4 pt-4 border-t border-sky-50">
+                  <ShareDealButton
+                    departure={watch.departureCity}
+                    destination={watch.destinationCity}
+                    price={alert.price}
+                    currency={watch.currency}
+                    watchId={watch.id}
+                  />
+                </div>
               </Card>
             </li>
           ))}
