@@ -50,13 +50,55 @@ function calculateSummary(routes) {
   return { avgOfAvgs, avgOfLowest, savingsPence, savingsPercent };
 }
 
+function calculateAverageSavingsPercent(routes) {
+  if (routes.length === 0) return 0;
+
+  const routePercentages = routes
+    .filter(r => r.averagePricePence > 0)
+    .map(r => calculateSavingsPercent(r));
+
+  return routePercentages.length > 0
+    ? Math.round((routePercentages.reduce((sum, p) => sum + p, 0) / routePercentages.length) * 100) / 100
+    : 0;
+}
+
+function calculateSavingsPercent(route) {
+  const lowestPrice = route.lowestPricePence ?? route.averagePricePence;
+  return route.averagePricePence > 0
+    ? ((route.averagePricePence - lowestPrice) / route.averagePricePence) * 100
+    : 0;
+}
+
 export default function RouteAveragesTable({ routeAverages }) {
   const [filter, setFilter] = useState("all");
+  const [sortColumn, setSortColumn] = useState(null);
+  const [sortDirection, setSortDirection] = useState("asc");
 
   const filtered =
     filter === "all"
       ? routeAverages
       : routeAverages.filter((r) => r.tripType === filter);
+
+  const sorted = (() => {
+    let result = [...filtered];
+    if (sortColumn === "savings") {
+      result.sort((a, b) => {
+        const savingsA = calculateSavingsPercent(a);
+        const savingsB = calculateSavingsPercent(b);
+        return sortDirection === "desc" ? savingsB - savingsA : savingsA - savingsB;
+      });
+    }
+    return result;
+  })();
+
+  const handleSavingsHeaderClick = () => {
+    if (sortColumn === "savings") {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortColumn("savings");
+      setSortDirection("desc");
+    }
+  };
 
   return (
     <>
@@ -118,8 +160,11 @@ export default function RouteAveragesTable({ routeAverages }) {
                   <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
                     Avg Price
                   </th>
-                  <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
-                    Savings %
+                  <th
+                    onClick={handleSavingsHeaderClick}
+                    className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide cursor-pointer hover:bg-sky-100 transition-colors"
+                  >
+                    Savings % {sortColumn === "savings" && (sortDirection === "desc" ? "↓" : "↑")}
                   </th>
                   <th className="text-right py-2 px-2 font-semibold text-ink-soft text-xs uppercase tracking-wide">
                     Data Points
@@ -127,7 +172,7 @@ export default function RouteAveragesTable({ routeAverages }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-sky-50">
-                {filtered.map((route) => (
+                {sorted.map((route) => (
                   <tr key={`${route.departureIata}-${route.destinationIata}-${route.tripType}`}>
                     <td className="py-2 px-2 text-ink font-medium">
                       {route.departureIata} → {route.destinationIata}
@@ -171,43 +216,81 @@ export default function RouteAveragesTable({ routeAverages }) {
 
           {(() => {
             const summary = calculateSummary(filtered);
+            const overallSavingsPercent = calculateAverageSavingsPercent(routeAverages);
+            const oneWaySavingsPercent = calculateAverageSavingsPercent(routeAverages.filter(r => r.tripType === "one-way"));
+            const roundTripSavingsPercent = calculateAverageSavingsPercent(routeAverages.filter(r => r.tripType === "return"));
+
             return (
-              <div className="mt-6 rounded-card bg-sky-50 p-4">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase text-ink-soft">
-                      Avg of Lowest
-                    </p>
-                    <p className="mt-1 text-xl font-bold text-ink">
-                      {formatMoney(summary.avgOfLowest, "GBP")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase text-ink-soft">
-                      Avg of Averages
-                    </p>
-                    <p className="mt-1 text-xl font-bold text-ink">
-                      {formatMoney(summary.avgOfAvgs, "GBP")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase text-ink-soft">
-                      Avg Savings
-                    </p>
-                    <p className="mt-1 text-xl font-bold text-green-pastel">
-                      {formatMoney(summary.savingsPence, "GBP")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase text-ink-soft">
-                      Savings %
-                    </p>
-                    <p className="mt-1 text-xl font-bold text-green-pastel">
-                      {summary.savingsPercent}%
-                    </p>
+              <>
+                <div className="mt-6 rounded-card bg-sky-50 p-4">
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Avg of Lowest
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-ink">
+                        {formatMoney(summary.avgOfLowest, "GBP")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Avg of Averages
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-ink">
+                        {formatMoney(summary.avgOfAvgs, "GBP")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Avg Savings
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-green-pastel">
+                        {formatMoney(summary.savingsPence, "GBP")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Savings %
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-green-pastel">
+                        {summary.savingsPercent}%
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+
+                <div className="mt-4 rounded-card bg-green-50 p-4">
+                  <p className="text-xs font-semibold uppercase text-ink-soft mb-3">
+                    Avg Savings % by Trip Type
+                  </p>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Overall
+                      </p>
+                      <p className="mt-1 text-lg font-bold text-green-pastel">
+                        {overallSavingsPercent}%
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        One-way
+                      </p>
+                      <p className="mt-1 text-lg font-bold text-green-pastel">
+                        {oneWaySavingsPercent}%
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-ink-soft">
+                        Round-trip
+                      </p>
+                      <p className="mt-1 text-lg font-bold text-green-pastel">
+                        {roundTripSavingsPercent}%
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </>
             );
           })()}
         </>
