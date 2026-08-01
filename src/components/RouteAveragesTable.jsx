@@ -22,6 +22,7 @@ function calculateSummary(routes) {
     return { avgOfAvgs: 0, avgOfLowest: 0, savingsPence: 0, savingsPercent: 0 };
   }
 
+  // Calculate average prices for display
   const totalAvg = routes.reduce((sum, r) => sum + r.averagePricePence, 0);
   const avgOfAvgs = Math.round(totalAvg / routes.length);
 
@@ -29,8 +30,22 @@ function calculateSummary(routes) {
   const avgOfLowest = Math.round(totalLowest / routes.length);
 
   const savingsPence = avgOfAvgs - avgOfLowest;
+
+  // Calculate savings percentage correctly: average the individual route percentages,
+  // not derive a percentage from averaged raw values. This treats every route equally
+  // regardless of price level (e.g., a £60→£25 route (58% off) gets same weight as
+  // a £1000→£600 route (40% off), rather than being drowned out by the price difference).
+  const routePercentages = routes
+    .filter(r => r.averagePricePence > 0)
+    .map(r => {
+      const lowestPrice = r.lowestPricePence ?? r.averagePricePence;
+      return ((r.averagePricePence - lowestPrice) / r.averagePricePence) * 100;
+    });
+
   const savingsPercent =
-    avgOfAvgs > 0 ? Math.round((savingsPence / avgOfAvgs) * 10000) / 100 : 0;
+    routePercentages.length > 0
+      ? Math.round((routePercentages.reduce((sum, p) => sum + p, 0) / routePercentages.length) * 100) / 100
+      : 0;
 
   return { avgOfAvgs, avgOfLowest, savingsPence, savingsPercent };
 }
