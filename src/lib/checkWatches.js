@@ -32,7 +32,7 @@ const AIRPORT_TO_CITY = {
   BER: "BER", // Berlin Brandenburg
   EIN: "AMS", // Eindhoven
   SWO: "IST", // Sabiha Gokcen (Istanbul)
-  PRG: "THL", // Prague
+  PRG: "PRG", // Prague
 
   // Asia
   ICN: "SEL", // Seoul Incheon
