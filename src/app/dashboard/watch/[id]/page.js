@@ -59,7 +59,7 @@ export default async function WatchDetailPage({ params }) {
   const isExpired = status === "expired";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl px-4 sm:px-6">
       <Link
         href="/dashboard"
         className="text-sm font-semibold text-ink-soft hover:text-ink"
@@ -67,10 +67,10 @@ export default async function WatchDetailPage({ params }) {
         ← Back to watches
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold tracking-tight text-ink">
+      <div className="mt-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h1 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl font-bold tracking-tight text-ink sm:gap-x-3 sm:text-3xl">
           <span className="wrap-break-word">{watch.departureCity}</span>
-          <PaperPlane className="h-6 w-6 shrink-0" />
+          <PaperPlane className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
           <span className="wrap-break-word">{watch.destinationCity}</span>
         </h1>
         <div className="shrink-0">
@@ -88,55 +88,61 @@ export default async function WatchDetailPage({ params }) {
       )}
 
       {/* Summary */}
-      <Card className="mt-6 p-7">
-        <div className="grid gap-6 sm:grid-cols-3">
-          <Detail label="Target price">
-            {formatMoney(watch.maxPrice, watch.currency)}
-          </Detail>
-          <Detail label="Trip">
-            {watch.tripDurationDays != null ? "Return" : "One-way"}
-          </Detail>
-          <Detail label="Departure">
-            {formatDate(watch.departureDate)}
-            <span className="text-sm font-normal text-ink-soft">
-              {" "}
-              ±{watch.flexDays}d
-            </span>
-          </Detail>
-          {watch.tripDurationDays != null && (
-            <Detail label="Trip length">
-              {watch.tripDurationDays} days
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-semibold text-foreground">Watch details</h2>
+        <p className="mt-1 mb-4 text-sm text-muted-foreground">
+          Your price target and search parameters.
+        </p>
+        <Card className="p-5">
+          <div className="grid gap-4 sm:gap-6 sm:grid-cols-3">
+            <Detail label="Target price">
+              {formatMoney(watch.maxPrice, watch.currency)}
+            </Detail>
+            <Detail label="Trip">
+              {watch.tripDurationDays != null ? "Return" : "One-way"}
+            </Detail>
+            <Detail label="Departure">
+              {formatDate(watch.departureDate)}
               <span className="text-sm font-normal text-ink-soft">
                 {" "}
-                ±{watch.durationFlexDays}
+                ±{watch.flexDays}d
               </span>
             </Detail>
-          )}
-          <Detail label="Cheapest seen">
-            {foundPence != null ? (
-              <span
-                className={
-                  foundPence <= watch.maxPrice ? "text-coral-dark" : undefined
-                }
-              >
-                {formatMoney(foundPence, watch.currency)}
-              </span>
-            ) : (
-              "-"
+            {watch.tripDurationDays != null && (
+              <Detail label="Trip length">
+                {watch.tripDurationDays} days
+                <span className="text-sm font-normal text-ink-soft">
+                  {" "}
+                  ±{watch.durationFlexDays}
+                </span>
+              </Detail>
             )}
-          </Detail>
-          <Detail label="Last checked">
-            <TimeAgo value={watch.lastCheckedAt} />
-          </Detail>
-          <Detail label="Route codes">
-            {watch.departureIata} → {watch.destinationIata}
-          </Detail>
-        </div>
+            <Detail label="Cheapest seen">
+              {foundPence != null ? (
+                <span
+                  className={
+                    foundPence <= watch.maxPrice ? "text-coral-dark" : undefined
+                  }
+                >
+                  {formatMoney(foundPence, watch.currency)}
+                </span>
+              ) : (
+                "-"
+              )}
+            </Detail>
+            <Detail label="Last checked">
+              <TimeAgo value={watch.lastCheckedAt} />
+            </Detail>
+            <Detail label="Route codes">
+              {watch.departureIata} → {watch.destinationIata}
+            </Detail>
+          </div>
 
-        <div className="mt-7 border-t border-sky-50 pt-6">
-          <WatchActions watch={watch} status={status} />
-        </div>
-      </Card>
+          <div className="mt-7 border-t border-sky-50 pt-6">
+            <WatchActions watch={watch} status={status} />
+          </div>
+        </Card>
+      </section>
 
       {/* Latest flight found - full details from the last check */}
       {watch.lastResult?.details && (
@@ -185,11 +191,11 @@ export default async function WatchDetailPage({ params }) {
           {watch.alerts.map((alert) => (
             <li key={alert.id}>
               <Card className="p-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
                   <p className="text-lg font-semibold text-coral-dark">
                     {formatMoney(alert.price, watch.currency)}
                   </p>
-                  <p className="text-sm text-ink-soft">
+                  <p className="text-xs text-ink-soft sm:text-sm">
                     Emailed {formatDateTime(alert.emailedAt)}
                   </p>
                 </div>
