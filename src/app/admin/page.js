@@ -508,20 +508,6 @@ export default async function AdminPage() {
           <Stat label="All-time total" value={num(checksAll)} />
         </Section>
 
-        <section id="weekly-deals" className="mt-10">
-          <h2 className="text-xl font-semibold text-ink">Weekly deals</h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            Best prices and deals found this week (Saturday – Friday).
-          </p>
-          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
-            <WeeklyDealsTable
-              cheapestPrices={weeklyDeals.cheapestPrices}
-              percentageDeals={weeklyDeals.percentageDeals}
-              week={weeklyDeals.week}
-            />
-          </div>
-        </section>
-
         <Section
           title="Emails sent - last 7 days"
           id="emails"
@@ -647,6 +633,20 @@ export default async function AdminPage() {
                 })}
               </ul>
             )}
+          </div>
+        </CollapsibleSection>
+
+        {/* Weekly deals - best prices and percentage deals for the week */}
+        <CollapsibleSection id="weekly-deals" title="Weekly deals" className="mt-12">
+          <p className="text-sm text-ink-soft">
+            Best prices and deals found this week (Saturday – Friday). Two views: cheapest absolute prices and best percentage discounts for routes with sufficient data.
+          </p>
+          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+            <WeeklyDealsTable
+              cheapestPrices={weeklyDeals.cheapestPrices}
+              percentageDeals={weeklyDeals.percentageDeals}
+              week={weeklyDeals.week}
+            />
           </div>
         </CollapsibleSection>
 
