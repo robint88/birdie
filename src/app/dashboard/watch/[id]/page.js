@@ -9,12 +9,12 @@ import FlightDetails from "@/components/FlightDetails";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
 import BookingConfirmation from "@/components/BookingConfirmation";
 import ShareDealButton from "@/components/ShareDealButton";
+import TimeAgo from "@/components/TimeAgo";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
   formatDate,
   formatDateTime,
-  timeAgo,
 } from "@/lib/format";
 import { effectiveStatus, lastSearchDate } from "@/lib/expiry";
 
@@ -126,7 +126,7 @@ export default async function WatchDetailPage({ params }) {
             )}
           </Detail>
           <Detail label="Last checked">
-            {timeAgo(watch.lastCheckedAt)}
+            <TimeAgo value={watch.lastCheckedAt} />
           </Detail>
           <Detail label="Route codes">
             {watch.departureIata} → {watch.destinationIata}
