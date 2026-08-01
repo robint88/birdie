@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import Sparkline from "@/components/Sparkline";
 import { formatMoney } from "@/lib/format";
 import RouteAveragesTable from "@/components/RouteAveragesTable";
+import WeeklyDealsTable from "@/components/WeeklyDealsTable";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { HOUSE_SYSTEM_CLERK_ID } from "@/lib/houseRoutes";
 
@@ -105,6 +106,99 @@ function num(n) {
   return (n ?? 0).toLocaleString("en-GB");
 }
 
+// Calculate the most recently completed week (Saturday to Friday)
+function getMostRecentWeek() {
+  const now = new Date();
+  const dayOfWeek = now.getUTCDay(); // 0 = Sunday, 6 = Saturday
+
+  // If today is Saturday (6), start the week from yesterday
+  // Otherwise, calculate back to the most recent Saturday
+  let daysToSubtract = dayOfWeek === 6 ? 1 : (dayOfWeek + 1) % 7;
+  if (daysToSubtract === 0) daysToSubtract = 7; // Sunday means 7 days back
+
+  const weekStart = new Date(now);
+  weekStart.setUTCDate(weekStart.getUTCDate() - daysToSubtract);
+  weekStart.setUTCHours(0, 0, 0, 0);
+
+  const weekEnd = new Date(weekStart);
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 6); // Saturday to Friday = 6 days later
+  weekEnd.setUTCHours(23, 59, 59, 999);
+
+  return { start: weekStart, end: weekEnd };
+}
+
+async function getWeeklyDeals(prisma) {
+  const { start, end } = getMostRecentWeek();
+
+  // Get all price checks for the week
+  const priceChecks = await prisma.priceCheck.findMany({
+    where: {
+      checkedAt: { gte: start, lte: end }
+    },
+    include: {
+      watch: {
+        select: {
+          departureIata: true,
+          destinationIata: true,
+          tripDurationDays: true,
+        }
+      }
+    }
+  });
+
+  // Get route averages for calculating percentage deals
+  const routeAverages = await prisma.routeAverage.findMany();
+  const avgByRoute = {};
+  for (const route of routeAverages) {
+    const key = `${route.departureIata}|${route.destinationIata}|${route.tripType}`;
+    avgByRoute[key] = { average: route.averagePricePence, count: route.count };
+  }
+
+  // Cheapest absolute prices: top 15 lowest prices
+  const sortedByPrice = priceChecks
+    .map(pc => ({
+      departureIata: pc.watch.departureIata,
+      destinationIata: pc.watch.destinationIata,
+      tripType: pc.watch.tripDurationDays ? "return" : "one-way",
+      pricePence: pc.pricePence,
+      checkedAt: pc.checkedAt,
+    }))
+    .sort((a, b) => a.pricePence - b.pricePence)
+    .slice(0, 15);
+
+  // Best percentage deals: only routes with ≥5 data points
+  const dealsMap = new Map();
+  for (const pc of priceChecks) {
+    const tripType = pc.watch.tripDurationDays ? "return" : "one-way";
+    const key = `${pc.watch.departureIata}|${pc.watch.destinationIata}|${tripType}`;
+    const routeAvg = avgByRoute[key];
+
+    // Only include if route has enough data points
+    if (routeAvg && routeAvg.count >= 5) {
+      const percentageBelow = ((routeAvg.average - pc.pricePence) / routeAvg.average) * 100;
+
+      if (!dealsMap.has(key) || percentageBelow > dealsMap.get(key).percentageBelow) {
+        dealsMap.set(key, {
+          departureIata: pc.watch.departureIata,
+          destinationIata: pc.watch.destinationIata,
+          tripType,
+          pricePence: pc.pricePence,
+          percentageBelow,
+          checkedAt: pc.checkedAt,
+        });
+      }
+    }
+  }
+
+  const percentageDeals = Array.from(dealsMap.values()).sort((a, b) => b.percentageBelow - a.percentageBelow);
+
+  return {
+    cheapestPrices: sortedByPrice,
+    percentageDeals,
+    week: { start, end },
+  };
+}
+
 export default async function AdminPage() {
   const { userId } = await auth();
   const adminId = process.env.ADMIN_USER_ID;
@@ -123,6 +217,8 @@ export default async function AdminPage() {
   // "Real demand" metrics exclude the seeded house routes and their system user.
   const realUser = { clerkId: { not: HOUSE_SYSTEM_CLERK_ID } };
   const realWatch = { isHouseRoute: false };
+
+  const weeklyDeals = await getWeeklyDeals(prisma);
 
   const [
     totalUsers,
@@ -302,6 +398,7 @@ export default async function AdminPage() {
           <NavLink href="#time-to-alert">Time to Alert</NavLink>
           <NavLink href="#destinations">Destinations</NavLink>
           <NavLink href="#api-volume">API Volume</NavLink>
+          <NavLink href="#weekly-deals">Weekly Deals</NavLink>
           <NavLink href="#emails">Emails</NavLink>
           <NavLink href="#bookings">Bookings</NavLink>
           <NavLink href="#house-routes">House Routes</NavLink>
@@ -407,6 +504,20 @@ export default async function AdminPage() {
           <Stat label="Last 30 days" value={num(checks30)} />
           <Stat label="All-time total" value={num(checksAll)} />
         </Section>
+
+        <section id="weekly-deals" className="mt-10">
+          <h2 className="text-xl font-semibold text-ink">Weekly deals</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Best prices and deals found this week (Saturday – Friday).
+          </p>
+          <div className="mt-4 rounded-card border border-sky-50 bg-white p-5 shadow-soft">
+            <WeeklyDealsTable
+              cheapestPrices={weeklyDeals.cheapestPrices}
+              percentageDeals={weeklyDeals.percentageDeals}
+              week={weeklyDeals.week}
+            />
+          </div>
+        </section>
 
         <Section
           title="Emails sent - last 7 days"
