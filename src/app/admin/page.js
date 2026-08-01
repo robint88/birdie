@@ -177,15 +177,18 @@ async function getWeeklyDeals(prisma) {
     if (routeAvg && routeAvg.count >= 5) {
       const percentageBelow = ((routeAvg.average - pc.pricePence) / routeAvg.average) * 100;
 
-      if (!dealsMap.has(key) || percentageBelow > dealsMap.get(key).percentageBelow) {
-        dealsMap.set(key, {
-          departureIata: pc.watch.departureIata,
-          destinationIata: pc.watch.destinationIata,
-          tripType,
-          pricePence: pc.pricePence,
-          percentageBelow,
-          checkedAt: pc.checkedAt,
-        });
+      // Only track genuine deals (positive percentages, i.e., prices below average)
+      if (percentageBelow > 0) {
+        if (!dealsMap.has(key) || percentageBelow > dealsMap.get(key).percentageBelow) {
+          dealsMap.set(key, {
+            departureIata: pc.watch.departureIata,
+            destinationIata: pc.watch.destinationIata,
+            tripType,
+            pricePence: pc.pricePence,
+            percentageBelow,
+            checkedAt: pc.checkedAt,
+          });
+        }
       }
     }
   }
