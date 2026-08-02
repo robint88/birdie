@@ -1,16 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { formatMoney } from "@/lib/format";
 
-function formatTravelDates(dates) {
+function formatTravelDates(dates, priceCheckId) {
   if (!dates || !dates.startDate) return "-";
   const start = new Date(dates.startDate);
   const startStr = start.toLocaleDateString("en-GB", { year: "2-digit", month: "2-digit", day: "2-digit" });
-  if (!dates.endDate) return startStr;
-  const end = new Date(dates.endDate);
-  const endStr = end.toLocaleDateString("en-GB", { year: "2-digit", month: "2-digit", day: "2-digit" });
-  return `${startStr} - ${endStr}`;
+  let dateStr = startStr;
+  if (dates.endDate) {
+    const end = new Date(dates.endDate);
+    const endStr = end.toLocaleDateString("en-GB", { year: "2-digit", month: "2-digit", day: "2-digit" });
+    dateStr = `${startStr} - ${endStr}`;
+  }
+
+  if (priceCheckId) {
+    return <Link href={`/admin/flight/${priceCheckId}`} className="text-coral hover:underline font-medium">{dateStr}</Link>;
+  }
+  return dateStr;
 }
 
 function num(n) {
@@ -185,8 +193,8 @@ export default function RouteAveragesTable({ routeAverages }) {
                         ? formatMoney(route.lowestPricePence, "GBP")
                         : "-"}
                     </td>
-                    <td className="py-2 px-2 text-left text-ink-soft text-sm">
-                      {formatTravelDates(route.lowestPriceTravelDates)}
+                    <td className="py-2 px-2 text-left text-sm">
+                      {formatTravelDates(route.lowestPriceTravelDates, route.lowestPriceCheckId)}
                     </td>
                     <td className="py-2 px-2 text-right text-ink font-semibold">
                       {formatMoney(route.averagePricePence, "GBP")}

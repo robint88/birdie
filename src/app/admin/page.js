@@ -309,6 +309,30 @@ export default async function AdminPage() {
     }),
   ]);
 
+  // For each route average, find the priceCheckId of the lowest price
+  // This enables linking from route averages to flight details
+  const routeAveragesWithIds = await Promise.all(
+    routeAverages.map(async (route) => {
+      if (!route.lowestPricePence) {
+        return { ...route, lowestPriceCheckId: null };
+      }
+      const priceCheck = await prisma.priceCheck.findFirst({
+        where: {
+          pricePence: route.lowestPricePence,
+          watch: {
+            departureIata: route.departureIata,
+            destinationIata: route.destinationIata,
+            tripDurationDays: route.tripType === "return" ? { not: null } : null,
+          },
+        },
+        select: { id: true },
+        orderBy: { checkedAt: "desc" },
+        take: 1,
+      });
+      return { ...route, lowestPriceCheckId: priceCheck?.id || null };
+    })
+  );
+
   // Normalize destinations: group by city code instead of raw airport codes.
   // This consolidates SEL + ICN into one "Seoul" entry, etc.
   // Use canonical city names from CITY_NAMES mapping for consistent display.
@@ -663,7 +687,7 @@ export default async function AdminPage() {
                 No route data yet - averages will populate as price checks run.
               </p>
             ) : (
-              <RouteAveragesTable routeAverages={routeAverages} />
+              <RouteAveragesTable routeAverages={routeAveragesWithIds} />
             )}
           </div>
         </CollapsibleSection>
