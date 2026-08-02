@@ -244,6 +244,7 @@ export default async function AdminPage() {
     allUsers,
     allAlerts,
     routeAverages,
+    usersWithWatchCounts,
   ] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: last7 } } }),
@@ -307,6 +308,14 @@ export default async function AdminPage() {
     prisma.routeAverage.findMany({
       orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }, { tripType: "asc" }],
     }),
+    // Get watch count for each real user (for median calculation)
+    prisma.user.findMany({
+      where: realUser,
+      select: {
+        id: true,
+        _count: { select: { watches: { where: { isHouseRoute: false } } } },
+      },
+    }),
   ]);
 
   // For each route average, find the priceCheckId of the lowest price
@@ -369,6 +378,15 @@ export default async function AdminPage() {
       alertsByUser[userId] = alert.emailedAt;
     }
   }
+
+  // Calculate median watches per user
+  const watchCounts = usersWithWatchCounts.map((u) => u._count.watches).sort((a, b) => a - b);
+  const medianWatchesPerUser =
+    watchCounts.length === 0
+      ? "—"
+      : watchCounts.length % 2 === 1
+      ? watchCounts[Math.floor(watchCounts.length / 2)]
+      : ((watchCounts[watchCounts.length / 2 - 1] + watchCounts[watchCounts.length / 2]) / 2).toFixed(2);
 
   const averageWatchesPerUser = totalUsers > 0 ? (totalWatches / totalUsers).toFixed(2) : 0;
 
@@ -441,6 +459,7 @@ export default async function AdminPage() {
           <Stat label="New - last 7 days" value={num(users7)} />
           <Stat label="New - last 30 days" value={num(users30)} />
           <Stat label="Average watches per user" value={averageWatchesPerUser} />
+          <Stat label="Median watches per user" value={medianWatchesPerUser} />
         </Section>
 
         <Section title="Watches" id="watches">
