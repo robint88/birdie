@@ -370,6 +370,8 @@ export default async function AdminPage() {
     }
   }
 
+  const averageWatchesPerUser = totalUsers > 0 ? (totalWatches / totalUsers).toFixed(2) : 0;
+
   const timeBuckets = {
     within24h: 0,
     day1to3: 0,
@@ -438,6 +440,7 @@ export default async function AdminPage() {
           <Stat label="Total users" value={num(totalUsers)} />
           <Stat label="New - last 7 days" value={num(users7)} />
           <Stat label="New - last 30 days" value={num(users30)} />
+          <Stat label="Average watches per user" value={averageWatchesPerUser} />
         </Section>
 
         <Section title="Watches" id="watches">
