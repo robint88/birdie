@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { formatMoney } from "@/lib/format";
 
@@ -103,8 +104,10 @@ export default function WeeklyDealsTable({ cheapestPrices, percentageDeals, week
                     <td className="py-2 px-3 text-right text-ink font-semibold">
                       {formatMoney(deal.pricePence, "GBP")}
                     </td>
-                    <td className="py-2 px-3 text-left text-ink-soft text-sm">
-                      {formatDate(deal.checkedAt)}
+                    <td className="py-2 px-3 text-left text-sm">
+                      <Link href={`/admin/flight/${deal.id}`} className="text-coral hover:underline font-medium">
+                        {formatDate(deal.checkedAt)}
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -167,8 +170,10 @@ export default function WeeklyDealsTable({ cheapestPrices, percentageDeals, week
                     <td className="py-2 px-3 text-right text-green-pastel font-semibold">
                       {deal.percentageBelow.toFixed(1)}%
                     </td>
-                    <td className="py-2 px-3 text-left text-ink-soft text-sm">
-                      {formatDate(deal.checkedAt)}
+                    <td className="py-2 px-3 text-left text-sm">
+                      <Link href={`/admin/flight/${deal.id}`} className="text-coral hover:underline font-medium">
+                        {formatDate(deal.checkedAt)}
+                      </Link>
                     </td>
                   </tr>
                 ))}

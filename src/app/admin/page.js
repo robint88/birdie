@@ -157,6 +157,7 @@ async function getWeeklyDeals(prisma) {
   // Cheapest absolute prices: top 15 lowest prices
   const sortedByPrice = priceChecks
     .map(pc => ({
+      id: pc.id,
       departureIata: pc.watch.departureIata,
       destinationIata: pc.watch.destinationIata,
       tripType: pc.watch.tripDurationDays ? "return" : "one-way",
@@ -181,6 +182,7 @@ async function getWeeklyDeals(prisma) {
       if (percentageBelow > 0) {
         if (!dealsMap.has(key) || percentageBelow > dealsMap.get(key).percentageBelow) {
           dealsMap.set(key, {
+            id: pc.id,
             departureIata: pc.watch.departureIata,
             destinationIata: pc.watch.destinationIata,
             tripType,
