@@ -212,14 +212,19 @@ export default async function WatchDetailPage({ params }) {
 
                     {/* Book this flight link - per-alert with specific dates */}
                     <div className="mt-4 pt-4 border-t border-sky-50">
-                      <a
-                        href={alertKiwiUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:bg-coral-dark hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
-                      >
-                        Book this flight →
-                      </a>
+                      <div>
+                        <a
+                          href={alertKiwiUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:bg-coral-dark hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
+                        >
+                          Book this flight →
+                        </a>
+                        <p className="mt-2 text-xs text-ink-soft">
+                          Using this link costs you nothing extra. We get a small cut if you book through it, which helps keep Birdie running.
+                        </p>
+                      </div>
                     </div>
 
                     <div className="mt-4 pt-4 border-t border-sky-50">
