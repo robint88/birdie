@@ -48,7 +48,7 @@ export default function ShareDealButton({ departure, destination, price, currenc
       <button
         onClick={handleShare}
         disabled={sharing}
-        className="inline-flex items-center gap-2 rounded-full bg-land px-4 py-2 text-sm font-semibold text-white hover:bg-land-dark transition-colors disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-full bg-land px-4 py-2 text-sm font-semibold text-white shadow-soft hover:shadow-lift hover:bg-land-dark hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:translate-y-0"
       >
         {sharing ? "Sharing..." : "Share this deal"}
         {!sharing && <span>🐦</span>}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40";
+  "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40";
 
 const sizes = {
   sm: "px-3 py-1.5 text-xs",
@@ -13,7 +13,7 @@ const variants = {
   primary:
     "bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
   ghost: "text-foreground hover:bg-accent/10",
-  danger: "bg-destructive text-foreground hover:bg-destructive/90",
+  danger: "bg-destructive text-foreground shadow-soft hover:shadow-lift hover:bg-destructive hover:-translate-y-0.5 active:translate-y-0",
   success: "bg-land text-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
 };
 
