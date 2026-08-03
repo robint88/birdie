@@ -10,6 +10,7 @@ import PriceHistoryChart from "@/components/PriceHistoryChart";
 import BookingConfirmation from "@/components/BookingConfirmation";
 import ShareDealButton from "@/components/ShareDealButton";
 import TimeAgo from "@/components/TimeAgo";
+import KiwiSearchWidget from "@/components/KiwiSearchWidget";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -161,6 +162,16 @@ export default async function WatchDetailPage({ params }) {
             <FlightDetails details={watch.lastResult.details} />
           </Card>
         </section>
+      )}
+
+      {/* Kiwi search widget - only show if watch has been alerted */}
+      {watch.alerts.length > 0 && (
+        <KiwiSearchWidget
+          departureIata={watch.departureIata}
+          destinationIata={watch.destinationIata}
+          departureDate={watch.departureDate}
+          tripDurationDays={watch.tripDurationDays}
+        />
       )}
 
       {/* Price history */}
