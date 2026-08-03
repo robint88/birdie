@@ -63,7 +63,7 @@ export default function KiwiSearchWidget({
   return (
     <div className="mt-10">
       <h2 className="font-display text-xl font-semibold text-foreground">
-        Search flights for this route
+        Book this route
       </h2>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
         Search real flights for this route on Kiwi.com. Using this costs you
