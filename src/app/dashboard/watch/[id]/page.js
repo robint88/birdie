@@ -144,6 +144,109 @@ export default async function WatchDetailPage({ params }) {
         </Card>
       </section>
 
+      {/* Alert history - moved above Latest flight found */}
+      <section className="mt-10">
+        <h2 className="font-display text-xl font-semibold text-foreground">Alert history</h2>
+        {watch.alerts.length === 0 ? (
+          <p className="mt-3 text-ink-soft">
+            No alerts yet. When a fare drops below{" "}
+            {formatMoney(watch.maxPrice, watch.currency)}, it'll show up here and
+            land in your inbox.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {watch.alerts.map((alert) => {
+              // Build per-alert Kiwi deep-link using alert's specific dates
+              const alertDepDate = new Date(alert.flightDate);
+              const alertDeparture = alertDepDate.toISOString().split("T")[0];
+
+              let alertReturnDate = null;
+              if (watch.tripDurationDays) {
+                const alertRetDate = new Date(alertDepDate);
+                alertRetDate.setDate(alertRetDate.getDate() + watch.tripDurationDays);
+                alertReturnDate = alertRetDate.toISOString().split("T")[0];
+              }
+
+              const alertParams = new URLSearchParams({
+                from: watch.departureIata,
+                to: watch.destinationIata,
+                departure: alertDeparture,
+                marker: "759753",
+              });
+
+              if (alertReturnDate) {
+                alertParams.append("return", alertReturnDate);
+              }
+
+              const alertKiwiUrl = `https://www.kiwi.com/deep?${alertParams.toString()}`;
+
+              return (
+                <li key={alert.id}>
+                  <Card className="p-5">
+                    <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+                      <p className="text-lg font-semibold text-coral-dark">
+                        {formatMoney(alert.price, watch.currency)}
+                      </p>
+                      <p className="text-xs text-ink-soft sm:text-sm">
+                        Emailed {formatDateTime(alert.emailedAt)}
+                      </p>
+                    </div>
+                    {alert.rawResult ? (
+                      <div className="mt-4">
+                        <FlightDetails details={alert.rawResult} />
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-ink-soft">
+                        Departing {formatDate(alert.flightDate)}
+                      </p>
+                    )}
+
+                    {/* Book this route link - per-alert with specific dates */}
+                    <div className="mt-4 pt-4 border-t border-sky-50">
+                      <a
+                        href={alertKiwiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white hover:bg-coral-dark transition-colors"
+                      >
+                        Book this flight →
+                      </a>
+                    </div>
+
+                    {alert.bookingConfirmed === null && (
+                      <div className="mt-4 pt-4 border-t border-sky-50">
+                        <BookingConfirmation alert={alert} />
+                      </div>
+                    )}
+                    {alert.bookingConfirmed === true && (
+                      <div className="mt-4 pt-4 border-t border-sky-50">
+                        <p className="text-sm text-sky-700 font-medium">
+                          ✓ You confirmed booking this flight
+                          {alert.bookingReference && (
+                            <span className="block text-xs text-ink-soft font-normal mt-1">
+                              Booking reference: <code className="font-mono">{alert.bookingReference}</code>
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-4 pt-4 border-t border-sky-50">
+                      <ShareDealButton
+                        departure={watch.departureCity}
+                        destination={watch.destinationCity}
+                        price={alert.price}
+                        currency={watch.currency}
+                      />
+                    </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
       {/* Latest flight found - full details from the last check */}
       {watch.lastResult?.details && (
         <section className="mt-10">
@@ -163,55 +266,6 @@ export default async function WatchDetailPage({ params }) {
         </section>
       )}
 
-      {/* Kiwi.com deep-link - only show if watch has been alerted */}
-      {watch.alerts.length > 0 && (() => {
-        // Build Kiwi deep-link with real watch data
-        const depDate = new Date(watch.departureDate);
-        const departure = depDate.toISOString().split("T")[0];
-
-        let returnDate = null;
-        if (watch.tripDurationDays) {
-          const retDate = new Date(depDate);
-          retDate.setDate(retDate.getDate() + watch.tripDurationDays);
-          returnDate = retDate.toISOString().split("T")[0];
-        }
-
-        const params = new URLSearchParams({
-          from: watch.departureIata,
-          to: watch.destinationIata,
-          departure,
-          marker: "759753",
-        });
-
-        if (returnDate) {
-          params.append("return", returnDate);
-        }
-
-        const kiwiUrl = `https://www.kiwi.com/deep?${params.toString()}`;
-
-        return (
-          <section className="mt-10">
-            <h2 className="font-display text-xl font-semibold text-foreground">
-              Book this route
-            </h2>
-            <p className="mt-1 mb-4 text-sm text-muted-foreground">
-              Search real flights for this route on Kiwi.com. Using this costs you
-              nothing extra - we earn a small commission if you book through this link.
-            </p>
-            <Card className="p-5">
-              <a
-                href={kiwiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral-dark transition-colors"
-              >
-                Search flights on Kiwi.com →
-              </a>
-            </Card>
-          </section>
-        );
-      })()}
-
       {/* Price history */}
       <section className="mt-10">
         <h2 className="font-display text-xl font-semibold text-foreground">Price history</h2>
@@ -226,68 +280,6 @@ export default async function WatchDetailPage({ params }) {
           />
         </Card>
       </section>
-
-      {/* Alert history */}
-      <h2 className="font-display mt-10 text-xl font-semibold text-foreground">Alert history</h2>
-      {watch.alerts.length === 0 ? (
-        <p className="mt-3 text-ink-soft">
-          No alerts yet. When a fare drops below{" "}
-          {formatMoney(watch.maxPrice, watch.currency)}, it'll show up here and
-          land in your inbox.
-        </p>
-      ) : (
-        <ul className="mt-4 space-y-3">
-          {watch.alerts.map((alert) => (
-            <li key={alert.id}>
-              <Card className="p-5">
-                <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-                  <p className="text-lg font-semibold text-coral-dark">
-                    {formatMoney(alert.price, watch.currency)}
-                  </p>
-                  <p className="text-xs text-ink-soft sm:text-sm">
-                    Emailed {formatDateTime(alert.emailedAt)}
-                  </p>
-                </div>
-                {alert.rawResult ? (
-                  <div className="mt-4">
-                    <FlightDetails details={alert.rawResult} />
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm text-ink-soft">
-                    Departing {formatDate(alert.flightDate)}
-                  </p>
-                )}
-                {alert.bookingConfirmed === null && (
-                  <div className="mt-4 pt-4 border-t border-sky-50">
-                    <BookingConfirmation alert={alert} />
-                  </div>
-                )}
-                {alert.bookingConfirmed === true && (
-                  <div className="mt-4 pt-4 border-t border-sky-50">
-                    <p className="text-sm text-sky-700 font-medium">
-                      ✓ You confirmed booking this flight
-                      {alert.bookingReference && (
-                        <span className="block text-xs text-ink-soft font-normal mt-1">
-                          Booking reference: <code className="font-mono">{alert.bookingReference}</code>
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                )}
-
-                <div className="mt-4 pt-4 border-t border-sky-50">
-                  <ShareDealButton
-                    departure={watch.departureCity}
-                    destination={watch.destinationCity}
-                    price={alert.price}
-                    currency={watch.currency}
-                  />
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
