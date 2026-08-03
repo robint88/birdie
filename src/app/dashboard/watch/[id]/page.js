@@ -7,7 +7,6 @@ import StatusBadge from "@/components/StatusBadge";
 import WatchActions from "@/components/WatchActions";
 import FlightDetails from "@/components/FlightDetails";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
-import BookingConfirmation from "@/components/BookingConfirmation";
 import ShareDealButton from "@/components/ShareDealButton";
 import TimeAgo from "@/components/TimeAgo";
 import { PaperPlane } from "@/components/Logo";
@@ -160,8 +159,17 @@ export default async function WatchDetailPage({ params }) {
               const alertDepDate = new Date(alert.flightDate);
               const alertDeparture = alertDepDate.toISOString().split("T")[0];
 
+              // Use actual return date from flight data if available, otherwise calculate
               let alertReturnDate = null;
-              if (watch.tripDurationDays) {
+              if (alert.rawResult?.slices && alert.rawResult.slices.length > 1) {
+                // For round-trip: use the return flight's arrival date from actual flight data
+                const returnSlice = alert.rawResult.slices[alert.rawResult.slices.length - 1];
+                if (returnSlice.arrivingAt) {
+                  const returnArrival = new Date(returnSlice.arrivingAt);
+                  alertReturnDate = returnArrival.toISOString().split("T")[0];
+                }
+              } else if (watch.tripDurationDays) {
+                // Fallback: calculate from trip duration (for one-way watches or if rawResult unavailable)
                 const alertRetDate = new Date(alertDepDate);
                 alertRetDate.setDate(alertRetDate.getDate() + watch.tripDurationDays);
                 alertReturnDate = alertRetDate.toISOString().split("T")[0];
@@ -201,7 +209,7 @@ export default async function WatchDetailPage({ params }) {
                       </p>
                     )}
 
-                    {/* Book this route link - per-alert with specific dates */}
+                    {/* Book this flight link - per-alert with specific dates */}
                     <div className="mt-4 pt-4 border-t border-sky-50">
                       <a
                         href={alertKiwiUrl}
@@ -212,24 +220,6 @@ export default async function WatchDetailPage({ params }) {
                         Book this flight →
                       </a>
                     </div>
-
-                    {alert.bookingConfirmed === null && (
-                      <div className="mt-4 pt-4 border-t border-sky-50">
-                        <BookingConfirmation alert={alert} />
-                      </div>
-                    )}
-                    {alert.bookingConfirmed === true && (
-                      <div className="mt-4 pt-4 border-t border-sky-50">
-                        <p className="text-sm text-sky-700 font-medium">
-                          ✓ You confirmed booking this flight
-                          {alert.bookingReference && (
-                            <span className="block text-xs text-ink-soft font-normal mt-1">
-                              Booking reference: <code className="font-mono">{alert.bookingReference}</code>
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    )}
 
                     <div className="mt-4 pt-4 border-t border-sky-50">
                       <ShareDealButton
