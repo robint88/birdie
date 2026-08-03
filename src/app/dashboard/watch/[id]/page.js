@@ -163,28 +163,54 @@ export default async function WatchDetailPage({ params }) {
         </section>
       )}
 
-      {/* Kiwi.com search link - only show if watch has been alerted */}
-      {watch.alerts.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-display text-xl font-semibold text-foreground">
-            Book this route
-          </h2>
-          <p className="mt-1 mb-4 text-sm text-muted-foreground">
-            Search real flights for this route on Kiwi.com. Using this costs you
-            nothing extra - we earn a small commission if you book through this link.
-          </p>
-          <Card className="p-5">
-            <a
-              href="https://kiwi.tpk.mx/oya12jFD"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral-dark transition-colors"
-            >
-              Search flights on Kiwi.com →
-            </a>
-          </Card>
-        </section>
-      )}
+      {/* Kiwi.com deep-link - only show if watch has been alerted */}
+      {watch.alerts.length > 0 && (() => {
+        // Build Kiwi deep-link with real watch data
+        const depDate = new Date(watch.departureDate);
+        const departure = depDate.toISOString().split("T")[0];
+
+        let returnDate = null;
+        if (watch.tripDurationDays) {
+          const retDate = new Date(depDate);
+          retDate.setDate(retDate.getDate() + watch.tripDurationDays);
+          returnDate = retDate.toISOString().split("T")[0];
+        }
+
+        const params = new URLSearchParams({
+          from: watch.departureIata,
+          to: watch.destinationIata,
+          departure,
+          marker: "759753",
+        });
+
+        if (returnDate) {
+          params.append("return", returnDate);
+        }
+
+        const kiwiUrl = `https://www.kiwi.com/deep?${params.toString()}`;
+
+        return (
+          <section className="mt-10">
+            <h2 className="font-display text-xl font-semibold text-foreground">
+              Book this route
+            </h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+              Search real flights for this route on Kiwi.com. Using this costs you
+              nothing extra - we earn a small commission if you book through this link.
+            </p>
+            <Card className="p-5">
+              <a
+                href={kiwiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral-dark transition-colors"
+              >
+                Search flights on Kiwi.com →
+              </a>
+            </Card>
+          </section>
+        );
+      })()}
 
       {/* Price history */}
       <section className="mt-10">
