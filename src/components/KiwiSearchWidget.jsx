@@ -9,10 +9,17 @@ export default function KiwiSearchWidget({
   tripDurationDays,
 }) {
   const containerRef = useRef(null);
+  const scriptRef = useRef(null);
 
   useEffect(() => {
     if (!departureIata || !destinationIata || !departureDate) {
       return; // Skip if missing required data
+    }
+
+    // Clean up any previous script to force fresh widget load
+    if (scriptRef.current) {
+      scriptRef.current.remove();
+      scriptRef.current = null;
     }
 
     // Build departure date in YYYY-MM-DD format
@@ -46,6 +53,9 @@ export default function KiwiSearchWidget({
       params.append("return", returnDate);
     }
 
+    // Add cache-buster to force fresh widget initialization (prevents Kiwi widget caching)
+    params.append("_t", Date.now().toString());
+
     const src = `https://tpwgt.com/content?${params.toString()}`;
 
     // Create and append the script tag asynchronously
@@ -56,8 +66,17 @@ export default function KiwiSearchWidget({
       script.async = true;
       script.defer = true;
 
+      scriptRef.current = script;
       containerRef.current.appendChild(script);
     }
+
+    // Cleanup: remove script when component unmounts or when params change
+    return () => {
+      if (scriptRef.current && containerRef.current) {
+        containerRef.current.removeChild(scriptRef.current);
+        scriptRef.current = null;
+      }
+    };
   }, [departureIata, destinationIata, departureDate, tripDurationDays]);
 
   return (
