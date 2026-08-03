@@ -11,10 +11,10 @@ const sizes = {
 
 const variants = {
   primary:
-    "bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
+    "bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-1 active:translate-y-0",
   ghost: "text-foreground hover:bg-accent/10",
-  danger: "bg-destructive text-foreground shadow-soft hover:shadow-lift hover:bg-destructive hover:-translate-y-0.5 active:translate-y-0",
-  success: "bg-land text-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0",
+  danger: "bg-destructive text-foreground shadow hover:shadow-lg hover:bg-destructive hover:-translate-y-1 active:translate-y-0",
+  success: "bg-land text-foreground shadow hover:shadow-lg hover:-translate-y-1 active:translate-y-0",
 };
 
 // Renders an <a> (via next/link) when `href` is provided, otherwise a <button>.

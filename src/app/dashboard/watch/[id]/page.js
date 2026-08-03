@@ -216,7 +216,7 @@ export default async function WatchDetailPage({ params }) {
                         href={alertKiwiUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white shadow-soft hover:shadow-lift hover:bg-coral-dark hover:-translate-y-0.5 transition-all cursor-pointer active:translate-y-0"
+                        className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:bg-coral-dark hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
                       >
                         Book this flight →
                       </a>
