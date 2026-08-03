@@ -10,7 +10,6 @@ import PriceHistoryChart from "@/components/PriceHistoryChart";
 import BookingConfirmation from "@/components/BookingConfirmation";
 import ShareDealButton from "@/components/ShareDealButton";
 import TimeAgo from "@/components/TimeAgo";
-import KiwiSearchWidget from "@/components/KiwiSearchWidget";
 import { PaperPlane } from "@/components/Logo";
 import {
   formatMoney,
@@ -164,14 +163,27 @@ export default async function WatchDetailPage({ params }) {
         </section>
       )}
 
-      {/* Kiwi search widget - only show if watch has been alerted */}
+      {/* Kiwi.com search link - only show if watch has been alerted */}
       {watch.alerts.length > 0 && (
-        <KiwiSearchWidget
-          departureIata={watch.departureIata}
-          destinationIata={watch.destinationIata}
-          departureDate={watch.departureDate}
-          tripDurationDays={watch.tripDurationDays}
-        />
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-semibold text-foreground">
+            Book this route
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            Search real flights for this route on Kiwi.com. Using this costs you
+            nothing extra - we earn a small commission if you book through this link.
+          </p>
+          <Card className="p-5">
+            <a
+              href="https://kiwi.tpk.mx/oya12jFD"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-coral-dark transition-colors"
+            >
+              Search flights on Kiwi.com →
+            </a>
+          </Card>
+        </section>
       )}
 
       {/* Price history */}
