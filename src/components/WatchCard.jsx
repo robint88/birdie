@@ -35,6 +35,11 @@ export default function WatchCard({ watch }) {
         {/* Badges below the route, wrapping as needed. */}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusBadge status={status} pauseReason={watch.pauseReason} />
+          {foundPence && foundPence > watch.maxPrice && foundPence <= watch.maxPrice * 1.05 && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+              Getting close
+            </span>
+          )}
           {watch.tripDurationDays != null && (
             <span className="rounded-full bg-sky/20 px-2 py-0.5 text-[11px] font-semibold text-sky">
               Return

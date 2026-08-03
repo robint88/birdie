@@ -343,7 +343,14 @@ export function buildDigestEmail({ name, watches }) {
     const variant = variants[Math.floor(Math.random() * variants.length)];
     const price = formatMoney(w.cheapestPence, w.currency);
     const target = formatMoney(w.watch.maxPrice, w.currency);
-    return variant(w.watch.departureCity, w.watch.destinationCity, price, target);
+    let line = variant(w.watch.departureCity, w.watch.destinationCity, price, target);
+
+    // Check if price is within 5% of target (but above it) - if so, add a getting close note
+    if (w.cheapestPence > w.watch.maxPrice && w.cheapestPence <= w.watch.maxPrice * 1.05) {
+      line += " - and this one's getting close to your target, worth checking your dashboard.";
+    }
+
+    return line;
   });
 
   const text = [
