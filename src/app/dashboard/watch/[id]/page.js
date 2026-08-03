@@ -160,13 +160,14 @@ export default async function WatchDetailPage({ params }) {
               const alertDeparture = alertDepDate.toISOString().split("T")[0];
 
               // Use actual return date from flight data if available, otherwise calculate
+              // Match the displayed "Return" date which uses the return flight's DEPARTURE date (same as FlightDetails)
               let alertReturnDate = null;
               if (alert.rawResult?.slices && alert.rawResult.slices.length > 1) {
-                // For round-trip: use the return flight's arrival date from actual flight data
+                // For round-trip: use the return flight's departure date (matches what's displayed on the page)
                 const returnSlice = alert.rawResult.slices[alert.rawResult.slices.length - 1];
-                if (returnSlice.arrivingAt) {
-                  const returnArrival = new Date(returnSlice.arrivingAt);
-                  alertReturnDate = returnArrival.toISOString().split("T")[0];
+                if (returnSlice.departingAt) {
+                  const returnDeparture = new Date(returnSlice.departingAt);
+                  alertReturnDate = returnDeparture.toISOString().split("T")[0];
                 }
               } else if (watch.tripDurationDays) {
                 // Fallback: calculate from trip duration (for one-way watches or if rawResult unavailable)
