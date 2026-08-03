@@ -4,6 +4,7 @@ const base =
   "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40";
 
 const sizes = {
+  sm: "px-3 py-1.5 text-xs",
   md: "px-5 py-2.5 text-sm",
   lg: "px-5 py-2.5 text-base",
 };
