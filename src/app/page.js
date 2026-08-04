@@ -20,10 +20,6 @@ const STEPS = [
 
 const FAQS = [
   {
-    q: "Is Birdie free?",
-    a: "Birdie is £4.99/month or £50/year. If you signed up before we launched pricing, you're grandfathered in forever, free. Thanks for being here from the start.",
-  },
-  {
     q: "Do I have to book through Birdie?",
     a: "Nope, but we make it easy if you want to. Each alert comes with a direct link to search that route on Kiwi.com, no extra cost to you, and it helps keep Birdie running if you do.",
   },
@@ -84,7 +80,7 @@ export default function Home() {
         </h2>
         <div className="mt-12 grid gap-8 md:grid-cols-2">
           {/* Monthly */}
-          <div className="rounded-card border border-border p-8 transition-all">
+          <div className="rounded-card border border-sky/30 bg-sky/5 ring-2 ring-sky/20 p-8 transition-all">
             <h3 className="text-2xl font-bold text-foreground font-fredoka">Monthly</h3>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-4xl font-bold text-foreground font-fredoka">
