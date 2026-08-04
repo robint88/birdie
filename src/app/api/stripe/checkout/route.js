@@ -60,7 +60,8 @@ export async function POST(req) {
       cancel_url: `${baseUrl}/subscribe?cancelled=true`,
     });
 
-    return Response.json({ sessionId: session.id });
+    // Return the Checkout URL for client-side redirect
+    return Response.json({ url: session.url });
   } catch (err) {
     console.error('[stripe/checkout]', err);
     return Response.json(

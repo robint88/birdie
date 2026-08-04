@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
 import Link from 'next/link';
-import Button from '@/components/ui/Button';
 
 export default function SubscribePage() {
   const [loading, setLoading] = useState(false);
@@ -57,11 +55,10 @@ export default function SubscribePage() {
         throw new Error(data.error || 'Failed to create checkout session');
       }
 
-      const { sessionId } = await response.json();
+      const { url } = await response.json();
 
-      // Redirect to Stripe Checkout
-      const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
-      await stripe.redirectToCheckout({ sessionId });
+      // Redirect to Stripe Checkout (modern approach)
+      window.location.href = url;
     } catch (err) {
       setError(err.message);
       setLoading(false);
