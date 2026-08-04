@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@clerk/nextjs';
 
 export default function SubscribePage() {
+  const { isSignedIn } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -39,6 +41,12 @@ export default function SubscribePage() {
   ];
 
   async function handleCheckout(priceId) {
+    // Check if user is signed in first
+    if (!isSignedIn) {
+      setError('Please sign in to subscribe');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -145,6 +153,15 @@ export default function SubscribePage() {
         {error && (
           <div className="mt-8 rounded-card border border-destructive bg-destructive/5 p-4 text-sm text-destructive">
             {error}
+          </div>
+        )}
+
+        {!isSignedIn && (
+          <div className="mt-8 rounded-card border border-sky bg-sky/5 p-4 text-center text-sm text-foreground">
+            <p className="mb-3">Sign in to your Birdie account to get started.</p>
+            <Link href="/" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all px-5 py-2.5 text-sm bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0">
+              Sign in
+            </Link>
           </div>
         )}
 
