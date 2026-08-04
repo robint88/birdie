@@ -12,11 +12,14 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  clerkId   String   @unique
-  email     String
-  watches   Watch[]
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  clerkId         String   @unique
+  email           String
+  isSubscribed    Boolean  @default(false)  // user has active paid subscription
+  isGrandfathered Boolean  @default(false)  // existing user from before subscriptions launched
+  stripeCustomerId String? // Stripe customer ID for this user
+  watches         Watch[]
+  createdAt       DateTime @default(now())
 }
 
 model Watch {

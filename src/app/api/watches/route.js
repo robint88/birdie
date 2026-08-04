@@ -25,6 +25,14 @@ export async function POST(request) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
+  // Gate watch creation: user must be subscribed or grandfathered in (existing user).
+  if (!user.isSubscribed && !user.isGrandfathered) {
+    return NextResponse.json(
+      { error: "Create a subscription to make new watches" },
+      { status: 403 }
+    );
+  }
+
   let body;
   try {
     body = await request.json();
