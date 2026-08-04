@@ -43,9 +43,14 @@ export default async function DashboardPage() {
                 : "Nothing is being actively watched right now."}
           </p>
         </div>
-        <Button href="/dashboard/new" size="lg">
-          + New watch
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button href="/dashboard/billing" variant="ghost" size="md">
+            Billing
+          </Button>
+          <Button href="/dashboard/new" size="lg">
+            + New watch
+          </Button>
+        </div>
       </div>
 
       {watches.length === 0 ? (
