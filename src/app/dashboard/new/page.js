@@ -1,11 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getOrCreateUser } from "@/lib/auth";
 import NewWatchForm from "@/components/NewWatchForm";
 
 export const metadata = {
   title: "New Watch - Birdie",
 };
 
-export default function NewWatchPage() {
+export default async function NewWatchPage() {
+  const user = await getOrCreateUser();
+
+  // Gate watch creation: user must be subscribed or grandfathered in.
+  // Redirect non-paying new users to subscribe page before showing the form.
+  if (!user?.isSubscribed && !user?.isGrandfathered) {
+    redirect("/subscribe");
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
       <Link
