@@ -8,8 +8,8 @@ import { effectiveStatus } from "@/lib/expiry";
 
 // A single watch summarised as a card on the dashboard grid.
 export default function WatchCard({ watch }) {
-  // lastResult.price is stored in pence, same as maxPrice.
-  const foundPence = watch.lastResult?.price ?? null;
+  // Use lowestPricePence (all-time minimum), not lastResult.price (latest check).
+  const foundPence = watch.lowestPricePence ?? null;
   const details = watch.lastResult?.details ?? null;
   // Show expiry immediately, even if the cron hasn't flipped the DB status yet.
   const status = effectiveStatus(watch);

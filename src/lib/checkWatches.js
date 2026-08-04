@@ -270,6 +270,14 @@ async function checkOne(watch, signal) {
       },
     });
 
+    // Update the watch's all-time lowest price if this check is cheaper.
+    if (watch.lowestPricePence === null || pricePence < watch.lowestPricePence) {
+      await prisma.watch.update({
+        where: { id: watch.id },
+        data: { lowestPricePence: pricePence },
+      });
+    }
+
     // Update the route-level running average (shared across all searches,
     // from both user watches and house routes). Pass travel dates for the lowest price.
     await updateRouteAverage(watch, pricePence, result.departDate, result.returnDate);

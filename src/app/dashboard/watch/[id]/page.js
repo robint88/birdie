@@ -53,6 +53,11 @@ export default async function WatchDetailPage({ params }) {
 
   // lastResult.price and alert.price are both stored in pence, like maxPrice.
   const foundPence = watch.lastResult?.price ?? null;
+  // Calculate true historical minimum from price checks, not just latest.
+  const lowestPricePence =
+    watch.priceChecks.length > 0
+      ? Math.min(...watch.priceChecks.map((pc) => pc.pricePence))
+      : null;
   // Reflect expiry immediately, even before the cron flips the DB status.
   const status = effectiveStatus(watch);
   const isExpired = status === "expired";
@@ -117,13 +122,13 @@ export default async function WatchDetailPage({ params }) {
               </Detail>
             )}
             <Detail label="Cheapest seen">
-              {foundPence != null ? (
+              {lowestPricePence != null ? (
                 <span
                   className={
-                    foundPence <= watch.maxPrice ? "text-coral-dark" : undefined
+                    lowestPricePence <= watch.maxPrice ? "text-coral-dark" : undefined
                   }
                 >
-                  {formatMoney(foundPence, watch.currency)}
+                  {formatMoney(lowestPricePence, watch.currency)}
                 </span>
               ) : (
                 "-"

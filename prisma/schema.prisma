@@ -39,6 +39,7 @@ model Watch {
   isHouseRoute           Boolean   @default(false) // seeded internal route: log-only, no alerts, never expires
   lastCheckedAt          DateTime?
   lastResult             Json? // cheapest price/date found on last check
+  lowestPricePence       Int? // all-time minimum price for this watch
   lastNoFlightsAlertSent DateTime? // prevent duplicate no-flights emails
   createdAt              DateTime  @default(now())
   alerts                 Alert[]
