@@ -51,6 +51,18 @@ export default function RootLayout({ children }) {
               `,
             }}
           />
+          <script
+            type="text/javascript"
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function(c,l,a,r,i,t,y){
+                    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                })(window, document, "clarity", "script", "xx9j6ocx0u");
+              `,
+            }}
+          />
         </head>
         <body className="font-sans antialiased">
           {children}
