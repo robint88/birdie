@@ -5,8 +5,8 @@ export default function SuccessPage() {
     <div className="min-h-dvh bg-background flex flex-col items-center justify-center px-4">
       <div className="text-center max-w-md">
         <div className="text-6xl mb-4">✓</div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          Welcome to Birdie Premium
+        <h1 className="text-3xl font-bold text-foreground mb-2 font-fredoka">
+          Welcome to Birdie
         </h1>
         <p className="text-muted-foreground mb-8">
           Your subscription is active. You can now create unlimited flight watches.

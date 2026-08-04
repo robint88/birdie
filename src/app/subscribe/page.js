@@ -67,6 +67,7 @@ export default function SubscribePage() {
 
   return (
     <div className="min-h-dvh bg-background">
+
       {/* Header */}
       <div className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-6">
@@ -81,7 +82,7 @@ export default function SubscribePage() {
 
       {/* Hero */}
       <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-4xl font-bold tracking-tight font-fredoka sm:text-5xl">
           Keep Birdie running
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
@@ -99,22 +100,17 @@ export default function SubscribePage() {
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className={`rounded-card border p-8 ${
+              className={`rounded-card border p-8 transition-all ${
                 plan.highlighted
-                  ? 'border-sky bg-sky/5 ring-2 ring-sky/20'
+                  ? 'border-coral/30 bg-coral/5 ring-2 ring-coral/20'
                   : 'border-border'
               }`}
             >
-              {plan.highlighted && (
-                <div className="mb-4 inline-flex rounded-full bg-sky/20 px-3 py-1 text-xs font-semibold text-sky">
-                  Most popular
-                </div>
-              )}
 
-              <h3 className="text-2xl font-bold text-foreground">{plan.name}</h3>
+              <h3 className="text-2xl font-bold text-foreground font-fredoka">{plan.name}</h3>
 
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-bold text-foreground">
+                <span className="text-4xl font-bold text-foreground font-fredoka">
                   {plan.price}
                 </span>
                 <span className="text-sm text-muted-foreground">
@@ -125,10 +121,10 @@ export default function SubscribePage() {
               <button
                 onClick={() => handleCheckout(plan.priceId)}
                 disabled={loading}
-                className={`mt-6 w-full rounded-xl font-semibold px-6 py-3 transition-all ${
+                className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
                   plan.highlighted
-                    ? 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-1'
-                    : 'bg-sky/10 text-sky hover:bg-sky/20'
+                    ? 'bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                    : 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
                 } disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 {loading ? 'Redirecting...' : 'Get started'}
@@ -137,7 +133,7 @@ export default function SubscribePage() {
               <div className="mt-8 space-y-3 border-t border-border pt-6">
                 {plan.features.map((feature) => (
                   <div key={feature} className="flex gap-3">
-                    <span className="text-sky">✓</span>
+                    <span className={plan.highlighted ? 'text-coral' : 'text-sky'}>✓</span>
                     <span className="text-foreground">{feature}</span>
                   </div>
                 ))}
@@ -154,9 +150,6 @@ export default function SubscribePage() {
 
         <div className="mt-12 text-center text-sm text-muted-foreground">
           <p>All payments are processed securely by Stripe.</p>
-          <p className="mt-2">
-            Test card: 4242 4242 4242 4242 (any expiry, any CVC)
-          </p>
         </div>
       </section>
     </div>
