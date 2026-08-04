@@ -202,7 +202,7 @@ export default function Home() {
           <p className="mt-4">
             <a
               href="mailto:hello@getbirdie.uk"
-              className="text-sm font-medium text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+              className="text-sm font-medium font-fredoka text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
             >
               Contact
             </a>

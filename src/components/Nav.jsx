@@ -85,7 +85,11 @@ export default function Nav() {
               <span className="hidden sm:inline">+ New watch</span>
               <span className="sm:hidden">+</span>
             </Button>
-            <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
+            <UserButton appearance={{ elements: { avatarBox: "h-9 w-9" } }}>
+              <UserButton.MenuItems>
+                <UserButton.Link label="Manage subscription" href="/dashboard/billing" />
+              </UserButton.MenuItems>
+            </UserButton>
           </SignedIn>
         </div>
       </nav>
