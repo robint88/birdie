@@ -21,7 +21,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "Is Birdie free?",
-    a: "Yes, while we're just getting started. No card, no catch.",
+    a: "Birdie is £4.99/month or £50/year. If you signed up before we launched pricing, you're grandfathered in forever, free. Thanks for being here from the start.",
   },
   {
     q: "Do I have to book through Birdie?",
@@ -77,6 +77,74 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Pricing */}
+      <section className="mx-auto max-w-5xl px-6 pb-24">
+        <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
+          Simple pricing
+        </h2>
+        <div className="mt-12 grid gap-8 md:grid-cols-2">
+          {/* Monthly */}
+          <div className="rounded-card border border-border p-8 transition-all">
+            <h3 className="text-2xl font-bold text-foreground font-fredoka">Monthly</h3>
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-4xl font-bold text-foreground font-fredoka">
+                £4.99
+              </span>
+              <span className="text-sm text-muted-foreground">per month</span>
+            </div>
+            <Link href="/subscribe" className="mt-6 block w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 text-center">
+              Get started
+            </Link>
+            <div className="mt-8 space-y-3 border-t border-border pt-6">
+              <div className="flex gap-3">
+                <span className="text-sky">✓</span>
+                <span className="text-foreground">Unlimited flight watches</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-sky">✓</span>
+                <span className="text-foreground">Daily price checks</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-sky">✓</span>
+                <span className="text-foreground">Email alerts</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Annual */}
+          <div className="rounded-card border border-coral/30 bg-coral/5 ring-2 ring-coral/20 p-8 transition-all">
+            <h3 className="text-2xl font-bold text-foreground font-fredoka">Annual</h3>
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-4xl font-bold text-foreground font-fredoka">
+                £50
+              </span>
+              <span className="text-sm text-muted-foreground">per year</span>
+            </div>
+            <Link href="/subscribe" className="mt-6 block w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 text-center">
+              Get started
+            </Link>
+            <div className="mt-8 space-y-3 border-t border-border pt-6">
+              <div className="flex gap-3">
+                <span className="text-coral">✓</span>
+                <span className="text-foreground">Unlimited flight watches</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-coral">✓</span>
+                <span className="text-foreground">Daily price checks</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-coral">✓</span>
+                <span className="text-foreground">Email alerts</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-coral">✓</span>
+                <span className="text-foreground">2 months free vs monthly</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Common questions */}
       <section className="mx-auto max-w-4xl px-6 pb-24">
         <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
@@ -106,14 +174,14 @@ export default function Home() {
             Where do you want to go?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-lg text-primary-foreground">
-            Set up your first watch in under a minute. No card, no booking - just
-            a heads-up when the price is right.
+            £4.99/month or £50/year. Set up your first watch in under a minute,
+            and get a heads-up the second prices drop.
           </p>
           <div className="mt-8 flex justify-center">
             <SignedOut>
               <SignUpButton mode="modal">
                 <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
-                  Create a free watch
+                  Create a watch
                 </button>
               </SignUpButton>
             </SignedOut>
@@ -129,17 +197,8 @@ export default function Home() {
       <footer className="border-t border-border py-8">
         <div className="mx-auto max-w-2xl px-6 text-center">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Birdie's free to use, run by one person (me) covering the costs
-            myself. If it finds you a good deal,{" "}
-            <a
-              href="https://buymeacoffee.com/getbirdie"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-sky underline decoration-sky/30 underline-offset-2 hover:text-primary"
-            >
-              a coffee's always appreciated
-            </a>{" "}
-          - but no pressure, just glad it's useful. ☕
+            Birdie is run by one person. Your subscription helps keep the
+            service running and keeps me doing this full-time. Thanks for being here.
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
             Birdie · Flight price alerts · Made for wanderers
