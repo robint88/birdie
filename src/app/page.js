@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     q: "Do I have to book through Birdie?",
-    a: "Nope. We'll email you the destination and price, and you're free to book wherever you fancy. (In-app booking's on its way, so watch this space.)",
+    a: "Nope, but we make it easy if you want to. Each alert comes with a direct link to search that route on Kiwi.com, no extra cost to you, and it helps keep Birdie running if you do.",
   },
   {
     q: "Why not just check Google Flights myself?",
