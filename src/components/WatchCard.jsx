@@ -15,13 +15,15 @@ export default function WatchCard({ watch }) {
   const status = effectiveStatus(watch);
   const isExpired = status === "expired";
 
+  const foundUnderBudget = foundPence != null && foundPence <= watch.maxPrice;
+
   return (
     <Card
       as={Link}
       href={`/dashboard/watch/${watch.id}`}
       className={`block min-w-0 p-6 transition-transform hover:-translate-y-1 hover:shadow-lift ${
         isExpired ? "opacity-60 saturate-[0.6]" : ""
-      }`}
+      } ${foundUnderBudget ? "bg-land/10" : ""}`}
     >
       <div>
         {/* Route on its own line so long place names get the full width. */}
