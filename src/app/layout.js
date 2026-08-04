@@ -1,7 +1,6 @@
 import { Fredoka, Nunito } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
-import ContactTab from "@/components/ContactTab";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -54,7 +53,6 @@ export default function RootLayout({ children }) {
           />
         </head>
         <body className="font-sans antialiased">
-          <ContactTab />
           {children}
           <Analytics />
         </body>

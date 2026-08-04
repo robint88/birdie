@@ -199,6 +199,14 @@ export default function Home() {
           <p className="mt-4 text-sm text-muted-foreground">
             Birdie · Flight price alerts · Made for wanderers
           </p>
+          <p className="mt-4">
+            <a
+              href="mailto:hello@getbirdie.uk"
+              className="text-sm font-medium text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+            >
+              Contact
+            </a>
+          </p>
         </div>
       </footer>
     </main>
