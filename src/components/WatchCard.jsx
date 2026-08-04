@@ -23,7 +23,7 @@ export default function WatchCard({ watch }) {
       href={`/dashboard/watch/${watch.id}`}
       className={`block min-w-0 p-6 transition-transform hover:-translate-y-1 hover:shadow-lift ${
         isExpired ? "opacity-60 saturate-[0.6]" : ""
-      } ${foundUnderBudget ? "bg-land/10" : ""}`}
+      } ${foundUnderBudget ? "bg-land/10 border-land/40" : ""}`}
     >
       <div>
         {/* Route on its own line so long place names get the full width. */}
