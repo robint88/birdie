@@ -111,7 +111,7 @@ export default function SubscribePage() {
               className={`rounded-card border p-8 transition-all ${
                 plan.highlighted
                   ? 'border-coral/30 bg-coral/5 ring-2 ring-coral/20'
-                  : 'border-border'
+                  : 'border-sky/30 bg-sky/5 ring-2 ring-sky/20'
               }`}
             >
 
