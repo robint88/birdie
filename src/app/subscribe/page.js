@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useAuth } from '@clerk/nextjs';
+import { useAuth, SignUpButton } from '@clerk/nextjs';
 
 export default function SubscribePage() {
   const { isSignedIn } = useAuth();
@@ -132,17 +132,32 @@ export default function SubscribePage() {
                 </div>
               )}
 
-              <button
-                onClick={() => handleCheckout(plan.priceId)}
-                disabled={loading}
-                className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
-                  plan.highlighted
-                    ? 'bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
-                    : 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
-                } disabled:opacity-60 disabled:cursor-not-allowed`}
-              >
-                {loading ? 'Redirecting...' : 'Get started'}
-              </button>
+              {isSignedIn ? (
+                <button
+                  onClick={() => handleCheckout(plan.priceId)}
+                  disabled={loading}
+                  className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
+                    plan.highlighted
+                      ? 'bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                      : 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                  } disabled:opacity-60 disabled:cursor-not-allowed`}
+                >
+                  {loading ? 'Redirecting...' : 'Get started'}
+                </button>
+              ) : (
+                <SignUpButton redirectUrl="/subscribe" mode="modal">
+                  <button
+                    type="button"
+                    className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
+                      plan.highlighted
+                        ? 'bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                        : 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                    }`}
+                  >
+                    Get started
+                  </button>
+                </SignUpButton>
+              )}
 
               <div className="mt-8 space-y-3 border-t border-border pt-6">
                 {plan.features.map((feature) => (
@@ -159,15 +174,6 @@ export default function SubscribePage() {
         {error && (
           <div className="mt-8 rounded-card border border-destructive bg-destructive/5 p-4 text-sm text-destructive">
             {error}
-          </div>
-        )}
-
-        {!isSignedIn && (
-          <div className="mt-8 rounded-card border border-sky bg-sky/5 p-4 text-center text-sm text-foreground">
-            <p className="mb-3">Sign in to your Birdie account to get started.</p>
-            <Link href="/" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all px-5 py-2.5 text-sm bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0">
-              Sign in
-            </Link>
           </div>
         )}
 
