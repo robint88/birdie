@@ -2,11 +2,11 @@
 > birdie@0.1.0 dev
 > next dev
 
- ⚠ Port 3000 is in use by process 26804, using available port 3004 instead.
+ ⚠ Port 3000 is in use by process 26804, using available port 3005 instead.
    ▲ Next.js 15.5.21
-   - Local:        http://localhost:3004
-   - Network:      http://100.101.9.63:3004
+   - Local:        http://localhost:3005
+   - Network:      http://100.101.9.63:3005
    - Environments: .env
 
  ✓ Starting...
- ✓ Ready in 1626ms
+ ✓ Ready in 1478ms

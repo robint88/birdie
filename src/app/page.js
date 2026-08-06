@@ -88,6 +88,9 @@ export default function Home() {
               </span>
               <span className="text-sm text-muted-foreground">per month</span>
             </div>
+            <div className="mt-3 inline-flex rounded-full bg-coral/20 px-3 py-1.5 text-xs font-semibold text-coral">
+              First month £3 with code FIRSTMONTH
+            </div>
             <Link href="/subscribe" className="mt-6 block w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 text-center">
               Get started
             </Link>
