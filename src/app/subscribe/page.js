@@ -91,14 +91,11 @@ export default function SubscribePage() {
       {/* Hero */}
       <section className="mx-auto max-w-3xl px-6 py-16 text-center">
         <h1 className="text-4xl font-bold tracking-tight font-fredoka sm:text-5xl">
-          Keep Birdie running
+          Keep Birdie Flying
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Birdie is built and run by one person. A small subscription helps keep it
           going and lets everyone keep watching flights they care about.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Free forever for existing users.
         </p>
       </section>
 
