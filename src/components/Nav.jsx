@@ -56,9 +56,6 @@ export default function Nav() {
     <header className="w-full">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
-        <Link href="/subscribe" className="hidden md:block text-xs font-semibold px-3 py-1.5 rounded-full bg-coral/10 text-coral hover:bg-coral/20 transition-colors">
-          First month £3 - use FIRSTMONTH 🐦
-        </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <SignedOut>
             <SignInButton mode="modal">
