@@ -446,3 +446,97 @@ export async function sendDigestEmail({ to, name, watches }) {
   }
   return data;
 }
+
+/**
+ * Build the deals announcement email — a one-off announcement about the new
+ * Deals page, with calls to action and subscription benefits highlighted.
+ *
+ * @param {object} [args]
+ * @param {string|null} [args.name]  the user's first name, if known
+ * @returns {{ subject: string, html: string, text: string }}
+ */
+export function buildDealsAnnouncementEmail({ name } = {}) {
+  const greeting = name ? `Hey ${name},` : "Hey,";
+  const dealsUrl = `${appUrl()}/deals`;
+
+  const subject = "new bit on Birdie: a deals page";
+
+  const text = [
+    greeting,
+    "",
+    "Quick one from me. I've just added a Deals page to Birdie, a place where I'll post genuinely good flight deals as I find them, plus whatever Birdie's own alerts are picking up.",
+    "",
+    "Here it is: " + dealsUrl,
+    "",
+    "Good for a little nose around when you fancy going somewhere but have no idea where. As a subscriber you get to see everything on there. Non-subscribers only get a handful. This is no extra cost to you, just a nice thing your subscription already gets you.",
+    "",
+    "If you wouldn't mind telling a friend or two about Birdie that would mean a lot. Honestly does more for me right now than anything else.",
+    "",
+    "Thanks for being here.",
+    "Robin",
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;background:#fdfbf7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;box-shadow:0 10px 40px -12px rgba(43,111,181,0.25);overflow:hidden;">
+          ${emailHeader()}
+          <tr><td style="padding:32px;">
+            <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-family:Fredoka,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">new bit on Birdie: a deals page</h1>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              ${greeting}
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Quick one from me. I've just added a Deals page to Birdie, a place where I'll post genuinely good flight deals as I find them, plus whatever Birdie's own alerts are picking up.
+            </p>
+            <a href="${dealsUrl}" style="display:inline-block;background:#ff7a5c;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 28px;border-radius:999px;margin:0 0 24px;">
+              Check out the deals
+            </a>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Good for a little nose around when you fancy going somewhere but have no idea where. As a subscriber you get to see everything on there. Non-subscribers only get a handful. This is no extra cost to you, just a nice thing your subscription already gets you.
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              If you wouldn't mind telling a friend or two about Birdie that would mean a lot. Honestly does more for me right now than anything else.
+            </p>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#566579;">
+              Thanks for being here.
+            </p>
+            <p style="margin:0;font-size:16px;line-height:1.6;color:#566579;">
+              Robin
+            </p>
+          </td></tr>
+        </table>
+        <p style="margin:20px 0 0;font-size:12px;color:#8a97a8;">Birdie · flight price alerts</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+
+  return { subject, html, text };
+}
+
+/**
+ * Send the deals announcement email via Resend.
+ *
+ * @param {object} args
+ * @param {string} args.to           recipient email
+ * @param {string|null} [args.name]  the user's first name, if known
+ */
+export async function sendDealsAnnouncementEmail({ to, name = null }) {
+  const { subject, html, text } = buildDealsAnnouncementEmail({ name });
+
+  const { data, error } = await client().emails.send({
+    from: process.env.EMAIL_FROM || "Birdie <alerts@birdie.app>",
+    to,
+    subject,
+    html,
+    text,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed: ${error.message || JSON.stringify(error)}`);
+  }
+  return data;
+}
