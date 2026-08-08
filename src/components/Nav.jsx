@@ -11,6 +11,7 @@ import {
 } from "@clerk/nextjs";
 import Logo from "@/components/Logo";
 import Button from "@/components/ui/Button";
+import MobileNav from "@/components/MobileNav";
 
 // Top nav used on the landing page and dashboard. Shows auth-aware actions:
 // sign in / get started when logged out; dashboard + new-watch links + avatar
@@ -54,9 +55,10 @@ export default function Nav() {
 
   return (
     <header className="w-full">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
-        <div className="flex items-center gap-2 sm:gap-3">
+        <MobileNav />
+        <div className="hidden lg:flex items-center gap-2 sm:gap-3">
           <SignedOut>
             <Button href="/deals" variant="ghost" size="md">
               Deals
