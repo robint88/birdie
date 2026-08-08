@@ -10,7 +10,7 @@ export async function sendDealsAnnouncements({ testEmail } = {}) {
       clerkId: { not: "house-routes-system" },
       ...(testEmail ? { email: testEmail } : {}),
     },
-    select: { id: true, email: true, clerkId: true },
+    select: { id: true, email: true, firstName: true },
   });
 
   const results = {
@@ -21,12 +21,10 @@ export async function sendDealsAnnouncements({ testEmail } = {}) {
 
   for (const user of users) {
     try {
-      // Extract first name from clerkId if available
-      const firstName = user.clerkId?.split("_")[0] || null;
 
       await sendDealsAnnouncementEmail({
         to: user.email,
-        name: firstName,
+        name: user.firstName,
       });
 
       results.sent += 1;

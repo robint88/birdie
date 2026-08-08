@@ -34,7 +34,7 @@ export async function getOrCreateUser() {
   // First sighting of this user - create the row and welcome them.
   try {
     const user = await prisma.user.create({
-      data: { clerkId: userId, email },
+      data: { clerkId: userId, email, firstName: clerkUser?.firstName ?? null },
     });
     if (email) {
       try {

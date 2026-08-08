@@ -15,7 +15,7 @@ export async function sendDigestEmails({ testEmail } = {}) {
       clerkId: { not: "house-routes-system" },
       ...(testEmail ? { email: testEmail } : {}),
     },
-    select: { id: true, email: true, clerkId: true },
+    select: { id: true, email: true, firstName: true },
   });
 
   const results = {
@@ -66,10 +66,9 @@ export async function sendDigestEmails({ testEmail } = {}) {
       }
 
       // Send the digest to this user.
-      const firstName = user.clerkId?.split("_")[0] || null; // simple extraction, falls back to null
       await sendDigestEmail({
         to: user.email,
-        name: firstName,
+        name: user.firstName,
         watches: watchesWithData,
       });
 

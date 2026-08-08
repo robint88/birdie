@@ -15,6 +15,7 @@ model User {
   id              String   @id @default(cuid())
   clerkId         String   @unique
   email           String
+  firstName       String?  // user's first name from Clerk, used for email personalization
   isSubscribed    Boolean  @default(false)  // user has active paid subscription
   isGrandfathered Boolean  @default(false)  // existing user from before subscriptions launched
   stripeCustomerId String? // Stripe customer ID for this user
