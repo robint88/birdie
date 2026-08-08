@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/auth";
 
 // PATCH /api/deals/[id] - update a deal (admin only)
 export async function PATCH(request, { params }) {
-  const user = await getOrCreateUser();
-  if (!user || user.id !== process.env.ADMIN_USER_ID) {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
+  if (!adminId || userId !== adminId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
@@ -40,8 +42,9 @@ export async function PATCH(request, { params }) {
 
 // GET /api/deals/[id] - fetch a single deal (admin)
 export async function GET(request, { params }) {
-  const user = await getOrCreateUser();
-  if (!user || user.id !== process.env.ADMIN_USER_ID) {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
+  if (!adminId || userId !== adminId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 

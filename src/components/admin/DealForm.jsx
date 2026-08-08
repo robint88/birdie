@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import PlaceAutocomplete from "@/components/PlaceAutocomplete";
 
 export default function DealForm({ deal = null }) {
   const router = useRouter();
@@ -98,95 +99,67 @@ export default function DealForm({ deal = null }) {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            Departure City
-          </label>
-          <input
-            type="text"
-            name="departureCity"
-            value={form.departureCity}
-            onChange={handleChange}
-            className="w-full rounded border border-border px-3 py-2 text-sm"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            Departure IATA
-          </label>
-          <input
-            type="text"
-            name="departureIata"
-            value={form.departureIata}
-            onChange={handleChange}
-            maxLength="3"
-            className="w-full rounded border border-border px-3 py-2 text-sm uppercase"
-            required
-          />
-        </div>
-      </div>
+      <PlaceAutocomplete
+        label="Departure Airport"
+        initial={
+          form.departureCity && form.departureIata
+            ? {
+                id: `${form.departureIata}`,
+                name: form.departureAirportName || form.departureCity,
+                iata: form.departureIata,
+                cityName: form.departureCity,
+              }
+            : null
+        }
+        onSelect={(place) => {
+          if (place) {
+            setForm({
+              ...form,
+              departureCity: place.cityName || place.name,
+              departureIata: place.iata,
+              departureAirportName: place.name,
+            });
+          } else {
+            setForm({
+              ...form,
+              departureCity: "",
+              departureIata: "",
+              departureAirportName: "",
+            });
+          }
+        }}
+      />
 
-      <div>
-        <label className="block text-sm font-semibold text-foreground mb-1">
-          Departure Airport Name (e.g. "London Heathrow")
-        </label>
-        <input
-          type="text"
-          name="departureAirportName"
-          value={form.departureAirportName}
-          onChange={handleChange}
-          placeholder="e.g., London Heathrow, Paris Charles de Gaulle"
-          className="w-full rounded border border-border px-3 py-2 text-sm"
-          required
-        />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            Destination City
-          </label>
-          <input
-            type="text"
-            name="destinationCity"
-            value={form.destinationCity}
-            onChange={handleChange}
-            className="w-full rounded border border-border px-3 py-2 text-sm"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            Destination IATA
-          </label>
-          <input
-            type="text"
-            name="destinationIata"
-            value={form.destinationIata}
-            onChange={handleChange}
-            maxLength="3"
-            className="w-full rounded border border-border px-3 py-2 text-sm uppercase"
-            required
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-sm font-semibold text-foreground mb-1">
-          Destination Airport Name (e.g. "Paris Charles de Gaulle")
-        </label>
-        <input
-          type="text"
-          name="destinationAirportName"
-          value={form.destinationAirportName}
-          onChange={handleChange}
-          placeholder="e.g., Paris Charles de Gaulle, Barcelona El Prat"
-          className="w-full rounded border border-border px-3 py-2 text-sm"
-          required
-        />
-      </div>
+      <PlaceAutocomplete
+        label="Destination Airport"
+        initial={
+          form.destinationCity && form.destinationIata
+            ? {
+                id: `${form.destinationIata}`,
+                name: form.destinationAirportName || form.destinationCity,
+                iata: form.destinationIata,
+                cityName: form.destinationCity,
+              }
+            : null
+        }
+        onSelect={(place) => {
+          if (place) {
+            setForm({
+              ...form,
+              destinationCity: place.cityName || place.name,
+              destinationIata: place.iata,
+              destinationAirportName: place.name,
+            });
+          } else {
+            setForm({
+              ...form,
+              destinationCity: "",
+              destinationIata: "",
+              destinationAirportName: "",
+            });
+          }
+        }}
+      />
 
       <div>
         <label className="block text-sm font-semibold text-foreground mb-1">

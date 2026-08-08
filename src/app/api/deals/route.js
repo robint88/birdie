@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/auth";
 
@@ -28,8 +29,9 @@ export async function GET() {
 
 // POST /api/deals - create a deal (admin only)
 export async function POST(request) {
-  const user = await getOrCreateUser();
-  if (!user || user.id !== process.env.ADMIN_USER_ID) {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
+  if (!adminId || userId !== adminId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
