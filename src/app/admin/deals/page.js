@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { getOrCreateUser } from "@/lib/auth";
 import DealForm from "@/components/admin/DealForm";
 import DealListItem from "@/components/admin/DealListItem";
 
@@ -12,10 +12,11 @@ export const metadata = {
 };
 
 export default async function AdminDealsPage() {
-  const user = await getOrCreateUser();
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
 
-  if (!user || user.id !== ADMIN_USER_ID) {
-    redirect("/admin");
+  if (!adminId || userId !== adminId) {
+    notFound();
   }
 
   const deals = await prisma.featuredDeal.findMany({
