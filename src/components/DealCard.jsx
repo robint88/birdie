@@ -71,6 +71,11 @@ export default function DealCard({ deal }) {
         <p className="mt-3 text-xs italic text-muted-foreground">{deal.note}</p>
       )}
 
+      {/* Price disclaimer */}
+      <p className="mt-4 text-xs text-muted-foreground">
+        Price correct as of {formatDate(new Date(deal.createdAt))} — always worth checking current pricing before booking.
+      </p>
+
       {/* Booking links */}
       <div className="mt-6 space-y-2 border-t border-border pt-4">
         <div>
@@ -82,9 +87,6 @@ export default function DealCard({ deal }) {
           >
             Book via Kiwi.com
           </a>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Prices may vary slightly on Kiwi.com, worth a quick check
-          </p>
         </div>
 
         {deal.directAirlineUrl && (

@@ -1,36 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { SignedIn, SignedOut, SignInButton, SignUpButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
-export default function MobileNav() {
+export default function MobileNav({ unreadCount = 0, displayCount = 0 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      {/* Hamburger button */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="lg:hidden flex flex-col gap-1.5 p-1.5"
-        aria-label="Toggle menu"
-      >
-        <span
-          className={`block h-0.5 w-5 bg-foreground transition-all ${
-            open ? "rotate-45 translate-y-2" : ""
-          }`}
-        />
-        <span
-          className={`block h-0.5 w-5 bg-foreground transition-all ${
-            open ? "opacity-0" : ""
-          }`}
-        />
-        <span
-          className={`block h-0.5 w-5 bg-foreground transition-all ${
-            open ? "-rotate-45 -translate-y-2" : ""
-          }`}
-        />
-      </button>
+      <div className="lg:hidden flex items-center gap-2">
+        {/* Hamburger button */}
+        <button
+          onClick={() => setOpen(!open)}
+          className="flex flex-col gap-1.5 p-1.5"
+          aria-label="Toggle menu"
+        >
+          <span
+            className={`block h-0.5 w-5 bg-foreground transition-all ${
+              open ? "rotate-45 translate-y-2" : ""
+            }`}
+          />
+          <span
+            className={`block h-0.5 w-5 bg-foreground transition-all ${
+              open ? "opacity-0" : ""
+            }`}
+          />
+          <span
+            className={`block h-0.5 w-5 bg-foreground transition-all ${
+              open ? "-rotate-45 -translate-y-2" : ""
+            }`}
+          />
+        </button>
+
+        {/* User button always visible on mobile */}
+        <SignedIn>
+          <div className="relative">
+            <UserButton appearance={{ elements: { avatarBox: "h-8 w-8" } }}>
+              <UserButton.MenuItems>
+                <UserButton.Link label="Manage subscription" href="/dashboard/billing" />
+              </UserButton.MenuItems>
+            </UserButton>
+            {unreadCount > 0 && (
+              <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-coral text-xs font-bold text-white shadow-md">
+                {displayCount}
+              </div>
+            )}
+          </div>
+        </SignedIn>
+      </div>
 
       {/* Mobile menu */}
       {open && (

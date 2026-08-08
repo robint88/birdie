@@ -57,3 +57,20 @@ export async function GET(request, { params }) {
 
   return NextResponse.json(deal);
 }
+
+// DELETE /api/deals/[id] - permanently delete a deal (admin only)
+export async function DELETE(request, { params }) {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_USER_ID;
+  if (!adminId || userId !== adminId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+  }
+
+  const { id } = params;
+
+  const deal = await prisma.featuredDeal.delete({
+    where: { id },
+  });
+
+  return NextResponse.json({ success: true, deal });
+}

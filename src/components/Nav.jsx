@@ -57,7 +57,7 @@ export default function Nav() {
     <header className="w-full">
       <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
-        <MobileNav />
+        <MobileNav unreadCount={unreadCount} displayCount={displayCount} />
         <div className="hidden lg:flex items-center gap-2 sm:gap-3">
           <SignedOut>
             <Button href="/deals" variant="ghost" size="md">

@@ -22,6 +22,26 @@ export default function DealListItem({ deal }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to permanently delete this deal? This cannot be undone.")) {
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/deals/${deal.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete deal");
+      }
+      router.refresh();
+    } catch (err) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="rounded-lg border border-border bg-card/40 p-4">
       <div className="flex items-start justify-between gap-4">
@@ -54,13 +74,20 @@ export default function DealListItem({ deal }) {
             </span>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 items-end">
           <button
             onClick={handleToggleActive}
             disabled={loading}
             className="rounded bg-muted/20 text-muted-foreground px-3 py-1 text-sm font-semibold hover:bg-muted/30 disabled:opacity-60"
           >
             {deal.isActive ? "Deactivate" : "Activate"}
+          </button>
+          <button
+            onClick={handleDelete}
+            disabled={loading}
+            className="rounded bg-destructive/20 text-destructive px-3 py-1 text-sm font-semibold hover:bg-destructive/30 disabled:opacity-60"
+          >
+            Delete
           </button>
         </div>
       </div>
