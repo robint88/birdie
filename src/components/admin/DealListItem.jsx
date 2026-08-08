@@ -1,0 +1,69 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { formatMoney, formatDate } from "@/lib/format";
+
+export default function DealListItem({ deal }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleToggleActive = async () => {
+    setLoading(true);
+    try {
+      await fetch(`/api/deals/${deal.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !deal.isActive }),
+      });
+      router.refresh();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-border bg-card/40 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <h3 className="font-semibold text-foreground">
+            {deal.departureIata} → {deal.destinationIata}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {deal.airline} • {formatDate(new Date(deal.outboundDate))} •{" "}
+            {formatMoney(deal.pricePence)}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <span
+              className={`rounded-full text-xs font-semibold px-2 py-1 ${
+                deal.isActive
+                  ? "bg-sky/20 text-sky"
+                  : "bg-muted/20 text-muted-foreground"
+              }`}
+            >
+              {deal.isActive ? "Active" : "Inactive"}
+            </span>
+            <span
+              className={`rounded-full text-xs font-semibold px-2 py-1 ${
+                deal.visibility === "public"
+                  ? "bg-land/20 text-land"
+                  : "bg-coral/20 text-coral"
+              }`}
+            >
+              {deal.visibility === "public" ? "Public" : "Subscribers Only"}
+            </span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={handleToggleActive}
+            disabled={loading}
+            className="rounded bg-muted/20 text-muted-foreground px-3 py-1 text-sm font-semibold hover:bg-muted/30 disabled:opacity-60"
+          >
+            {deal.isActive ? "Deactivate" : "Activate"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

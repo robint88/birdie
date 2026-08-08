@@ -105,3 +105,28 @@ model RouteAverage {
   @@unique([departureIata, destinationIata, tripType])
   @@index([departureIata, destinationIata])
 }
+
+model FeaturedDeal {
+  id                        String    @id @default(cuid())
+  departureCity             String
+  departureIata             String
+  destinationCity           String
+  destinationIata           String
+  airline                   String
+  outboundDate              DateTime
+  outboundTime              String? // HH:mm format, optional
+  returnDate                DateTime? // null for one-way
+  returnTime                String? // HH:mm format, optional
+  pricePence                Int
+  tripType                  String    // "one-way" | "return"
+  note                      String? // optional short note about the deal
+  directAirlineUrl          String? // optional direct booking URL with airline
+  visibility                String    @default("public") // "public" | "subscribers-only"
+  isActive                  Boolean   @default(true)
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([visibility])
+  @@index([createdAt])
+}

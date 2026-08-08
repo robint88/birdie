@@ -80,6 +80,9 @@ export default function Nav() {
                 </div>
               )}
             </div>
+            <Button href="/deals" variant="ghost" size="md">
+              Deals
+            </Button>
             {/* New watch: full label on wider screens, compact "+" on mobile so
                 the nav doesn't overflow. */}
             <Button href="/dashboard/new" size="md" aria-label="New watch">
