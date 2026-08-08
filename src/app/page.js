@@ -73,6 +73,23 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Deals CTA - swapped colors */}
+      <section className="mx-auto max-w-6xl px-6 pb-28">
+        <div className="rounded-card bg-coral px-8 py-16 text-center shadow-lift">
+          <h2 className="font-display text-3xl font-bold md:text-4xl text-coral-foreground">
+            Check out some of the latest deals we've found!
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-lg text-coral-foreground">
+            Browse handpicked flight deals updated regularly. Sign up to unlock deals exclusive to subscribers.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link href="/deals" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-sky text-white shadow hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
+              View all deals
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing */}
       <section className="mx-auto max-w-5xl px-6 pb-24">
         <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">

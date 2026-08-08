@@ -17,8 +17,10 @@ export async function PATCH(request, { params }) {
     data: {
       ...(body.departureCity && { departureCity: body.departureCity }),
       ...(body.departureIata && { departureIata: body.departureIata.toUpperCase() }),
+      ...(body.departureAirportName && { departureAirportName: body.departureAirportName }),
       ...(body.destinationCity && { destinationCity: body.destinationCity }),
       ...(body.destinationIata && { destinationIata: body.destinationIata.toUpperCase() }),
+      ...(body.destinationAirportName && { destinationAirportName: body.destinationAirportName }),
       ...(body.airline && { airline: body.airline }),
       ...(body.outboundDate && { outboundDate: new Date(body.outboundDate) }),
       ...(body.outboundTime !== undefined && { outboundTime: body.outboundTime }),

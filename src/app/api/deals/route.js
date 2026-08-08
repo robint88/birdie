@@ -39,8 +39,10 @@ export async function POST(request) {
     data: {
       departureCity: body.departureCity,
       departureIata: body.departureIata?.toUpperCase(),
+      departureAirportName: body.departureAirportName,
       destinationCity: body.destinationCity,
       destinationIata: body.destinationIata?.toUpperCase(),
+      destinationAirportName: body.destinationAirportName,
       airline: body.airline,
       outboundDate: new Date(body.outboundDate),
       outboundTime: body.outboundTime || null,

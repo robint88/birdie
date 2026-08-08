@@ -37,7 +37,7 @@ export default function DealCard({ deal }) {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <h3 className="text-lg font-semibold text-foreground">
-            {deal.departureIata} → {deal.destinationIata}
+            {deal.departureAirportName || deal.departureIata} → {deal.destinationAirportName || deal.destinationIata}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">{deal.airline}</p>
         </div>
@@ -99,9 +99,9 @@ export default function DealCard({ deal }) {
         )}
       </div>
 
-      {/* Affiliate disclosure */}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Using this link costs you nothing extra. We get a small cut if you book through it, which helps keep Birdie running.
+      {/* Affiliate disclosure - small print at bottom */}
+      <p className="mt-4 text-xs text-muted-foreground/70">
+        Kiwi is an affiliate of Birdie. We get a small cut if you book through it, which helps keep Birdie running.
       </p>
     </div>
   );

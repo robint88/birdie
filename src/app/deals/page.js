@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { SignUpButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/auth";
+import Nav from "@/components/Nav";
 import DealCard from "@/components/DealCard";
 
 export const metadata = {
@@ -28,8 +30,10 @@ export default async function DealsPage() {
   const deals = await prisma.featuredDeal.findMany(query);
 
   return (
-    <main className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-6xl px-6 py-16">
+    <>
+      <Nav />
+      <main className="min-h-dvh bg-background">
+        <div className="mx-auto max-w-6xl px-6 py-16">
         <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
           Featured Deals
         </h1>
@@ -50,22 +54,24 @@ export default async function DealsPage() {
         )}
 
         {!isSignedIn && (
-          <div className="mt-16 rounded-card border border-sky bg-sky/5 px-8 py-6 text-center">
-            <p className="text-foreground">
-              Sign up, or try your first month for £3 with code{" "}
-              <span className="font-semibold">FIRSTMONTH</span>, to see all our latest deals AND set up your own watches to track flights you actually care about.
+          <div className="mt-24 rounded-card bg-sky px-8 py-16 text-center shadow-lift">
+            <h2 className="font-display text-3xl font-bold md:text-4xl text-primary-foreground">
+              Ready to find great deals?
+            </h2>
+            <p className="mx-auto mt-4 max-w-lg text-lg text-primary-foreground">
+              Sign up, or try your first month for £3 with code <span className="font-semibold">FIRSTMONTH</span>, to see all our latest deals AND set up your own watches to track flights you actually care about.
             </p>
-            <div className="mt-4 flex justify-center gap-3">
-              <Link href="/subscribe" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all px-5 py-2.5 text-sm bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0">
-                See all deals
-              </Link>
-              <Link href="/" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all px-5 py-2.5 text-sm bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0">
-                Learn more
-              </Link>
+            <div className="mt-8 flex justify-center">
+              <SignUpButton mode="modal">
+                <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
+                  Start watching flights
+                </button>
+              </SignUpButton>
             </div>
           </div>
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   );
 }

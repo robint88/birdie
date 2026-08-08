@@ -11,8 +11,10 @@ export default function DealForm({ deal = null }) {
   const [form, setForm] = useState({
     departureCity: deal?.departureCity || "",
     departureIata: deal?.departureIata || "",
+    departureAirportName: deal?.departureAirportName || "",
     destinationCity: deal?.destinationCity || "",
     destinationIata: deal?.destinationIata || "",
+    destinationAirportName: deal?.destinationAirportName || "",
     airline: deal?.airline || "",
     outboundDate: deal?.outboundDate ? deal.outboundDate.split("T")[0] : "",
     outboundTime: deal?.outboundTime || "",
@@ -64,8 +66,10 @@ export default function DealForm({ deal = null }) {
         setForm({
           departureCity: "",
           departureIata: "",
+          departureAirportName: "",
           destinationCity: "",
           destinationIata: "",
+          destinationAirportName: "",
           airline: "",
           outboundDate: "",
           outboundTime: "",
@@ -124,6 +128,21 @@ export default function DealForm({ deal = null }) {
         </div>
       </div>
 
+      <div>
+        <label className="block text-sm font-semibold text-foreground mb-1">
+          Departure Airport Name (e.g. "London Heathrow")
+        </label>
+        <input
+          type="text"
+          name="departureAirportName"
+          value={form.departureAirportName}
+          onChange={handleChange}
+          placeholder="e.g., London Heathrow, Paris Charles de Gaulle"
+          className="w-full rounded border border-border px-3 py-2 text-sm"
+          required
+        />
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label className="block text-sm font-semibold text-foreground mb-1">
@@ -152,6 +171,21 @@ export default function DealForm({ deal = null }) {
             required
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold text-foreground mb-1">
+          Destination Airport Name (e.g. "Paris Charles de Gaulle")
+        </label>
+        <input
+          type="text"
+          name="destinationAirportName"
+          value={form.destinationAirportName}
+          onChange={handleChange}
+          placeholder="e.g., Paris Charles de Gaulle, Barcelona El Prat"
+          className="w-full rounded border border-border px-3 py-2 text-sm"
+          required
+        />
       </div>
 
       <div>

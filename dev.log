@@ -2,11 +2,22 @@
 > birdie@0.1.0 dev
 > next dev
 
- ⚠ Port 3000 is in use by process 26804, using available port 3007 instead.
+ ⚠ Port 3000 is in use by process 26804, using available port 3008 instead.
    ▲ Next.js 15.5.21
-   - Local:        http://localhost:3007
-   - Network:      http://100.101.9.63:3007
+   - Local:        http://localhost:3008
+   - Network:      http://100.101.9.63:3008
    - Environments: .env
 
  ✓ Starting...
- ✓ Ready in 1486ms
+ ✓ Ready in 1846ms
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 710ms (222 modules)
+ ○ Compiling /deals ...
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (192kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ✓ Compiled /deals in 3.5s (1111 modules)
+Received `true` for a non-boolean attribute `nowprocket`.
+
+If you want to write it to the DOM, pass a string instead: nowprocket="true" or nowprocket={value.toString()}.
+React does not recognize the `seraphAccelCrit` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `seraphaccelcrit` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+ GET /deals 200 in 4392ms
+ GET /deals 200 in 85ms

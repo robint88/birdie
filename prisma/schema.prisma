@@ -110,8 +110,10 @@ model FeaturedDeal {
   id                        String    @id @default(cuid())
   departureCity             String
   departureIata             String
+  departureAirportName      String?   // full display name, e.g. "London Heathrow"
   destinationCity           String
   destinationIata           String
+  destinationAirportName    String?   // full display name, e.g. "Paris Charles de Gaulle"
   airline                   String
   outboundDate              DateTime
   outboundTime              String? // HH:mm format, optional

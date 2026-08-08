@@ -58,6 +58,9 @@ export default function Nav() {
         <Logo />
         <div className="flex items-center gap-2 sm:gap-3">
           <SignedOut>
+            <Button href="/deals" variant="ghost" size="md">
+              Deals
+            </Button>
             <SignInButton mode="modal">
               <button className="text-sm font-semibold text-muted-foreground hover:text-foreground">
                 Sign in
@@ -70,6 +73,9 @@ export default function Nav() {
             </SignUpButton>
           </SignedOut>
           <SignedIn>
+            <Button href="/deals" variant="ghost" size="md">
+              Deals
+            </Button>
             <div className="relative">
               <Button href="/dashboard" variant="ghost" size="md">
                 Dashboard
@@ -80,9 +86,6 @@ export default function Nav() {
                 </div>
               )}
             </div>
-            <Button href="/deals" variant="ghost" size="md">
-              Deals
-            </Button>
             {/* New watch: full label on wider screens, compact "+" on mobile so
                 the nav doesn't overflow. */}
             <Button href="/dashboard/new" size="md" aria-label="New watch">

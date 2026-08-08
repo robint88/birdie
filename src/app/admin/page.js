@@ -441,7 +441,16 @@ export default async function AdminPage() {
           Live operational metrics. Only you can see this page.
         </p>
 
-        <nav className="mt-6 flex flex-wrap gap-2 border-b border-sky-100 pb-4">
+        <div className="mt-6 mb-6 flex gap-3">
+          <a
+            href="/admin/deals"
+            className="inline-flex items-center gap-2 rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white transition-all hover:shadow-lg hover:-translate-y-0.5"
+          >
+            ➜ Manage Deals
+          </a>
+        </div>
+
+        <nav className="flex flex-wrap gap-2 border-b border-sky-100 pb-4">
           <NavLink href="#users">Users</NavLink>
           <NavLink href="#watches">Watches</NavLink>
           <NavLink href="#time-to-alert">Time to Alert</NavLink>
