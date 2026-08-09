@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import MetaPixelSubscribe from '@/components/MetaPixelSubscribe';
 
 export default function SuccessPage() {
   return (
     <div className="min-h-dvh bg-background flex flex-col items-center justify-center px-4">
+      <MetaPixelSubscribe />
       <div className="text-center max-w-md">
         <div className="text-6xl mb-4">✓</div>
         <h1 className="text-3xl font-bold text-foreground mb-2 font-fredoka">
