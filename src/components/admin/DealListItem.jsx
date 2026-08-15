@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export default function DealListItem({ deal }) {
@@ -75,6 +76,12 @@ export default function DealListItem({ deal }) {
           </div>
         </div>
         <div className="flex flex-col gap-2 items-end">
+          <Link
+            href={`/admin/deals/${deal.id}/edit`}
+            className="rounded bg-sky/20 text-sky px-3 py-1 text-sm font-semibold hover:bg-sky/30"
+          >
+            Edit
+          </Link>
           <button
             onClick={handleToggleActive}
             disabled={loading}

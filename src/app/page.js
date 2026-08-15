@@ -124,6 +124,10 @@ export default function Home() {
                 <span className="text-sky">✓</span>
                 <span className="text-foreground">Email alerts</span>
               </div>
+              <div className="flex gap-3">
+                <span className="text-sky">✓</span>
+                <span className="text-foreground">Access to exclusive deals</span>
+              </div>
             </div>
           </div>
 
@@ -151,6 +155,10 @@ export default function Home() {
               <div className="flex gap-3">
                 <span className="text-coral">✓</span>
                 <span className="text-foreground">Email alerts</span>
+              </div>
+              <div className="flex gap-3">
+                <span className="text-coral">✓</span>
+                <span className="text-foreground">Access to exclusive deals</span>
               </div>
               <div className="flex gap-3">
                 <span className="text-coral">✓</span>
