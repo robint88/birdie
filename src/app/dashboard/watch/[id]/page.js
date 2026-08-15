@@ -16,6 +16,7 @@ import {
   formatDateTime,
 } from "@/lib/format";
 import { effectiveStatus, lastSearchDate } from "@/lib/expiry";
+import { buildKiwiUrl } from "@/lib/buildKiwiUrl";
 
 export default async function WatchDetailPage({ params }) {
   const { id } = await params;
@@ -181,18 +182,7 @@ export default async function WatchDetailPage({ params }) {
                 alertReturnDate = alertRetDate.toISOString().split("T")[0];
               }
 
-              const alertParams = new URLSearchParams({
-                from: watch.departureIata,
-                to: watch.destinationIata,
-                departure: alertDeparture,
-                marker: "759753",
-              });
-
-              if (alertReturnDate) {
-                alertParams.append("return", alertReturnDate);
-              }
-
-              const alertKiwiUrl = `https://www.kiwi.com/deep?${alertParams.toString()}`;
+              const alertKiwiUrl = buildKiwiUrl(watch.departureIata, watch.destinationIata, alertDeparture, alertReturnDate);
 
               return (
                 <li key={alert.id}>

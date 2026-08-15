@@ -1,6 +1,7 @@
 "use client";
 
 import { formatMoney, formatDate } from "@/lib/format";
+import { buildKiwiUrl } from "@/lib/buildKiwiUrl";
 
 export default function DealCard({ deal }) {
   const outboundDateTime = new Date(deal.outboundDate);
@@ -16,19 +17,10 @@ export default function DealCard({ deal }) {
     returnDateFormatted = formatDate(returnDateTime);
   }
 
-  // Build Kiwi.com affiliate deep link (similar to watch booking links)
   const kiwiBuildUrl = () => {
-    const params = new URLSearchParams({
-      from_name: deal.departureIata,
-      to_name: deal.destinationIata,
-      departure: outboundDateTime.toISOString().split("T")[0],
-      ...(returnDateTime && { return: returnDateTime.toISOString().split("T")[0] }),
-      flyFrom: deal.departureIata,
-      flyTo: deal.destinationIata,
-      dateFrom: outboundDateTime.toISOString().split("T")[0],
-      dateTo: outboundDateTime.toISOString().split("T")[0],
-    });
-    return `https://kiwi.com/?${params.toString()}`;
+    const departureDate = outboundDateTime.toISOString().split("T")[0];
+    const returnDate = returnDateTime ? returnDateTime.toISOString().split("T")[0] : null;
+    return buildKiwiUrl(deal.departureIata, deal.destinationIata, departureDate, returnDate);
   };
 
   return (
