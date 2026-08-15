@@ -9,6 +9,12 @@ export default function DealForm({ deal = null }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const formatDateForInput = (dateValue) => {
+    if (!dateValue) return "";
+    const date = new Date(dateValue);
+    return date.toISOString().split("T")[0];
+  };
+
   const [form, setForm] = useState({
     departureCity: deal?.departureCity || "",
     departureIata: deal?.departureIata || "",
@@ -17,9 +23,9 @@ export default function DealForm({ deal = null }) {
     destinationIata: deal?.destinationIata || "",
     destinationAirportName: deal?.destinationAirportName || "",
     airline: deal?.airline || "",
-    outboundDate: deal?.outboundDate ? deal.outboundDate.split("T")[0] : "",
+    outboundDate: formatDateForInput(deal?.outboundDate),
     outboundTime: deal?.outboundTime || "",
-    returnDate: deal?.returnDate ? deal.returnDate.split("T")[0] : "",
+    returnDate: formatDateForInput(deal?.returnDate),
     returnTime: deal?.returnTime || "",
     pricePence: deal?.pricePence ? (deal.pricePence / 100).toFixed(2) : "",
     tripType: deal?.tripType || "return",
