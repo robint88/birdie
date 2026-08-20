@@ -102,12 +102,12 @@ export default function SubscribePage() {
       </section>
 
       {/* Plans */}
-      <section className="mx-auto max-w-5xl px-6 pb-24">
+      <section className="mx-auto max-w-5xl px-6 py-24">
         <div className="grid gap-8 md:grid-cols-2">
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className={`rounded-card border p-8 transition-all ${
+              className={`rounded-card border p-8 shadow-soft transition-all hover:shadow-lift ${
                 plan.highlighted
                   ? 'border-coral/30 bg-coral/5 ring-2 ring-coral/20'
                   : 'border-sky/30 bg-sky/5 ring-2 ring-sky/20'
@@ -137,8 +137,8 @@ export default function SubscribePage() {
                   disabled={loading}
                   className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
                     plan.highlighted
-                      ? 'bg-coral text-coral-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
-                      : 'bg-sky text-sky-foreground shadow hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
+                      ? 'bg-coral text-coral-foreground shadow hover:shadow-lift hover:-translate-y-1 active:translate-y-0'
+                      : 'bg-sky text-sky-foreground shadow hover:shadow-lift hover:-translate-y-1 active:translate-y-0'
                   } disabled:opacity-60 disabled:cursor-not-allowed`}
                 >
                   {loading ? 'Redirecting...' : 'Get started'}

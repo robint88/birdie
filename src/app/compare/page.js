@@ -28,67 +28,69 @@ export default function ComparePage() {
         </section>
 
         {/* Comparison Table */}
-        <section className="mb-16 overflow-x-auto">
-          <table className="w-full border-collapse">
+        <section className="mb-16">
+          <div className="rounded-card border border-border bg-card/50 shadow-soft p-6 overflow-x-auto">
+            <table className="w-full border-collapse">
             <thead>
               <tr className="border-b-2 border-border">
-                <th className="text-left py-4 px-3 font-semibold text-foreground">Feature</th>
-                <th className="text-left py-4 px-3 font-semibold text-foreground">Birdie</th>
-                <th className="text-left py-4 px-3 font-semibold text-foreground">Skyscanner</th>
-                <th className="text-left py-4 px-3 font-semibold text-foreground">Jack's Flight Club</th>
+                <th className="text-left py-5 px-4 font-semibold text-foreground">Feature</th>
+                <th className="text-left py-5 px-4 font-semibold text-foreground">Birdie</th>
+                <th className="text-left py-5 px-4 font-semibold text-foreground">Skyscanner</th>
+                <th className="text-left py-5 px-4 font-semibold text-foreground">Jack's Flight Club</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Set your own route, dates, budget</td>
-                <td className="py-4 px-3 text-sky">Yes, that's the whole point</td>
-                <td className="py-4 px-3 text-muted-foreground">Route and dates only, no budget field</td>
-                <td className="py-4 px-3 text-muted-foreground">No, you get whatever's curated</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Set your own route, dates, budget</td>
+                <td className="py-5 px-4 text-sky">Yes, that's the whole point</td>
+                <td className="py-5 px-4 text-muted-foreground">Route and dates only, no budget field</td>
+                <td className="py-5 px-4 text-muted-foreground">No, you get whatever's curated</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Alerts matched to your exact trip</td>
-                <td className="py-4 px-3 text-sky">Yes</td>
-                <td className="py-4 px-3 text-muted-foreground">Price Alerts on saved routes</td>
-                <td className="py-4 px-3 text-muted-foreground">No, broadcast to all members</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Alerts matched to your exact trip</td>
+                <td className="py-5 px-4 text-sky">Yes</td>
+                <td className="py-5 px-4 text-muted-foreground">Price Alerts on saved routes</td>
+                <td className="py-5 px-4 text-muted-foreground">No, broadcast to all members</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">"Anywhere, anytime" deals</td>
-                <td className="py-4 px-3 text-muted-foreground">No, only what you asked for</td>
-                <td className="py-4 px-3 text-muted-foreground">Optional "Everywhere" search</td>
-                <td className="py-4 px-3 text-sky">Yes, that's the format</td>
+                <td className="py-5 px-4 font-semibold text-foreground">"Anywhere, anytime" deals</td>
+                <td className="py-5 px-4 text-muted-foreground">No, only what you asked for</td>
+                <td className="py-5 px-4 text-muted-foreground">Optional "Everywhere" search</td>
+                <td className="py-5 px-4 text-sky">Yes, that's the format</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Price checks</td>
-                <td className="py-4 px-3 text-sky">Multiple times a day</td>
-                <td className="py-4 px-3 text-muted-foreground">On search / when saved</td>
-                <td className="py-4 px-3 text-muted-foreground">Curated by the team, not automated</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Price checks</td>
+                <td className="py-5 px-4 text-sky">Multiple times a day</td>
+                <td className="py-5 px-4 text-muted-foreground">On search / when saved</td>
+                <td className="py-5 px-4 text-muted-foreground">Curated by the team, not automated</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Worldwide routes</td>
-                <td className="py-4 px-3 text-sky">Yes, priced in GBP</td>
-                <td className="py-4 px-3 text-sky">Yes</td>
-                <td className="py-4 px-3 text-muted-foreground">Limited by departure airport coverage</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Worldwide routes</td>
+                <td className="py-5 px-4 text-sky">Yes, priced in GBP</td>
+                <td className="py-5 px-4 text-sky">Yes</td>
+                <td className="py-5 px-4 text-muted-foreground">Limited by departure airport coverage</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Direct booking link</td>
-                <td className="py-4 px-3 text-sky">Yes, via Kiwi.com</td>
-                <td className="py-4 px-3 text-sky">Yes, via partner sites</td>
-                <td className="py-4 px-3 text-sky">Yes, via provided links</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Direct booking link</td>
+                <td className="py-5 px-4 text-sky">Yes, via Kiwi.com</td>
+                <td className="py-5 px-4 text-sky">Yes, via partner sites</td>
+                <td className="py-5 px-4 text-sky">Yes, via provided links</td>
               </tr>
               <tr className="border-b border-border/50">
-                <td className="py-4 px-3 font-semibold text-foreground">Who runs it</td>
-                <td className="py-4 px-3 text-muted-foreground">One person</td>
-                <td className="py-4 px-3 text-muted-foreground">Large company</td>
-                <td className="py-4 px-3 text-muted-foreground">Team + editorial curation</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Who runs it</td>
+                <td className="py-5 px-4 text-muted-foreground">One person</td>
+                <td className="py-5 px-4 text-muted-foreground">Large company</td>
+                <td className="py-5 px-4 text-muted-foreground">Team + editorial curation</td>
               </tr>
               <tr>
-                <td className="py-4 px-3 font-semibold text-foreground">Cost</td>
-                <td className="py-4 px-3 text-sky">£4.99/mo or £50/yr</td>
-                <td className="py-4 px-3 text-sky">Free</td>
-                <td className="py-4 px-3 text-muted-foreground">Free tier + £48/yr Premium</td>
+                <td className="py-5 px-4 font-semibold text-foreground">Cost</td>
+                <td className="py-5 px-4 text-sky">£4.99/mo or £50/yr</td>
+                <td className="py-5 px-4 text-sky">Free</td>
+                <td className="py-5 px-4 text-muted-foreground">Free tier + £48/yr Premium</td>
               </tr>
             </tbody>
           </table>
+          </div>
         </section>
 
         {/* Why this matters */}

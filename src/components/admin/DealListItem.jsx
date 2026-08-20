@@ -44,7 +44,7 @@ export default function DealListItem({ deal }) {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card/40 p-4">
+    <div className="rounded-card border border-border bg-card/40 p-6 shadow-soft transition-all hover:shadow-lift">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <h3 className="font-semibold text-foreground">

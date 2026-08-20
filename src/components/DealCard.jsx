@@ -24,7 +24,7 @@ export default function DealCard({ deal }) {
   };
 
   return (
-    <div className="group rounded-card border border-border bg-card/40 p-6 transition-all hover:bg-card/80 hover:shadow-lg hover:-translate-y-0.5">
+    <div className="group rounded-card border border-border bg-card/40 p-8 shadow-soft transition-all hover:shadow-lift hover:-translate-y-1">
       {/* Header: Route + Airline */}
       <div className="flex items-start justify-between">
         <div className="flex-1">

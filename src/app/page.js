@@ -55,7 +55,7 @@ export default function Home() {
       <BirdieHero />
 
       {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl px-6 pt-12 pb-24">
+      <section id="how" className="mx-auto max-w-6xl px-6 py-20">
         <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
           Three steps, then forget about it
         </h2>
@@ -66,7 +66,7 @@ export default function Home() {
             return (
               <div
                 key={step.title}
-                className={`rounded-card border border-border ${bgColor} p-7 shadow-soft transition-transform hover:-translate-y-1 hover:rotate-1`}
+                className={`rounded-card border border-border ${bgColor} p-8 shadow-soft transition-all hover:shadow-lift hover:-translate-y-1 hover:rotate-1`}
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky/20 font-bold text-sky">
                   {i + 1}
@@ -82,7 +82,7 @@ export default function Home() {
       </section>
 
       {/* Deals CTA - swapped colors */}
-      <section className="mx-auto max-w-6xl px-6 pb-28">
+      <section className="mx-auto max-w-6xl px-6 py-24">
         <div className="rounded-card bg-coral px-8 py-16 text-center shadow-lift">
           <h2 className="font-display text-3xl font-bold md:text-4xl text-coral-foreground">
             Check out some of the latest deals we've found!
@@ -99,13 +99,13 @@ export default function Home() {
       </section>
 
       {/* Pricing */}
-      <section className="mx-auto max-w-5xl px-6 pb-24">
+      <section className="mx-auto max-w-5xl px-6 py-24">
         <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
           Simple pricing
         </h2>
         <div className="mt-12 grid gap-8 md:grid-cols-2">
           {/* Monthly */}
-          <div className="rounded-card border border-sky/30 bg-sky/5 ring-2 ring-sky/20 p-8 transition-all">
+          <div className="rounded-card border border-sky/30 bg-sky/5 ring-2 ring-sky/20 p-8 shadow-soft transition-all hover:shadow-lift">
             <h3 className="text-2xl font-bold text-foreground font-fredoka">Monthly</h3>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-4xl font-bold text-foreground font-fredoka">
@@ -140,7 +140,7 @@ export default function Home() {
           </div>
 
           {/* Annual */}
-          <div className="rounded-card border border-coral/30 bg-coral/5 ring-2 ring-coral/20 p-8 transition-all">
+          <div className="rounded-card border border-coral/30 bg-coral/5 ring-2 ring-coral/20 p-8 shadow-soft transition-all hover:shadow-lift">
             <h3 className="text-2xl font-bold text-foreground font-fredoka">Annual</h3>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-4xl font-bold text-foreground font-fredoka">
@@ -178,18 +178,18 @@ export default function Home() {
       </section>
 
       {/* Common questions */}
-      <section className="mx-auto max-w-4xl px-6 pb-24">
+      <section className="mx-auto max-w-4xl px-6 py-24">
         <h2 className="font-display text-center text-2xl font-bold text-foreground md:text-3xl">
           A few things people ask
         </h2>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2">
           {FAQS.map((item, i) => {
             const bgColors = ["bg-sky/5", "bg-coral/5", "bg-land/5"];
             const bgColor = bgColors[i % 3];
             return (
               <div
                 key={item.q}
-                className={`rounded-card border border-border ${bgColor} p-6 shadow-soft`}
+                className={`rounded-card border border-border ${bgColor} p-8 shadow-soft transition-all hover:shadow-lift`}
               >
                 <h3 className="font-semibold text-foreground">{item.q}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{item.a}</p>
@@ -200,7 +200,7 @@ export default function Home() {
       </section>
 
       {/* Closing CTA */}
-      <section className="mx-auto max-w-6xl px-6 pb-28">
+      <section className="mx-auto max-w-6xl px-6 py-24">
         <div className="rounded-card bg-sky px-8 py-16 text-center shadow-lift">
           <h2 className="font-display text-3xl font-bold md:text-4xl text-primary-foreground">
             Where do you want to go?
