@@ -1,3 +1,5 @@
+import Nav from "@/components/Nav";
+
 export const metadata = {
   title: "Birdie vs. Skyscanner vs. Jack's Flight Club - Flight Price Alert Comparison",
   description:
@@ -7,6 +9,7 @@ export const metadata = {
 export default function ComparePage() {
   return (
     <main className="min-h-dvh bg-background">
+      <Nav />
       {/* Header */}
       <div className="border-b border-border">
         <div className="mx-auto max-w-4xl px-6 py-8">
