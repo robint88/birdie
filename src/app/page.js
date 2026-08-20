@@ -29,7 +29,7 @@ const FAQS = [
   },
   {
     q: "Isn't this just another deals newsletter?",
-    a: "Not quite. Those blast you with whatever's cheap that week, wherever it's going. Birdie only ever watches the exact cheap flights you actually asked for, on the dates you actually want to go.",
+    a: "Not quite. Those blast you with whatever's cheap that week, wherever it's going. Birdie only ever watches your route, your dates, and your budget, nothing else, nothing broadcast.",
   },
   {
     q: "Will you spam me?",
@@ -38,6 +38,14 @@ const FAQS = [
   {
     q: "Can I watch more than one trip?",
     a: "Go for it.",
+  },
+  {
+    q: "How often does Birdie check prices?",
+    a: "Multiple times a day, every day, for as long as the watch is active.",
+  },
+  {
+    q: "Does Birdie only work for UK routes?",
+    a: "Nope. You can watch flights from anywhere — London, New York, Tokyo, anywhere Duffel covers. Give us your departure city and we'll check it.",
   },
 ];
 

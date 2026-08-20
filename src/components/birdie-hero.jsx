@@ -142,7 +142,7 @@ export function BirdieHero() {
             </h1>
 
             <p className="mt-8 text-lg leading-relaxed text-muted-foreground text-pretty">
-              Birdie's a flight price alert that actually gets it. Tell us where you want to go, roughly when, and the most you'd pay, and we'll check every single day until a cheap flight turns up. No spreadsheets, no refreshing Skyscanner at 2am. Just us, quietly watching the sky.
+              Birdie's a flight price alert that actually gets it. Give us your route, your dates, and your budget — we'll check multiple times a day and email the moment a flight hits your price. No spreadsheets, no refreshing Skyscanner at 2am. Just us, quietly watching the sky.
             </p>
 
             <div id="start" className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">

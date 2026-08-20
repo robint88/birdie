@@ -20,7 +20,7 @@ const nunito = Nunito({
 export const metadata = {
   title: "Birdie - Your Eye In The Sky ✈️",
   description:
-    "Pick a trip and a price. Birdie watches flights daily and emails you the moment they drop below your target.",
+    "Birdie is a flight price alert built around your route, your dates, and your budget, not whatever's cheap to anywhere. Checks prices multiple times a day and emails you the moment your trip hits your price.",
 };
 
 export default function RootLayout({ children }) {
