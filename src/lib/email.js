@@ -441,7 +441,7 @@ export async function sendDigestEmail({ to, name, watches }) {
 }
 
 /**
- * Build the deals announcement email — a one-off announcement about the new
+ * Build the deals announcement email - a one-off announcement about the new
  * Deals page, with calls to action and subscription benefits highlighted.
  *
  * @param {object} [args]

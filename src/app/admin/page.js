@@ -383,7 +383,7 @@ export default async function AdminPage() {
   const watchCounts = usersWithWatchCounts.map((u) => u._count.watches).sort((a, b) => a - b);
   const medianWatchesPerUser =
     watchCounts.length === 0
-      ? "—"
+      ? "-"
       : watchCounts.length % 2 === 1
       ? watchCounts[Math.floor(watchCounts.length / 2)]
       : ((watchCounts[watchCounts.length / 2 - 1] + watchCounts[watchCounts.length / 2]) / 2).toFixed(2);

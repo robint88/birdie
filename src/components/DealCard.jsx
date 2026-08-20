@@ -65,7 +65,7 @@ export default function DealCard({ deal }) {
 
       {/* Price disclaimer */}
       <p className="mt-4 text-xs text-muted-foreground">
-        Price correct as of {formatDate(new Date(deal.createdAt))} — always worth checking current pricing before booking.
+        Price correct as of {formatDate(new Date(deal.createdAt))} - always worth checking current pricing before booking.
       </p>
 
       {/* Booking links */}

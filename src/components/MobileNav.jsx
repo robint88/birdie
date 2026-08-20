@@ -61,6 +61,13 @@ export default function MobileNav({ unreadCount = 0, displayCount = 0 }) {
             >
               Deals
             </Link>
+            <Link
+              href="/compare"
+              className="px-4 py-3 text-sm font-semibold text-foreground hover:bg-card rounded"
+              onClick={() => setOpen(false)}
+            >
+              Compare
+            </Link>
 
             <SignedOut>
               <SignInButton mode="modal">

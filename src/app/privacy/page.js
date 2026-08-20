@@ -40,7 +40,7 @@ export default function PrivacyPage() {
                 <p className="font-semibold text-foreground">Payment information:</p>
                 <p>
                   if you subscribe, payment is processed by Stripe. We do not store your full card
-                  details ourselves — Stripe handles this directly and securely.
+                  details ourselves - Stripe handles this directly and securely.
                 </p>
               </div>
               <div>
@@ -80,13 +80,13 @@ export default function PrivacyPage() {
               providers, each acting under their own privacy terms, solely to help us run Birdie:
             </p>
             <ul className="mt-3 space-y-2 list-disc list-inside">
-              <li><span className="font-semibold">Clerk</span> — authentication</li>
-              <li><span className="font-semibold">Stripe</span> — payment processing</li>
-              <li><span className="font-semibold">Resend</span> — email delivery</li>
-              <li><span className="font-semibold">Neon</span> — database hosting</li>
-              <li><span className="font-semibold">Vercel</span> — application hosting and analytics</li>
-              <li><span className="font-semibold">Duffel</span> — flight search (we send route/date/price parameters to retrieve flight data; we do not send your personal details to Duffel unless you use a live booking feature that requires it)</li>
-              <li><span className="font-semibold">Microsoft Clarity</span> — site behaviour analytics</li>
+              <li><span className="font-semibold">Clerk</span> - authentication</li>
+              <li><span className="font-semibold">Stripe</span> - payment processing</li>
+              <li><span className="font-semibold">Resend</span> - email delivery</li>
+              <li><span className="font-semibold">Neon</span> - database hosting</li>
+              <li><span className="font-semibold">Vercel</span> - application hosting and analytics</li>
+              <li><span className="font-semibold">Duffel</span> - flight search (we send route/date/price parameters to retrieve flight data; we do not send your personal details to Duffel unless you use a live booking feature that requires it)</li>
+              <li><span className="font-semibold">Microsoft Clarity</span> - site behaviour analytics</li>
             </ul>
             <p className="mt-3">
               If you click a link to a third-party booking or insurance partner (such as Kiwi.com
@@ -153,6 +153,38 @@ export default function PrivacyPage() {
           </div>
         </div>
       </div>
+
+      <footer className="border-t border-border py-8">
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Birdie is run by one person. Your subscription helps keep the
+            service running and keeps me doing this full-time. Thanks for being here.
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Birdie · Flight price alerts · Made for wanderers
+          </p>
+          <p className="mt-4 flex justify-center gap-6">
+            <a
+              href="mailto:hello@getbirdie.uk"
+              className="text-sm font-medium font-fredoka text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+            >
+              Contact
+            </a>
+            <a
+              href="/terms"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Terms
+            </a>
+            <a
+              href="/privacy"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Privacy
+            </a>
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }

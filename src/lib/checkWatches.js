@@ -98,7 +98,7 @@ function toPence(majorUnits) {
 
 // Update the running average price for a route (keyed by departure, destination,
 // and trip type). Called every time a PriceCheck is created, from both user
-// watches and house routes. Purely aggregate — never attributed to individuals.
+// watches and house routes. Purely aggregate - never attributed to individuals.
 // Both departure and destination IATA are normalized to parent city codes
 // (e.g., ICN → SEL, LHR → LON) to prevent data fragmentation between city-code
 // and specific-airport-code searches.

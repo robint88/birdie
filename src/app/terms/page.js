@@ -24,7 +24,7 @@ export default function TermsPage() {
             <p className="mt-3">
               Birdie lets you set a flight route, a target date window, and a maximum price.
               We check flight prices daily using third-party flight data providers and email you
-              when a matching fare is found. Birdie is an alerting tool — it does not guarantee
+              when a matching fare is found. Birdie is an alerting tool - it does not guarantee
               availability or pricing accuracy at the time you attempt to book, and prices shown
               may have changed or sold out by the time you act on an alert.
             </p>
@@ -53,7 +53,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold font-fredoka">4. Flight Data and Booking</h2>
             <ul className="mt-3 space-y-2 list-disc list-inside">
               <li>Flight prices and availability are provided by third-party data sources (including Duffel) and are not guaranteed to be accurate, current, or bookable at the time you view them.</li>
-              <li>Birdie may provide links to third-party booking partners (including Kiwi.com) and travel insurance providers (including World Nomads). We are not the seller, travel agent, or insurer for these bookings — you are booking directly with the third party, subject to their own terms.</li>
+              <li>Birdie may provide links to third-party booking partners (including Kiwi.com) and travel insurance providers (including World Nomads). We are not the seller, travel agent, or insurer for these bookings - you are booking directly with the third party, subject to their own terms.</li>
               <li>We may receive a commission when you book or purchase through these links, at no extra cost to you. This does not influence which flights we show you.</li>
               <li>We are not responsible for the accuracy of third-party listings, the outcome of any booking, or any dispute between you and a third-party provider.</li>
             </ul>
@@ -112,6 +112,38 @@ export default function TermsPage() {
           </div>
         </div>
       </div>
+
+      <footer className="border-t border-border py-8">
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Birdie is run by one person. Your subscription helps keep the
+            service running and keeps me doing this full-time. Thanks for being here.
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Birdie · Flight price alerts · Made for wanderers
+          </p>
+          <p className="mt-4 flex justify-center gap-6">
+            <a
+              href="mailto:hello@getbirdie.uk"
+              className="text-sm font-medium font-fredoka text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+            >
+              Contact
+            </a>
+            <a
+              href="/terms"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Terms
+            </a>
+            <a
+              href="/privacy"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Privacy
+            </a>
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }

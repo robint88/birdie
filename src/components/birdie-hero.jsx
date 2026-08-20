@@ -110,7 +110,7 @@ export function BirdieHero() {
       </div>
 
       <div className="relative mx-auto flex max-w-6xl flex-col px-5 pb-24 pt-6 sm:px-8 lg:pb-32">
-        {/* hero grid — deliberately asymmetric */}
+        {/* hero grid - deliberately asymmetric */}
         <div className="mt-8 grid items-center gap-10 lg:mt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
           {/* copy column */}
           <div className="max-w-xl">
@@ -142,7 +142,7 @@ export function BirdieHero() {
             </h1>
 
             <p className="mt-8 text-lg leading-relaxed text-muted-foreground text-pretty">
-              Birdie's a flight price alert that actually gets it. Give us your route, your dates, and your budget — we'll check multiple times a day and email the moment a flight hits your price. No spreadsheets, no refreshing Skyscanner at 2am. Just us, quietly watching the sky.
+              Birdie's a flight price alert that actually gets it. Give us your route, your dates, and your budget - we'll check multiple times a day and email the moment a flight hits your price. No spreadsheets, no refreshing Skyscanner at 2am. Just us, quietly watching the sky.
             </p>
 
             <div id="start" className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">

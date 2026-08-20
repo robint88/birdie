@@ -3,7 +3,7 @@ import Nav from "@/components/Nav";
 export const metadata = {
   title: "Birdie vs. Skyscanner vs. Jack's Flight Club - Flight Price Alert Comparison",
   description:
-    "How Birdie compares to Skyscanner and Jack's Flight Club. Different tools solve different problems — find out which one matches how you book flights.",
+    "How Birdie compares to Skyscanner and Jack's Flight Club. Different tools solve different problems - find out which one matches how you book flights.",
 };
 
 export default function ComparePage() {
@@ -118,7 +118,7 @@ export default function ComparePage() {
             </div>
             <div>
               <h3 className="font-semibold text-lg text-foreground">Does Birdie only work for UK departures?</h3>
-              <p className="mt-2 text-muted-foreground">Nope. You can watch flights from anywhere — London, New York, Tokyo, anywhere Duffel covers. Give us your departure city and we'll check it.</p>
+              <p className="mt-2 text-muted-foreground">Nope. You can watch flights from anywhere - London, New York, Tokyo, anywhere Duffel covers. Give us your departure city and we'll check it.</p>
             </div>
             <div>
               <h3 className="font-semibold text-lg text-foreground">How often does Birdie check prices?</h3>
@@ -127,6 +127,38 @@ export default function ComparePage() {
           </div>
         </section>
       </div>
+
+      <footer className="border-t border-border py-8 mt-16">
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Birdie is run by one person. Your subscription helps keep the
+            service running and keeps me doing this full-time. Thanks for being here.
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Birdie · Flight price alerts · Made for wanderers
+          </p>
+          <p className="mt-4 flex justify-center gap-6">
+            <a
+              href="mailto:hello@getbirdie.uk"
+              className="text-sm font-medium font-fredoka text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+            >
+              Contact
+            </a>
+            <a
+              href="/terms"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Terms
+            </a>
+            <a
+              href="/privacy"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Privacy
+            </a>
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }

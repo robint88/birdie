@@ -180,6 +180,38 @@ export default function SubscribePage() {
           <p>All payments are processed securely by Stripe.</p>
         </div>
       </section>
+
+      <footer className="border-t border-border py-8 mt-16">
+        <div className="mx-auto max-w-2xl px-6 text-center">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Birdie is run by one person. Your subscription helps keep the
+            service running and keeps me doing this full-time. Thanks for being here.
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Birdie · Flight price alerts · Made for wanderers
+          </p>
+          <p className="mt-4 flex justify-center gap-6">
+            <a
+              href="mailto:hello@getbirdie.uk"
+              className="text-sm font-medium font-fredoka text-sky underline decoration-sky/30 underline-offset-2 hover:text-sky/80"
+            >
+              Contact
+            </a>
+            <a
+              href="/terms"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Terms
+            </a>
+            <a
+              href="/privacy"
+              className="text-sm text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 hover:text-foreground"
+            >
+              Privacy
+            </a>
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
