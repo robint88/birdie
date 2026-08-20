@@ -82,7 +82,7 @@ export default function ComparePage() {
                 <td className="py-4 px-3 font-semibold text-foreground">Cost</td>
                 <td className="py-4 px-3 text-sky">£4.99/mo or £50/yr</td>
                 <td className="py-4 px-3 text-sky">Free</td>
-                <td className="py-4 px-3 text-muted-foreground">Free tier + ~£49/yr Premium</td>
+                <td className="py-4 px-3 text-muted-foreground">Free tier + £48/yr Premium</td>
               </tr>
             </tbody>
           </table>
