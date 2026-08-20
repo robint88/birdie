@@ -63,6 +63,9 @@ export default function Nav() {
             <Button href="/deals" variant="ghost" size="md">
               Deals
             </Button>
+            <Button href="/compare" variant="ghost" size="md">
+              Compare
+            </Button>
             <SignInButton mode="modal">
               <button className="text-sm font-semibold text-muted-foreground hover:text-foreground">
                 Sign in
@@ -77,6 +80,9 @@ export default function Nav() {
           <SignedIn>
             <Button href="/deals" variant="ghost" size="md">
               Deals
+            </Button>
+            <Button href="/compare" variant="ghost" size="md">
+              Compare
             </Button>
             <div className="relative">
               <Button href="/dashboard" variant="ghost" size="md">
