@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: "Does Birdie only work for UK routes?",
-    a: "Nope. You can watch flights from anywhere - London, New York, Tokyo, anywhere Duffel covers. Give us your departure city and we'll check it.",
+    a: "Nope. You can watch flights from anywhere, London, New York, Tokyo... anywhere. Give us your departure city and we'll check it.",
   },
 ];
 
