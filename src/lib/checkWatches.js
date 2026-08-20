@@ -102,70 +102,55 @@ function toPence(majorUnits) {
 // Both departure and destination IATA are normalized to parent city codes
 // (e.g., ICN → SEL, LHR → LON) to prevent data fragmentation between city-code
 // and specific-airport-code searches.
+// OPTIMIZED: Uses raw SQL UPSERT (1 query) instead of findUnique + update/create (2 queries).
+// This reduces per-watch-check database load by ~50% on the route average path.
 async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
   const tripType = watch.tripDurationDays ? "return" : "one-way";
   const normalizedDeparture = normalizeDestination(watch.departureIata);
   const normalizedDestination = normalizeDestination(watch.destinationIata);
 
-  const existing = await prisma.routeAverage.findUnique({
-    where: {
-      departureIata_destinationIata_tripType: {
-        departureIata: normalizedDeparture,
-        destinationIata: normalizedDestination,
-        tripType,
-      },
-    },
+  // Raw SQL UPSERT: insert or update the route average in a single atomic query.
+  // On conflict (existing route), recalculate the running average and track lowest price.
+  const result = await prisma.$executeRaw`
+    INSERT INTO "RouteAverage" (
+      "departureIata",
+      "destinationIata",
+      "tripType",
+      "averagePricePence",
+      "lowestPricePence",
+      "lowestPriceTravelDates",
+      "count"
+    ) VALUES (
+      ${normalizedDeparture},
+      ${normalizedDestination},
+      ${tripType},
+      ${pricePence},
+      ${pricePence},
+      ${travelDatesJson(departDate, returnDate)},
+      1
+    )
+    ON CONFLICT ("departureIata", "destinationIata", "tripType") DO UPDATE SET
+      "averagePricePence" = ROUND(
+        ("RouteAverage"."averagePricePence" * "RouteAverage"."count" + ${pricePence})::numeric
+        / ("RouteAverage"."count" + 1)
+      )::integer,
+      "lowestPricePence" = LEAST("RouteAverage"."lowestPricePence", ${pricePence}),
+      "lowestPriceTravelDates" = CASE
+        WHEN ${pricePence} < "RouteAverage"."lowestPricePence"
+        THEN ${travelDatesJson(departDate, returnDate)}
+        ELSE "RouteAverage"."lowestPriceTravelDates"
+      END,
+      "count" = "RouteAverage"."count" + 1
+  `;
+}
+
+// Helper: format travel dates as JSON for SQL insertion, or null if no date.
+function travelDatesJson(departDate, returnDate) {
+  if (!departDate) return null;
+  return JSON.stringify({
+    startDate: departDate,
+    endDate: returnDate || null,
   });
-
-  if (existing) {
-    const newCount = existing.count + 1;
-    const newAverage = Math.round(
-      (existing.averagePricePence * existing.count + pricePence) / newCount
-    );
-    // Track lowest price: only update if new price is lower (or if lowest not yet set)
-    const isNewLowest =
-      existing.lowestPricePence === null || pricePence < existing.lowestPricePence;
-    const newLowest = isNewLowest ? pricePence : existing.lowestPricePence;
-
-    // Store travel dates when a new lowest price is found
-    const travelDates = isNewLowest && departDate ? {
-      startDate: departDate,
-      endDate: returnDate || null,
-    } : undefined;
-
-    await prisma.routeAverage.update({
-      where: {
-        departureIata_destinationIata_tripType: {
-          departureIata: normalizedDeparture,
-          destinationIata: normalizedDestination,
-          tripType,
-        },
-      },
-      data: {
-        averagePricePence: newAverage,
-        lowestPricePence: newLowest,
-        ...(travelDates && { lowestPriceTravelDates: travelDates }),
-        count: newCount,
-      },
-    });
-  } else {
-    const travelDates = departDate ? {
-      startDate: departDate,
-      endDate: returnDate || null,
-    } : null;
-
-    await prisma.routeAverage.create({
-      data: {
-        departureIata: normalizedDeparture,
-        destinationIata: normalizedDestination,
-        tripType,
-        averagePricePence: pricePence,
-        lowestPricePence: pricePence,
-        lowestPriceTravelDates: travelDates,
-        count: 1,
-      },
-    });
-  }
 }
 
 // Check a single active watch: search the range, always record lastChecked /
@@ -270,14 +255,6 @@ async function checkOne(watch, signal) {
       },
     });
 
-    // Update the watch's all-time lowest price if this check is cheaper.
-    if (watch.lowestPricePence === null || pricePence < watch.lowestPricePence) {
-      await prisma.watch.update({
-        where: { id: watch.id },
-        data: { lowestPricePence: pricePence },
-      });
-    }
-
     // Update the route-level running average (shared across all searches,
     // from both user watches and house routes). Pass travel dates for the lowest price.
     await updateRouteAverage(watch, pricePence, result.departDate, result.returnDate);
@@ -285,6 +262,13 @@ async function checkOne(watch, signal) {
     // House routes are log-only: always record the price above, but never
     // alert/email (there's no user to notify) - so they never "match".
     const matched = !watch.isHouseRoute && pricePence <= watch.maxPrice;
+
+    // OPTIMIZED: Compute the lowest price update as part of the watch update,
+    // avoiding a separate DB call. Include it in the update data below.
+    const newLowestPrice =
+      watch.lowestPricePence === null || pricePence < watch.lowestPricePence
+        ? pricePence
+        : watch.lowestPricePence;
 
     if (matched) {
       // Create the alert record and email in the same pass, then flip status so
@@ -316,12 +300,14 @@ async function checkOne(watch, signal) {
       }
 
       // Reset no-flights counter on any price match (clear pause reason too if set).
+      // OPTIMIZED: Include lowestPricePence in this single update instead of separate call.
       await prisma.watch.update({
         where: { id: watch.id },
         data: {
           status: "alerted",
           lastCheckedAt: new Date(),
           lastResult,
+          lowestPricePence: newLowestPrice,
           consecutiveNoFlights: 0,
           pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
         },
@@ -340,11 +326,13 @@ async function checkOne(watch, signal) {
 
     // No match - just record the latest cheapest price. Also reset no-flights
     // counter since we found SOMETHING (even if it's over the target).
+    // OPTIMIZED: Include lowestPricePence in this single update instead of separate call.
     await prisma.watch.update({
       where: { id: watch.id },
       data: {
         lastCheckedAt: new Date(),
         lastResult,
+        lowestPricePence: newLowestPrice,
         consecutiveNoFlights: 0,
         pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
       },
