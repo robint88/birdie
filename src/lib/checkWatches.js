@@ -272,15 +272,29 @@ async function checkOne(watch, signal) {
 
     // Update the watch's all-time lowest price if this check is cheaper.
     if (watch.lowestPricePence === null || pricePence < watch.lowestPricePence) {
-      await prisma.watch.update({
-        where: { id: watch.id },
-        data: { lowestPricePence: pricePence },
-      });
+      try {
+        await prisma.watch.update({
+          where: { id: watch.id },
+          data: { lowestPricePence: pricePence },
+        });
+      } catch (err) {
+        console.error(
+          `[cron] lowestPricePence update failed for watch ${watch.id} (${route}): ${err.message}`
+        );
+        // Continue - this is non-critical, don't fail the whole check
+      }
     }
 
     // Update the route-level running average (shared across all searches,
     // from both user watches and house routes). Pass travel dates for the lowest price.
-    await updateRouteAverage(watch, pricePence, result.departDate, result.returnDate);
+    try {
+      await updateRouteAverage(watch, pricePence, result.departDate, result.returnDate);
+    } catch (err) {
+      console.error(
+        `[cron] route average update failed for watch ${watch.id} (${route}): ${err.message}`
+      );
+      // Continue - this is aggregate data, don't fail user alert for it
+    }
 
     // House routes are log-only: always record the price above, but never
     // alert/email (there's no user to notify) - so they never "match".
@@ -290,51 +304,73 @@ async function checkOne(watch, signal) {
       // Create the alert record and email in the same pass, then flip status so
       // we don't email again tomorrow for the same win. Store the full flight
       // details on the alert so history keeps them even as lastResult changes.
-      const alert = await prisma.alert.create({
-        data: {
-          watchId: watch.id,
-          price: pricePence,
-          flightDate: flightDate ?? new Date(),
-          rawResult: result.details ?? null,
-        },
-      });
+      let alert;
+      let alertError = null;
+      try {
+        alert = await prisma.alert.create({
+          data: {
+            watchId: watch.id,
+            price: pricePence,
+            flightDate: flightDate ?? new Date(),
+            rawResult: result.details ?? null,
+          },
+        });
+      } catch (err) {
+        // CRITICAL: Log alert creation failure so we can track when this happens
+        alertError = err.message;
+        console.error(
+          `[cron] ALERT CREATION FAILED for watch ${watch.id} (${route}): ${alertError}. Price was £${(pricePence / 100).toFixed(2)} (matched target ≤ £${(watch.maxPrice / 100).toFixed(2)}).`
+        );
+        // Still update the watch and continue - a failed alert shouldn't lose the check data
+      }
 
       let emailed = false;
       let emailError = null;
-      try {
-        const user = await prisma.user.findUnique({
-          where: { id: watch.userId },
-        });
-        if (user?.email) {
-          // Email is deliberately minimal - destination + price only, no flight
-          // specifics - to drive the click-through back to Birdie.
-          await sendAlertEmail({ to: user.email, watch, pricePence });
-          emailed = true;
+      if (alert) {
+        // Only attempt email if alert was created
+        try {
+          const user = await prisma.user.findUnique({
+            where: { id: watch.userId },
+          });
+          if (user?.email) {
+            // Email is deliberately minimal - destination + price only, no flight
+            // specifics - to drive the click-through back to Birdie.
+            await sendAlertEmail({ to: user.email, watch, pricePence });
+            emailed = true;
+          }
+        } catch (err) {
+          emailError = err.message;
         }
-      } catch (err) {
-        emailError = err.message;
       }
 
       // Reset no-flights counter on any price match (clear pause reason too if set).
-      await prisma.watch.update({
-        where: { id: watch.id },
-        data: {
-          status: "alerted",
-          lastCheckedAt: new Date(),
-          lastResult,
-          consecutiveNoFlights: 0,
-          pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
-        },
-      });
+      // Update even if alert creation failed - we still want the watch status updated
+      try {
+        await prisma.watch.update({
+          where: { id: watch.id },
+          data: {
+            status: "alerted",
+            lastCheckedAt: new Date(),
+            lastResult,
+            consecutiveNoFlights: 0,
+            pauseReason: watch.pauseReason === "no-flights" ? null : watch.pauseReason,
+          },
+        });
+      } catch (watchUpdateErr) {
+        console.error(
+          `[cron] watch status update failed for ${watch.id}: ${watchUpdateErr.message}`
+        );
+      }
 
       return {
         id: watch.id,
         route,
-        outcome: "alerted",
+        outcome: alert ? "alerted" : "alert-creation-failed",
         pricePence,
-        alertId: alert.id,
+        alertId: alert?.id,
         emailed,
         emailError,
+        alertError,
       };
     }
 
