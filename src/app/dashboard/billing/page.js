@@ -44,6 +44,13 @@ export default async function BillingPage() {
                 <span className="mt-3 block text-sm">
                   You signed up before we launched pricing, so you have permanent free access to Birdie. Thanks for being here from the start.
                 </span>
+                <span className="mt-3 block text-sm">
+                  If you'd ever like to support Birdie anyway, a{' '}
+                  <Link href="https://buymeacoffee.com/getbirdie" className="font-semibold text-land hover:text-land/80 underline">
+                    coffee
+                  </Link>
+                  {' '}always helps keep things running. Totally optional, just appreciated.
+                </span>
               </>
             )}
             {user.isSubscribed && (
