@@ -102,70 +102,65 @@ function toPence(majorUnits) {
 // Both departure and destination IATA are normalized to parent city codes
 // (e.g., ICN → SEL, LHR → LON) to prevent data fragmentation between city-code
 // and specific-airport-code searches.
+// OPTIMIZED: Uses atomic SQL UPSERT to avoid N round-trips (find + maybe update + maybe create).
 async function updateRouteAverage(watch, pricePence, departDate, returnDate) {
   const tripType = watch.tripDurationDays ? "return" : "one-way";
   const normalizedDeparture = normalizeDestination(watch.departureIata);
   const normalizedDestination = normalizeDestination(watch.destinationIata);
 
-  const existing = await prisma.routeAverage.findUnique({
-    where: {
-      departureIata_destinationIata_tripType: {
-        departureIata: normalizedDeparture,
-        destinationIata: normalizedDestination,
-        tripType,
-      },
-    },
+  const travelDatesJson = travelDatesHelper(departDate, returnDate);
+
+  // Import cuid-like ID generation (or use Postgres extension if available).
+  // For now, use a simple approach: concatenate route+tripType to create deterministic key,
+  // then generate UUID for new rows. Prisma's cuid would be random, so we skip that.
+  // Raw SQL UPSERT: insert or update the route average in a single atomic query.
+  // On conflict (existing route), recalculate the running average and track lowest price.
+  // IMPORTANT: JSON values must be cast to ::jsonb for Postgres.
+  await prisma.$executeRaw`
+    INSERT INTO "RouteAverage" (
+      "id",
+      "departureIata",
+      "destinationIata",
+      "tripType",
+      "averagePricePence",
+      "lowestPricePence",
+      "lowestPriceTravelDates",
+      "count",
+      "updatedAt"
+    ) VALUES (
+      gen_random_uuid(),
+      ${normalizedDeparture},
+      ${normalizedDestination},
+      ${tripType},
+      ${pricePence},
+      ${pricePence},
+      ${travelDatesJson}::jsonb,
+      1,
+      now()
+    )
+    ON CONFLICT ("departureIata", "destinationIata", "tripType") DO UPDATE SET
+      "averagePricePence" = ROUND(
+        ("RouteAverage"."averagePricePence" * "RouteAverage"."count" + ${pricePence})::numeric
+        / ("RouteAverage"."count" + 1)
+      )::integer,
+      "lowestPricePence" = LEAST("RouteAverage"."lowestPricePence", ${pricePence}),
+      "lowestPriceTravelDates" = CASE
+        WHEN ${pricePence} < "RouteAverage"."lowestPricePence"
+        THEN ${travelDatesJson}::jsonb
+        ELSE "RouteAverage"."lowestPriceTravelDates"
+      END,
+      "count" = "RouteAverage"."count" + 1,
+      "updatedAt" = now()
+  `;
+}
+
+// Helper: format travel dates as JSON for SQL insertion, or null if no date.
+function travelDatesHelper(departDate, returnDate) {
+  if (!departDate) return null;
+  return JSON.stringify({
+    startDate: departDate,
+    endDate: returnDate || null,
   });
-
-  if (existing) {
-    const newCount = existing.count + 1;
-    const newAverage = Math.round(
-      (existing.averagePricePence * existing.count + pricePence) / newCount
-    );
-    // Track lowest price: only update if new price is lower (or if lowest not yet set)
-    const isNewLowest =
-      existing.lowestPricePence === null || pricePence < existing.lowestPricePence;
-    const newLowest = isNewLowest ? pricePence : existing.lowestPricePence;
-
-    // Store travel dates when a new lowest price is found
-    const travelDates = isNewLowest && departDate ? {
-      startDate: departDate,
-      endDate: returnDate || null,
-    } : undefined;
-
-    await prisma.routeAverage.update({
-      where: {
-        departureIata_destinationIata_tripType: {
-          departureIata: normalizedDeparture,
-          destinationIata: normalizedDestination,
-          tripType,
-        },
-      },
-      data: {
-        averagePricePence: newAverage,
-        lowestPricePence: newLowest,
-        ...(travelDates && { lowestPriceTravelDates: travelDates }),
-        count: newCount,
-      },
-    });
-  } else {
-    const travelDates = departDate ? {
-      startDate: departDate,
-      endDate: returnDate || null,
-    } : null;
-
-    await prisma.routeAverage.create({
-      data: {
-        departureIata: normalizedDeparture,
-        destinationIata: normalizedDestination,
-        tripType,
-        averagePricePence: pricePence,
-        lowestPricePence: pricePence,
-        lowestPriceTravelDates: travelDates,
-        count: 1,
-      },
-    });
-  }
 }
 
 // Check a single active watch: search the range, always record lastChecked /

@@ -544,6 +544,11 @@ function normalizeOffer(offer, { currency, isRound, requestedCurrency }) {
   }
   if (details.owner.iataCode) carriers.add(details.owner.iataCode);
 
+  // DEBUG: Log raw total_amount before any processing
+  if (outbound && (outbound.origin === 'BHX' || outbound.origin === 'LON')) {
+    console.log(`[DUFFEL-RAW] ${outbound.origin}→${outbound.destination} | RAW total_amount: "${offer.total_amount}" (typeof: ${typeof offer.total_amount}) | After Number(): ${Number(offer.total_amount)}`);
+  }
+
   return {
     price: Number(offer.total_amount),
     currency: offer.total_currency || requestedCurrency || currency,
