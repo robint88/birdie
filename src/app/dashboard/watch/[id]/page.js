@@ -17,6 +17,7 @@ import {
 } from "@/lib/format";
 import { effectiveStatus, lastSearchDate } from "@/lib/expiry";
 import { buildKiwiUrl } from "@/lib/buildKiwiUrl";
+import { buildBookingFlightsUrl, buildBookingHotelsUrl } from "@/lib/buildBookingUrl";
 
 export default async function WatchDetailPage({ params }) {
   const { id } = await params;
@@ -183,6 +184,8 @@ export default async function WatchDetailPage({ params }) {
               }
 
               const alertKiwiUrl = buildKiwiUrl(watch.departureIata, watch.destinationIata, alertDeparture, alertReturnDate);
+              const alertBookingFlightsUrl = buildBookingFlightsUrl(watch.departureIata, watch.destinationIata, alertDeparture, alertReturnDate);
+              const alertBookingHotelsUrl = buildBookingHotelsUrl(watch.destinationCity, alertDeparture, alertReturnDate);
 
               return (
                 <li key={alert.id}>
@@ -205,21 +208,52 @@ export default async function WatchDetailPage({ params }) {
                       </p>
                     )}
 
-                    {/* Book this flight link - per-alert with specific dates */}
+                    {/* Flights section */}
                     <div className="mt-4 pt-4 border-t border-sky-50">
-                      <div>
+                      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">Flights</h4>
+                      <div className="flex flex-col gap-2 sm:gap-2">
                         <a
                           href={alertKiwiUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full bg-coral px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:bg-coral-dark hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
+                          className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
+                          style={{ backgroundColor: "#8EE53F", color: "#000" }}
+                          onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
+                          onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
                         >
-                          Book this flight →
+                          Kiwi.com →
                         </a>
-                        <p className="mt-2 text-xs text-ink-soft">
-                          Using this link costs you nothing extra. We get a small cut if you book through it, which helps keep Birdie running.
-                        </p>
+                        <a
+                          href={alertBookingFlightsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
+                          style={{ backgroundColor: "#003580" }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
+                        >
+                          Booking.com →
+                        </a>
                       </div>
+                    </div>
+
+                    {/* Hotels section */}
+                    <div className="mt-4 pt-4 border-t border-sky-50">
+                      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">Hotels</h4>
+                      <a
+                        href={alertBookingHotelsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer active:translate-y-0"
+                        style={{ backgroundColor: "#003580" }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
+                      >
+                        Booking.com
+                      </a>
+                      <p className="mt-2 text-xs text-ink-soft">
+                        Using these links costs you nothing extra. We get a small cut if you book through them, which helps keep Birdie running.
+                      </p>
                     </div>
 
                     <div className="mt-4 pt-4 border-t border-sky-50">

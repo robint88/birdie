@@ -2,6 +2,7 @@
 
 import { formatMoney, formatDate } from "@/lib/format";
 import { buildKiwiUrl } from "@/lib/buildKiwiUrl";
+import { buildBookingFlightsUrl, buildBookingHotelsUrl, extractDomain } from "@/lib/buildBookingUrl";
 
 export default function DealCard({ deal }) {
   const outboundDateTime = new Date(deal.outboundDate);
@@ -22,6 +23,20 @@ export default function DealCard({ deal }) {
     const returnDate = returnDateTime ? returnDateTime.toISOString().split("T")[0] : null;
     return buildKiwiUrl(deal.departureIata, deal.destinationIata, departureDate, returnDate);
   };
+
+  const bookingFlightsUrl = () => {
+    const departureDate = outboundDateTime.toISOString().split("T")[0];
+    const returnDate = returnDateTime ? returnDateTime.toISOString().split("T")[0] : null;
+    return buildBookingFlightsUrl(deal.departureIata, deal.destinationIata, departureDate, returnDate);
+  };
+
+  const bookingHotelsUrl = () => {
+    const departureDate = outboundDateTime.toISOString().split("T")[0];
+    const returnDate = returnDateTime ? returnDateTime.toISOString().split("T")[0] : null;
+    return buildBookingHotelsUrl(deal.destinationCity, departureDate, returnDate);
+  };
+
+  const partnerDomain = deal.directAirlineUrl ? extractDomain(deal.directAirlineUrl) : null;
 
   return (
     <div className="group rounded-card border border-border bg-card/40 p-8 shadow-soft transition-all hover:shadow-lift hover:-translate-y-1">
@@ -68,34 +83,65 @@ export default function DealCard({ deal }) {
         Price correct as of {formatDate(new Date(deal.createdAt))} - always worth checking current pricing before booking.
       </p>
 
-      {/* Booking links */}
-      <div className="mt-6 space-y-2 border-t border-border pt-4">
-        <div>
+      {/* Booking links - Flights section */}
+      <div className="mt-6 border-t border-border pt-4">
+        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Flights</h4>
+        <div className="space-y-2">
           <a
             href={kiwiBuildUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full rounded-lg bg-sky text-sky-foreground py-2 px-3 text-center text-sm font-semibold transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+            style={{ backgroundColor: "#8EE53F", color: "#000" }}
+            onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
+            onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
           >
-            Book via Kiwi.com
+            Kiwi.com
           </a>
-        </div>
-
-        {deal.directAirlineUrl && (
           <a
-            href={deal.directAirlineUrl}
+            href={bookingFlightsUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full rounded-lg bg-coral text-coral-foreground py-2 px-3 text-center text-sm font-semibold transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+            style={{ backgroundColor: "#003580" }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
           >
-            Book direct with {deal.airline}
+            Booking.com
           </a>
-        )}
+
+          {partnerDomain && (
+            <a
+              href={deal.directAirlineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full rounded-lg bg-coral text-coral-foreground py-2 px-3 text-center text-sm font-semibold transition-all hover:shadow-md hover:-translate-y-0.5"
+            >
+              {partnerDomain}
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Hotels section */}
+      <div className="mt-4">
+        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Hotels</h4>
+        <a
+          href={bookingHotelsUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+          style={{ backgroundColor: "#003580" }}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
+        >
+          Booking.com
+        </a>
       </div>
 
       {/* Affiliate disclosure - small print at bottom */}
       <p className="mt-4 text-xs text-muted-foreground/70">
-        Kiwi is an affiliate of Birdie. We get a small cut if you book through it, which helps keep Birdie running.
+        Kiwi and Booking.com are affiliates of Birdie. We get a small cut if you book through them, which helps keep Birdie running.
       </p>
     </div>
   );

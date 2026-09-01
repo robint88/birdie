@@ -72,7 +72,7 @@ export default function ComparePage() {
               </tr>
               <tr className="border-b border-border/50">
                 <td className="py-5 px-4 font-semibold text-foreground">Direct booking link</td>
-                <td className="py-5 px-4 text-sky">Yes, via Kiwi.com</td>
+                <td className="py-5 px-4 text-sky">Yes, via Kiwi.com, Booking.com, and other trusted platforms</td>
                 <td className="py-5 px-4 text-sky">Yes, via partner sites</td>
                 <td className="py-5 px-4 text-sky">Yes, via provided links</td>
               </tr>
@@ -118,7 +118,7 @@ export default function ComparePage() {
             </div>
             <div>
               <h3 className="font-semibold text-lg text-foreground">Does Birdie only work for UK departures?</h3>
-              <p className="mt-2 text-muted-foreground">Nope. You can watch flights from anywhere - London, New York, Tokyo, anywhere Duffel covers. Give us your departure city and we'll check it.</p>
+              <p className="mt-2 text-muted-foreground">Nope. You can watch flights from anywhere - London, New York, Tokyo... anywhere! Give us your departure city and we'll check it.</p>
             </div>
             <div>
               <h3 className="font-semibold text-lg text-foreground">How often does Birdie check prices?</h3>
