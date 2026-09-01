@@ -91,10 +91,8 @@ export default function DealCard({ deal }) {
             href={kiwiBuildUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5 hover:opacity-90"
             style={{ backgroundColor: "#8EE53F", color: "#000" }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
           >
             Kiwi.com
           </a>
@@ -102,10 +100,8 @@ export default function DealCard({ deal }) {
             href={bookingFlightsUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+            className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5 hover:brightness-90"
             style={{ backgroundColor: "#003580" }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
           >
             Booking.com
           </a>
@@ -130,10 +126,8 @@ export default function DealCard({ deal }) {
           href={bookingHotelsUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5"
+          className="block w-full rounded-lg py-2 px-3 text-center text-sm font-semibold text-white transition-all hover:shadow-md hover:-translate-y-0.5 hover:brightness-90"
           style={{ backgroundColor: "#003580" }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#001d3d"}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#003580"}
         >
           Booking.com
         </a>
