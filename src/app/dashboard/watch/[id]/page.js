@@ -211,24 +211,24 @@ export default async function WatchDetailPage({ params }) {
                     {/* Flights section */}
                     <div className="mt-4 pt-4 border-t border-sky-50">
                       <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">Flights</h4>
-                      <div className="flex flex-col gap-2 sm:gap-2">
+                      <div className="space-y-2">
                         <a
                           href={alertKiwiUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow hover:shadow-lg hover:-translate-y-1 hover:opacity-90 transition-all cursor-pointer active:translate-y-0"
+                          className="block w-full rounded-full px-4 py-2 text-center text-sm font-semibold shadow hover:shadow-lg hover:-translate-y-1 hover:opacity-90 transition-all cursor-pointer active:translate-y-0"
                           style={{ backgroundColor: "#8EE53F", color: "#000" }}
                         >
-                          Kiwi.com →
+                          Kiwi.com
                         </a>
                         <a
                           href={alertBookingFlightsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 hover:brightness-90 transition-all cursor-pointer active:translate-y-0"
+                          className="block w-full rounded-full px-4 py-2 text-center text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 hover:brightness-90 transition-all cursor-pointer active:translate-y-0"
                           style={{ backgroundColor: "#003580" }}
                         >
-                          Booking.com →
+                          Booking.com
                         </a>
                       </div>
                     </div>
@@ -240,7 +240,7 @@ export default async function WatchDetailPage({ params }) {
                         href={alertBookingHotelsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 hover:brightness-90 transition-all cursor-pointer active:translate-y-0"
+                        className="block w-full rounded-full px-4 py-2 text-center text-sm font-semibold text-white shadow hover:shadow-lg hover:-translate-y-1 hover:brightness-90 transition-all cursor-pointer active:translate-y-0"
                         style={{ backgroundColor: "#003580" }}
                       >
                         Booking.com
