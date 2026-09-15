@@ -75,7 +75,7 @@ export default function MobileNav({ unreadCount = 0, displayCount = 0 }) {
                   Sign in
                 </button>
               </SignInButton>
-              <SignUpButton mode="modal">
+              <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
                 <button className="text-left px-4 py-3 text-sm font-semibold text-coral hover:bg-card rounded">
                   Get started
                 </button>

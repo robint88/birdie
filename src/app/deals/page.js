@@ -62,7 +62,7 @@ export default async function DealsPage() {
               Sign up, or try your first month for £3 with code <span className="font-semibold">FIRSTMONTH</span>, to see all our latest deals AND set up your own watches to track flights you actually care about.
             </p>
             <div className="mt-8 flex justify-center">
-              <SignUpButton mode="modal">
+              <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
                 <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
                   Start watching flights
                 </button>

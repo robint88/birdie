@@ -144,7 +144,7 @@ export default function SubscribePage() {
                   {loading ? 'Redirecting...' : 'Get started'}
                 </button>
               ) : (
-                <SignUpButton redirectUrl="/subscribe" mode="modal">
+                <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
                   <button
                     type="button"
                     className={`mt-6 w-full rounded-xl font-semibold px-5 py-2.5 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 ${
