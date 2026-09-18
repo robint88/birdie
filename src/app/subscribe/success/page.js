@@ -23,10 +23,15 @@ async function getPaidAmount(sessionId) {
 export default async function SuccessPage({ searchParams }) {
   const { session_id } = await searchParams;
   const paid = await getPaidAmount(session_id);
+  const eventId = typeof session_id === 'string' && session_id.startsWith('cs_') ? session_id : null;
 
   return (
     <div className="min-h-dvh bg-background flex flex-col items-center justify-center px-4">
-      <MetaPixelSubscribe value={paid?.value ?? null} currency={paid?.currency ?? null} />
+      <MetaPixelSubscribe
+        value={paid?.value ?? null}
+        currency={paid?.currency ?? null}
+        eventId={eventId}
+      />
       <div className="text-center max-w-md">
         <div className="text-6xl mb-4">✓</div>
         <h1 className="text-3xl font-bold text-foreground mb-2 font-fredoka">
