@@ -3,7 +3,6 @@ import { SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import Button from "@/components/ui/Button";
 import Nav from "@/components/Nav";
 import { BirdieGlobe } from "@/components/birdie-globe";
-import { isSeptemberOfferLive } from "@/lib/promo";
 
 function PaperPlane({ className, ...props }) {
   return (
@@ -115,14 +114,12 @@ export function BirdieHero() {
         <div className="mt-8 grid items-center gap-10 lg:mt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
           {/* copy column */}
           <div className="max-w-xl">
-            {isSeptemberOfferLive() && (
-              <Link href="/subscribe" className="mb-6 inline-block">
-                <span className="inline-flex items-center gap-2 rounded-full bg-coral/20 px-4 py-2 text-sm font-bold text-coral hover:bg-coral/30 transition-colors shadow-sm cursor-pointer">
-                  🐦 £1 for your first month, throughout September - use code SOCIAL1
-                </span>
-              </Link>
-            )}
-            <h1 className="font-display text-5xl leading-tight tracking-tight text-foreground sm:text-6xl lg:text-7xl" style={{ fontWeight: 700 }}>
+            <Link href="/subscribe">
+              <span className="inline-flex items-center gap-2 rounded-full bg-coral/20 px-4 py-2 text-sm font-bold text-coral hover:bg-coral/30 transition-colors shadow-sm cursor-pointer">
+                🐦 First month £3 - use code FIRSTMONTH
+              </span>
+            </Link>
+            <h1 className="mt-6 font-display text-5xl leading-tight tracking-tight text-foreground sm:text-6xl lg:text-7xl" style={{ fontWeight: 700 }}>
               Name your price, and{" "}
               <span className="relative inline-block text-sky">
                 a little birdie
