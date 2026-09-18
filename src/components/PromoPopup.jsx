@@ -4,21 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignedOut } from "@clerk/nextjs";
+import { isSeptemberOfferLive } from "@/lib/promo";
 
 const DISMISS_KEY = "birdie-promo-social1-dismissed";
 const SHOW_AFTER_MS = 4000;
-
-// The offer runs "throughout September", so never show it outside that month.
-function offerIsLive() {
-  return new Date().getMonth() === 8;
-}
 
 function Popup() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!offerIsLive()) return;
+    if (!isSeptemberOfferLive()) return;
     try {
       if (sessionStorage.getItem(DISMISS_KEY)) return;
     } catch {}
