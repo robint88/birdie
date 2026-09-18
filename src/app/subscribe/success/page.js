@@ -1,10 +1,32 @@
 import Link from 'next/link';
+import Stripe from 'stripe';
 import MetaPixelSubscribe from '@/components/MetaPixelSubscribe';
 
-export default function SuccessPage() {
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+// What the customer was actually charged at checkout, after any promo code.
+async function getPaidAmount(sessionId) {
+  if (typeof sessionId !== 'string' || !sessionId.startsWith('cs_')) return null;
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.status !== 'complete' || session.amount_total == null) return null;
+    return {
+      value: session.amount_total / 100, // GBP minor units -> pounds
+      currency: session.currency.toUpperCase(),
+    };
+  } catch (err) {
+    console.error('[subscribe/success] could not read checkout session:', err.message);
+    return null;
+  }
+}
+
+export default async function SuccessPage({ searchParams }) {
+  const { session_id } = await searchParams;
+  const paid = await getPaidAmount(session_id);
+
   return (
     <div className="min-h-dvh bg-background flex flex-col items-center justify-center px-4">
-      <MetaPixelSubscribe />
+      <MetaPixelSubscribe value={paid?.value ?? null} currency={paid?.currency ?? null} />
       <div className="text-center max-w-md">
         <div className="text-6xl mb-4">✓</div>
         <h1 className="text-3xl font-bold text-foreground mb-2 font-fredoka">
