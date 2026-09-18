@@ -127,7 +127,7 @@ export default function SubscribePage() {
 
               {!plan.highlighted && (
                 <div className="mt-3 inline-flex rounded-full bg-coral/20 px-3 py-1.5 text-xs font-semibold text-coral">
-                  First month £3 with code FIRSTMONTH
+                  £1 for your first month, throughout September - use code SOCIAL1
                 </div>
               )}
 
