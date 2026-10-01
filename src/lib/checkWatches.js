@@ -90,6 +90,40 @@ const MIN_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 // hard-kills the function.
 const RUN_BUDGET_MS = 270000;
 
+// Neon's pooler can drop the first connection after an idle period (cold
+// start): Prisma surfaces it as "Can't reach database server" (P1001) and the
+// whole cron run dies before checking a single watch. Retry ONLY the run's
+// initial query, and ONLY for connection-shaped errors - anything else (bad
+// query, schema drift) should still fail fast and loudly.
+const DB_CONNECT_ATTEMPTS = 3;
+const DB_CONNECT_BACKOFF_MS = [500, 1500]; // delay before attempt 2, attempt 3
+
+function isDbConnectionError(err) {
+  // Prisma connection errors: P1001 (can't reach), P1002 (connect timeout).
+  // PrismaClientInitializationError carries the code on `errorCode` instead.
+  const code = err?.code ?? err?.errorCode;
+  if (code === "P1001" || code === "P1002") return true;
+  return /Can't reach database server|ECONNREFUSED|ECONNRESET|ETIMEDOUT|Connection terminated/i.test(
+    err?.message || ""
+  );
+}
+
+// Exported only so test-db-retry.mjs can exercise it against fake queries.
+export async function withDbConnectRetry(label, fn) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (!isDbConnectionError(err) || attempt >= DB_CONNECT_ATTEMPTS) throw err;
+      const delay = DB_CONNECT_BACKOFF_MS[attempt - 1] ?? 1500;
+      console.warn(
+        `[cron] ${label}: DB connection failed (attempt ${attempt}/${DB_CONNECT_ATTEMPTS}), retrying in ${delay}ms: ${err.message}`
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
 // Duffel prices come back in whole currency units (e.g. 512.30 GBP). Everything
 // in our DB is pence, so normalise once here.
 function toPence(majorUnits) {
@@ -484,12 +518,14 @@ function summarizeErrors(results) {
 // isolated from house routes so a house-route slowdown can never delay or break
 // user alerts.
 export async function checkUserWatches() {
-  const active = await prisma.watch.findMany({
-    where: { status: "active", isHouseRoute: false },
-    // Fair rotation: least-recently-checked (and never-checked) first, so if the
-    // rate limit means we can't finish, the ones waiting longest go first.
-    orderBy: [{ lastCheckedAt: { sort: "asc", nulls: "first" } }],
-  });
+  const active = await withDbConnectRetry("check-watches", () =>
+    prisma.watch.findMany({
+      where: { status: "active", isHouseRoute: false },
+      // Fair rotation: least-recently-checked (and never-checked) first, so if the
+      // rate limit means we can't finish, the ones waiting longest go first.
+      orderBy: [{ lastCheckedAt: { sort: "asc", nulls: "first" } }],
+    })
+  );
 
   // Retire any watch whose search window has already passed BEFORE hitting the
   // API - no point searching for a flight that can no longer exist.
@@ -540,10 +576,12 @@ export async function checkUserWatches() {
 // from a ?batch= query param) to run a specific slice instead.
 export async function checkHouseRoutes({ batchIndex } = {}) {
   // Deterministic order so date-based slicing is stable across runs.
-  const all = await prisma.watch.findMany({
-    where: { status: "active", isHouseRoute: true },
-    orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }],
-  });
+  const all = await withDbConnectRetry("check-house-routes", () =>
+    prisma.watch.findMany({
+      where: { status: "active", isHouseRoute: true },
+      orderBy: [{ departureIata: "asc" }, { destinationIata: "asc" }],
+    })
+  );
 
   const batchCount = houseBatchCount(all.length);
   const index = Number.isInteger(batchIndex)
