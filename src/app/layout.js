@@ -1,7 +1,6 @@
 import { Fredoka, Nunito } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
-import PromoPopup from "@/components/PromoPopup";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -94,7 +93,6 @@ export default function RootLayout({ children }) {
         </head>
         <body className="font-sans antialiased">
           {children}
-          <PromoPopup />
           <Analytics />
         </body>
       </html>
