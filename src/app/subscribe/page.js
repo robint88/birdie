@@ -82,10 +82,10 @@ export default function SubscribePage() {
       <div className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-6">
           <Link
-            href="/dashboard"
+            href="/"
             className="text-sm font-semibold text-ink-soft hover:text-ink"
           >
-            ← Back to dashboard
+            ← Back to home
           </Link>
         </div>
       </div>
