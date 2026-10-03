@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
 export default function MobileNav({ unreadCount = 0, displayCount = 0 }) {
@@ -75,11 +75,13 @@ export default function MobileNav({ unreadCount = 0, displayCount = 0 }) {
                   Sign in
                 </button>
               </SignInButton>
-              <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
-                <button className="text-left px-4 py-3 text-sm font-semibold text-coral hover:bg-card rounded">
-                  Get started
-                </button>
-              </SignUpButton>
+              <Link
+                href="/subscribe"
+                className="px-4 py-3 text-sm font-semibold text-coral hover:bg-card rounded"
+                onClick={() => setOpen(false)}
+              >
+                Get started
+              </Link>
             </SignedOut>
 
             <SignedIn>

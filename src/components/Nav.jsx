@@ -6,7 +6,6 @@ import {
   SignedIn,
   SignedOut,
   SignInButton,
-  SignUpButton,
   UserButton,
 } from "@clerk/nextjs";
 import Logo from "@/components/Logo";
@@ -71,11 +70,14 @@ export default function Nav() {
                 Sign in
               </button>
             </SignInButton>
-            <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
-              <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-sm bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
-                Get started
-              </button>
-            </SignUpButton>
+            {/* Signed-out CTAs go to /subscribe first; the account is created there,
+                as part of picking a plan, rather than before the visitor has seen one. */}
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-sm bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0"
+            >
+              Get started
+            </Link>
           </SignedOut>
           <SignedIn>
             <Button href="/deals" variant="ghost" size="md">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import Button from "@/components/ui/Button";
 import { BirdieHero } from "@/components/birdie-hero";
 
@@ -211,11 +211,12 @@ export default function Home() {
           </p>
           <div className="mt-8 flex justify-center">
             <SignedOut>
-              <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
-                <button type="button" className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0">
-                  Create a watch
-                </button>
-              </SignUpButton>
+              <Link
+                href="/subscribe"
+                className="inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky/40 px-5 py-2.5 text-base bg-coral text-coral-foreground shadow-soft hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0"
+              >
+                Create a watch
+              </Link>
             </SignedOut>
             <SignedIn>
               <Button href="/dashboard/new" size="lg">

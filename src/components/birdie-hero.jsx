@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import Button from "@/components/ui/Button";
 import Nav from "@/components/Nav";
 import { BirdieGlobe } from "@/components/birdie-globe";
@@ -147,12 +147,13 @@ export function BirdieHero() {
 
             <div id="start" className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <SignedOut>
-                <SignUpButton fallbackRedirectUrl="/subscribe" mode="modal">
-                  <button type="button" className="group inline-flex items-center gap-2 rounded-xl bg-coral px-5 py-2.5 font-bold text-coral-foreground transition-transform hover:-translate-y-0.5 active:translate-y-0">
-                    Start tracking
-                    <PaperPlane className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                  </button>
-                </SignUpButton>
+                <Link
+                  href="/subscribe"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-coral px-5 py-2.5 font-bold text-coral-foreground transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  Start tracking
+                  <PaperPlane className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </Link>
               </SignedOut>
               <SignedIn>
                 <Button href="/dashboard/new">

@@ -1,5 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
+import { getOrCreateUser } from '@/lib/auth';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -16,10 +17,10 @@ export async function POST(req) {
       return Response.json({ error: 'Price ID is required' }, { status: 400 });
     }
 
-    // Get or create Stripe customer for this user
-    const user = await prisma.user.findUnique({
-      where: { clerkId: userId },
-    });
+    // Create the Birdie row if this is the user's first action. Someone who
+    // signs up on /subscribe reaches checkout without having loaded any page
+    // that calls getOrCreateUser, so looking the row up directly 404s them.
+    const user = await getOrCreateUser();
 
     if (!user) {
       return Response.json({ error: 'User not found' }, { status: 404 });
